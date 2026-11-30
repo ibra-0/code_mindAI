@@ -1,9 +1,138 @@
-# code_mindAI
+# Code MindAI
 
-AI assistant for asking questions about a GitHub repository's code (RAG-based).
-Based on: "AI Agent for conversational Q&A over SaaS codebase using large language models" (CEUR-WS Vol-3983, paper 6).
+Code MindAI answers natural-language questions about a public GitHub repository or a local source directory. Its Streamlit chat shows the source spans used in an answer, links GitHub citations to the indexed commit, and lets users inspect the ranked snippets. The project addresses onboarding questions that otherwise require searching documentation, API routes, helpers, and data models by hand.
 
-## Setup
-python3 -m venv .venv
+This AI Fundamentals project adapts the ingestion and conversational retrieval approach described by Cherednichenko et al. It studies four retrieval methods using the same corpus and adds a no-retrieval generation control. [Original 2025 paper](https://ceur-ws.org/Vol-3983/paper6.pdf) · [Paper analysis](docs/research_reference.md)
+
+```mermaid
+flowchart LR
+    R[Repository snapshot] --> C[Read-only chunking]
+    C --> T[TF-IDF or BM25]
+    C --> D[MiniLM and FAISS]
+    T --> F[Ranked evidence]
+    D --> F
+    U[Streamlit chat] <--> A[FastAPI and session state]
+    A --> F
+    F --> G[LLM with evidence]
+    G --> V[Resolve citations]
+    V --> A
+```
+
+## Quick start
+
+Use Python 3.12, Git, and a platform with a compatible FAISS and PyTorch wheel. The pinned dependencies were installed and tested on Apple Silicon with macOS 15 and Python 3.12. The first dense run downloads the pinned MiniLM weights from Hugging Face. [Verified macOS environment](results/tables/environment_macos_arm64.txt)
+
+```bash
+git clone https://github.com/ibra-0/code_mindAI.git
+cd code_mindAI
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Start the backend and frontend in separate terminals from the project root, with the environment activated in both.
+
+```bash
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
+
+```bash
+python -m streamlit run app/streamlit_app.py
+```
+
+Open the default [Streamlit address](http://127.0.0.1:8501) or [interactive API docs](http://127.0.0.1:8000/docs). Index the prefilled FastAPI RealWorld repository. Try “How does login verify a submitted email and password?” or “Where does the PostgreSQL connection pool live?” Expand the retrieved source and follow a citation to the pinned commit.
+
+### Generation and local paths
+
+The default `extractive` provider displays the top source excerpt without an LLM. For generated answers, start Ollama locally, run `ollama pull qwen2.5-coder:1.5b`, and set these values in `.env`.
+
+```dotenv
+CODE_MIND_AI_LLM_PROVIDER=ollama
+CODE_MIND_AI_LLM_URL=http://127.0.0.1:11434
+CODE_MIND_AI_LLM_MODEL=qwen2.5-coder:1.5b
+```
+
+An OpenAI-compatible endpoint can use `CODE_MIND_AI_LLM_PROVIDER=api`, a base URL ending in `/v1`, and `CODE_MIND_AI_LLM_MODEL` plus `CODE_MIND_AI_LLM_API_KEY` where required. The adapter expects Chat Completions with JSON object mode and the generation options shown in the configuration. Code excerpts and questions are sent to the configured provider.
+
+Set `CODE_MIND_AI_LOCAL_ROOT` to an allowed parent directory to enable local indexing through the API. Set `CODE_MIND_AI_DENSE=0` for sparse-only, offline operation with a local directory. For example, start the app with `CODE_MIND_AI_LOCAL_ROOT=./tests/fixtures CODE_MIND_AI_DENSE=0` and ingest `{"source":"demo"}` in the API docs. Local Git roots index committed blobs. A plain directory has no commit hash. Repository state and chat sessions are stored in memory and reset when the API restarts.
+
+Use [configs/default.toml](configs/default.toml) for chunk size, overlap, embedding batch size, RRF, and generation settings. Environment overrides include `CODE_MIND_AI_CONFIG`, `CODE_MIND_AI_DEVICE` (`cpu`, `cuda`, `mps`), `CODE_MIND_AI_EMBEDDING_MODEL`, `CODE_MIND_AI_EMBEDDING_REVISION`, and `CODE_MIND_AI_CACHE`. FAISS runs on CPU even when embeddings use a GPU.
+
+Existing `CODELENS_*` settings remain available. The corresponding `CODE_MIND_AI_*` setting takes precedence when both are set.
+
+### API sequence
+
+| Request | Purpose |
+| --- | --- |
+| `GET /health` | Check service and configured provider |
+| `POST /repositories` | Submit `source` and optionally a full commit SHA as `revision` |
+| `GET /repositories/{id}/status` | Poll until the job reaches `ready` or `failed` |
+| `GET /repositories/{id}` | Read commit, counts, and available methods |
+| `POST /repositories/{id}/search` | Submit `question`, `method`, and `top_k` for ranked chunks |
+| `POST /repositories/{id}/ask` | Use the search fields and reuse the returned `session_id` for follow-ups |
+
+## Experiments
+
+The [benchmark](evaluation/benchmark.json) contains 50 source-checked questions on the MIT-licensed FastAPI RealWorld example at [commit 029eb77](https://github.com/nsidnev/fastapi-realworld-example-app/tree/029eb7781c60d5f563ee8990a0cbfb79b244538c). The 12-question development split contains 10 answerable questions. The 38-question held-out split contains 30 answerable and 8 unanswerable questions. All methods see the same 70 indexed files and 353 chunks.
+
+- **Retrieval.** Compare Hit Rate, evidence-span Recall and MRR at K=3, 5, and 10. A hit overlaps a labeled span in the same file. Query latency includes encoding for dense and hybrid. Development mean dense and hybrid recall selected K=5, the smallest K within five points of the best.
+- **Generation.** Compare LLM only, dense RAG, and hybrid RAG at the selected K with the same model and generation parameters. Capture runtime, citation-ID validity and abstention automatically. Use the rubric for correctness, grounding, and citation support.
+- **Top-K sensitivity.** Compare recall, answer quality, context length, and response time as K changes. Reviewers can score the same held-out questions across the six RAG configurations.
+
+```bash
+python -m evaluation.evaluate_retrieval --output .cache/reproduction
+CODE_MIND_AI_LLM_PROVIDER=ollama CODE_MIND_AI_LLM_MODEL=qwen2.5-coder:1.5b \
+  python -m evaluation.evaluate_generation --output .cache/reproduction
+python -m pytest -q
+```
+
+The scripts accept `--source /path/to/checkout` for a local copy of the pinned commit and `--output /path/to/results` for an independent run. Run retrieval first in the same output directory. Use a fresh output directory if changing generation settings. See the [evaluation protocol](docs/evaluation.md).
+
+The default tests include an offline API and Streamlit smoke test. After caching the MiniLM weights, run `HF_HUB_OFFLINE=1 CODE_MIND_AI_TEST_REAL_MODEL=1 python -m pytest -q` to include the real encoder regression test.
+
+### Held-out retrieval at K=5
+
+| Method | Hit Rate | Span Recall | MRR | Mean query time |
+| --- | ---: | ---: | ---: | ---: |
+| TF-IDF | 73.33% | 54.44% | 0.434 | 0.20 ms |
+| BM25 | 76.67% | 57.78% | 0.461 | 0.35 ms |
+| Dense | 96.67% | 83.89% | 0.850 | 4.19 ms |
+| Hybrid | 93.33% | 78.89% | 0.779 | 4.72 ms |
+
+Dense led every measured cutoff on span recall. Its recall rose from 81.11% at K=3 to 90.00% at K=10. Hybrid rose from 73.89% to 85.00%. Fusion can move helpful dense hits down when the lexical ranking places other chunks first. [Full retrieval table](results/tables/retrieval_summary.csv) · [Comparison chart](results/figures/retrieval_comparison.png)
+
+### Held-out generation at the selected K=5
+
+Qwen2.5-Coder 1.5B ran through Ollama 0.40.18 for 266 trials across 38 held-out questions and seven conditions. Thirty-four trials returned malformed model JSON. The table reports response time and evidence length among parsed responses and abstention among all eight unanswerable attempts per condition.
+
+| Condition | Parsed | System abstentions | Mean response | Mean evidence |
+| --- | ---: | ---: | ---: | ---: |
+| LLM only | 38/38 | 1/8 | 1.31 s | 0 chars |
+| Dense RAG | 33/38 | 1/8 | 2.54 s | 2,583 chars |
+| Hybrid RAG | 33/38 | 1/8 | 2.40 s | 2,868 chars |
+
+Every proposed evidence ID resolved at K=5 on parsed RAG responses. The model still generated unsupported claims, including a retry interval for an unimplemented payment webhook. At K=10, mean evidence exceeded 5,500 characters for both RAG methods and mean response time rose to 3.42 s for dense and 3.72 s for hybrid. Neither marked any of the eight unanswerable questions as abstentions at K=10.
+
+A full source-checked AI-assisted assessment covered all 266 archived attempts. At K=5, mean correctness was **0.77/2 for LLM only, 1.33/2 for Dense RAG, and 1.37/2 for Hybrid RAG** across 30 answerable attempts per condition. Failed parses and refusals on answerable questions score zero. Independent student grading remains pending. [AI-assisted result table](results/tables/generation_ai_assisted_summary.csv) · [Generation comparison](results/figures/generation_conditions.png) · [Top-K chart](results/figures/generation_top_k.png) · [Independent review workbook](results/tables/student1_independent_review.xlsx)
+
+The Student 1 audit validated all 50 benchmark items and reproduced all 480 non-timing retrieval observations. It clarified the Q42 expected answer about slug updates, preserving its original split and source ranges. The original retrieval, generation and pilot CSVs remain available alongside the new assessment. [Student 1 report](docs/student1_research_report.md) · [Audit and correction log](docs/student1_benchmark_audit.md) · [Completion checklist](docs/student1_completion_checklist.md)
+
+## Limitations and future work
+
+MiniLM is an English text encoder. Its context limit can truncate long code chunks, and embeddings alone do not represent syntax, types, execution, or call graphs. Lexical tokenization preserves full identifiers and splits common casing conventions, though exact names can still be obscured by noisy matches. Evidence-ID validation establishes that a cited snippet was available. A reviewer still needs to check whether it supports the answer.
+
+The application indexes Python, JavaScript, TypeScript, and Markdown. GitHub archives are bounded and inspected in memory without running code or unpacking files to disk. The filename and content filters are heuristic. Indexing does not traverse submodules or follow repository symlinks. The local demo uses one API process and places limits on repository slots and sessions. Its small benchmark and single repository limit generalization.
+
+Future work includes a code-trained encoder, symbol-aware multi-hop retrieval, a second repository, and independently scored answers from both students.
+
+## Project map and team
+
+| Path | Contents |
+| --- | --- |
+| `src/ingestion`, `src/embeddings`, `src/retrieval` | Static source processing and four retrieval methods |
+| `src/generation`, `src/api`, `app` | Evidence-grounded generation, backend, and Streamlit client |
+| `evaluation`, `notebooks`, `results` | Benchmark, experiment scripts, walkthroughs, tables, and figures |
+| `tests`, `docs` | Offline checks, technical report, presentation outline, and defense guide |
+
+Student 1 owns preprocessing, embeddings, retrieval, benchmark verification, and experimental interpretation. Student 2 owns ingestion, prompt and provider integration, API and UI, and end-to-end testing. See [team responsibilities](docs/team_responsibilities.md), [technical report](docs/technical_report.md), [presentation outline](docs/presentation_outline.md), and [defense guide](docs/defense_guide.md).

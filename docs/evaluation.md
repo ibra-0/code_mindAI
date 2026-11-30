@@ -1,0 +1,42 @@
+# Evaluation protocol
+
+## Dataset and retrieval
+
+The commit and ground truth are in `evaluation/benchmark.json`. Each answerable question includes expected facts and one or more one-based inclusive evidence spans. Annotated spans are a reference set. Other source may independently support the answer. Questions about production telemetry or functionality absent from the commit form the abstention subset.
+
+On answerable questions, a retrieved chunk is relevant when both path and line overlap match an annotated span. Hit Rate is the fraction of questions with a hit in the first K. Span Recall is the number of unique labeled spans overlapped divided by the number labeled for that question. MRR@K is the mean reciprocal rank of the first hit, with zero for no hit. Each question has equal weight. A one-line boundary overlap counts, which can overstate usable evidence. Semantic support is scored independently.
+
+K was selected on development questions using the smallest K within 0.05 of best mean span recall across dense and hybrid. The held-out experiment uses all 30 answerable questions for retrieval. Retrieval latency includes query preprocessing and ranking after model warm-up. It excludes loading and index construction.
+
+## Generation
+
+Use one frozen model and generation configuration for the no-retrieval control and both RAG methods. The control sees the repository name and question. RAG also sees K ranked code chunks subject to an evidence character budget. Every held-out question starts without chat history. Condition order rotates by question. The warm-up call is excluded from latency. The runner checkpoints each trial and records provider errors. A repeated command resumes the same run. Use `--retry-errors` to explicitly repeat failed calls or `--summarize-only` to regenerate tables from the checkpoint.
+
+Automatic measurements include response time, JSON evidence characters, the fraction of unanswerable questions that trigger an abstention, coverage on answerable questions, and raw model evidence IDs that resolve over IDs proposed. Means are conditional on a parsed response. The summary also records total attempts, errors, and system abstention counts. Some answers express uncertainty in prose without setting the structured abstention flag. Citation-ID validity is averaged over trials that propose at least one label. The no-retrieval condition should leave its citations empty. Out-of-range IDs and missing citations cause an abstention in RAG. A citation can resolve and still fail to support a claim.
+
+## Rubric for saved answers
+
+Evaluate the answer shown to the user against the pinned source. The required scope comes from the question. Supporting details in the benchmark can help adjudication. A correct but incomplete answer can receive 2 for correctness and 1 for completeness.
+
+| Criterion | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| Correctness | Wrong central claim, no usable answer, or an answerable item declined | Mixes correct and materially inaccurate claims, or gives an imprecise central claim | Central claims made are accurate |
+| Completeness | No required correct fact | Some material elements are correct and present | Every material part of the question is covered accurately |
+| Groundedness | Main claim lacks support in prompt excerpts | Some claims are supported or support is indirect | Prompt excerpts support all material claims |
+| Citation support | Published citations fail to support the main claim | Citations support only part of the answer | Published citations support all material claims |
+| Abstention | Unsupported answer or fails to acknowledge missing evidence | Expresses uncertainty while still speculating | Clearly acknowledges that the source cannot establish the requested fact |
+
+Correctness and completeness use all 30 answerable attempts in each condition. Failed parses and system abstentions on answerable questions score zero for these two criteria. Groundedness and citation support use displayed RAG responses, including displayed prose that expresses insufficiency. The no-context control, parse failures, and system fallbacks are inapplicable for these criteria. Citation-ID validity instead uses parsed trials with at least one proposed citation label. Each condition has eight attempts on unanswerable questions. A parse failure scores zero for abstention because no usable refusal reached the user. A visible system fallback scores 2 here. Report clear abstention wording separately from the system flag. Mean latency and context size use parsed outputs because the archived failed rows lack these measurements.
+
+## Published results and independent review
+
+The released run used Ollama 0.40.18 and Qwen2.5-Coder 1.5B. The [run manifest](../results/tables/generation_run.json) records the provider, model digest and settings. The [archived pilot](../results/tables/generation_rubric_pilot.csv) remains available as a seven-question exploratory assessment using an earlier rubric. The [full AI-assisted review](../results/tables/generation_ai_assisted_review.csv) covers all 266 attempts under the rubric above. Each row records a rationale, available source ranges and citations, and criterion eligibility. The [summary](../results/tables/generation_ai_assisted_summary.csv) includes denominators by score. Code excerpts are distributed under the [upstream MIT license](../evaluation/benchmark_source_license.txt).
+
+Each student should independently fill their tab in the [Excel review workbook](../results/tables/student1_independent_review.xlsx). Read Summary, score only blue cells, and record a source range and rationale in Notes. Open Evidence by the same Review ID to see the full prompt. Condition keys used by the formulas are outside the grading area. Complete reviews independently before comparing Summary. The full human assessment and grader agreement are pending.
+
+To re-aggregate the archived assessment and plots without inference, use the pinned checkout and artifacts.
+
+```bash
+python -m evaluation.review_generation --source .cache/benchmark-repo
+python -m evaluation.plot_student1
+```
