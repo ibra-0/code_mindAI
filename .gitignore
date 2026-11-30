@@ -1,16 +1,13 @@
-# Virtual environment (each person makes their own)
 .venv/
-
-# Python cache files
+.bootstrap/
+.cache/
+.env
+.env.*
+!.env.example
 __pycache__/
 *.pyc
-
-# Secret API keys - NEVER upload
-.env
-
-# Downloaded repos and databases
+.pytest_cache/
+.ipynb_checkpoints/
 data/
 *.db
-
-# Mac system files
 .DS_Store
