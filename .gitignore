@@ -1,0 +1,16 @@
+# Virtual environment (each person makes their own)
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Secret API keys - NEVER upload
+.env
+
+# Downloaded repos and databases
+data/
+*.db
+
+# Mac system files
+.DS_Store
