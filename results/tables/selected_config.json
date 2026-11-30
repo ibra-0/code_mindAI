@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/nsidnev/fastapi-realworld-example-app",
+  "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+  "files": 70,
+  "chunks": 353,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "device": "cpu",
+  "python": "3.12.16",
+  "system": "macOS-15.7.3-arm64-arm-64bit",
+  "chunk_size": 24,
+  "overlap": 5,
+  "rrf_constant": 60,
+  "fusion_depth": 30,
+  "seed": 42,
+  "top_k": 5,
+  "selection": "Smallest K within 0.05 of highest development mean dense and hybrid recall",
+  "development_mean_recall": {
+    "3": 0.7583333333333333,
+    "5": 0.85,
+    "10": 0.8999999999999999
+  }
+}

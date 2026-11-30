@@ -1,0 +1,51 @@
+id,split,answerable,commit,assessment,verified_answer_or_missing_evidence,verified_spans
+Q01,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,get_slug_for_article calls slugify(title).,app/services/articles.py:18-19
+Q02,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"One week, with HS256.",app/services/jwt.py:10-12; app/services/jwt.py:21-24; app/services/jwt.py:27-32
+Q03,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,GET /tags relative to the API prefix calls TagsRepository.get_all_tags.,app/api/routes/api.py:16-16; app/api/routes/tags.py:10-15
+Q04,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,It calls queries.get_user_by_email and raises EntityDoesNotExist when the result is empty.,app/db/repositories/users.py:10-15
+Q05,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,connect_to_db creates an asyncpg pool and stores it in app.state.pool.,app/db/events.py:8-15
+Q06,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,follow_for_user compares usernames and returns HTTP 400 with UNABLE_TO_FOLLOW_YOURSELF.,app/api/routes/profiles.py:32-41
+Q07,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"get_articles_filters constructs ArticlesFilters from tag, author, favorited, limit and offset; list_articles forwards those fields to filter_articles.",app/api/dependencies/articles.py:21-34; app/api/routes/articles/articles_resource.py:30-43
+Q08,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,UserInCreate extends UserInLogin with username.,app/models/schemas/users.py:9-15
+Q09,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,add_article_into_favorites passes user.username and article.slug to queries.add_article_to_favorites.,app/db/repositories/articles.py:275-280
+Q10,dev,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,HTTP 400 with ARTICLE_IS_ALREADY_FAVORITED.,app/api/routes/articles/articles_common.py:71-74
+Q11,dev,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. Deployment telemetry is absent from the commit.,
+Q12,dev,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. The deployed credential cannot be inferred from source.,
+Q13,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,get_application in app/main.py constructs FastAPI and includes api_router at settings.api_prefix.,app/main.py:13-18; app/main.py:37-42
+Q14,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"Comment defines body and author, with author typed as Profile.",app/models/domain/comments.py:6-8
+Q15,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"Loads the user by email, handles a missing user or failed check_password as an incorrect login, then invokes create_access_token_for_user.",app/api/routes/authentication.py:28-44
+Q16,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,_get_current_user_optional returns None without a token.,app/api/dependencies/authentication.py:103-111
+Q17,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Authorization. The code splits it on a space and validates the prefix against settings.jwt_token_prefix.,app/api/dependencies/authentication.py:18-18; app/api/dependencies/authentication.py:46-63
+Q18,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"register checks username and email separately, returning HTTP 400 with USERNAME_TAKEN or EMAIL_TAKEN.",app/api/routes/authentication.py:62-77
+Q19,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,GET /articles/feed relative to the API prefix. The handler depends on the required current-user authorizer.,app/api/routes/articles/api.py:7-7; app/api/routes/articles/articles_common.py:22-32; app/api/dependencies/authentication.py:35-36
+Q20,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"DELETE /articles/{slug}/comments/{comment_id} relative to the API prefix, with HTTP 204.",app/api/routes/api.py:11-15; app/api/routes/comments.py:60-71
+Q21,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"PUT /user relative to the API prefix, handled by update_current_user, reads a nested user body.",app/api/routes/api.py:8-8; app/api/routes/users.py:38-44
+Q22,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,retrieve_article_by_slug uses get_article_by_slug_from_path as a dependency.,app/api/routes/articles/articles_resource.py:82-86
+Q23,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"It passes body, article_slug from article.slug, and author_username from user.username to create_new_comment.",app/db/repositories/comments.py:61-73
+Q24,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"The repository runs subscribe_user_to_another in a transaction, with requested_user as follower and target_user as following.",app/db/repositories/profiles.py:50-61
+Q25,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,get_favorites_count_for_article_by_slug calls queries.get_favorites_count_for_article with the slug and returns the favorites_count field.,app/db/repositories/articles.py:261-264
+Q26,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"Creates the article in a transaction, inserts missing tags, then links the slug to each tag.",app/db/repositories/articles.py:44-56; app/db/repositories/articles.py:326-330
+Q27,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"It stores salt and hashed_password, along with username and email, using create_new_user in a transaction.",app/db/repositories/users.py:36-46
+Q28,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"A dependency reads request.app.state.pool, acquires a connection and instantiates the requested repository type with it.",app/api/dependencies/database.py:11-19; app/api/dependencies/database.py:22-30
+Q29,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"get_app_settings reads BaseAppSettings().app_env, selects the mapped settings class and caches the result.",app/core/config.py:10-14; app/core/config.py:17-21
+Q30,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"The shutdown hook calls close_db_connection, which closes app.state.pool.",app/main.py:32-35; app/core/events.py:20-25; app/db/events.py:20-25
+Q31,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"It compares user.username with article.author.username, and the permission dependency raises HTTP 403 on failure.",app/services/articles.py:22-23; app/api/dependencies/articles.py:51-59
+Q32,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,HTTP 400 with USER_IS_NOT_FOLLOWED.,app/api/routes/profiles.py:73-77
+Q33,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"It derives the slug from the title, calls check_article_exists, and raises HTTP 400 with ARTICLE_ALREADY_EXISTS.",app/api/routes/articles/articles_resource.py:64-69
+Q34,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,The response copies the article with favorited set to False and favorites_count reduced by one.,app/api/routes/articles/articles_common.py:87-99
+Q35,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"The path dependency passes comment ID and resolved article to CommentsRepository, which looks up both ID and article.slug. EntityDoesNotExist becomes HTTP 404.",app/api/dependencies/comments.py:16-36; app/db/repositories/comments.py:26-30; app/db/repositories/comments.py:38-40
+Q36,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,It generates a salt and hashes salt plus password through the bcrypt Passlib context.,app/models/domain/users.py:22-24; app/services/security.py:4-8; app/services/security.py:15-16
+Q37,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,The route passes the current user and pagination options to the repository; the repository uses user.username as follower_username for get_articles_for_feed.,app/api/routes/articles/articles_common.py:27-37; app/db/repositories/articles.py:214-226
+Q38,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,login calls create_access_token_for_user with the user and configured secret; the token payload takes the authenticated user's username.,app/api/routes/authentication.py:33-44; app/services/jwt.py:27-32
+Q39,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"ArticleInCreate defines title, description, body and tags; tags has alias tagList and an empty-list default.",app/models/schemas/articles.py:20-24
+Q40,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"ArticleInUpdate has optional title, description and body, each defaulting to None.",app/models/schemas/articles.py:27-30
+Q41,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,"_get_comment_from_db_record asks ProfilesRepository for the author_username, passes the requesting user and embeds the returned Profile.",app/db/repositories/comments.py:87-103
+Q42,test,True,029eb7781c60d5f563ee8990a0cbfb79b244538c,clarified_q42,update_article_by_slug derives a candidate slug from a non-empty title and passes it to update_article. The repository uses a non-empty candidate and otherwise retains the existing slug.,app/api/routes/articles/articles_resource.py:95-105; app/db/repositories/articles.py:74-78
+Q43,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. The commit contains no live traffic measurements.,
+Q44,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. Live cluster identity is outside the snapshot.,
+Q45,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. No such vendor threshold is established in the snapshot.,
+Q46,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. The indexed commit does not identify the production deployment.,
+Q47,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. Production incident tickets are outside the repository.,
+Q48,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. Billing and traffic attribution data are absent.,
+Q49,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. That approval is external to the repository.,
+Q50,test,False,029eb7781c60d5f563ee8990a0cbfb79b244538c,confirmed,Abstain. The snapshot does not establish a Stripe payment webhook.,

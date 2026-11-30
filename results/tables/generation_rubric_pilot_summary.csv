@@ -1,0 +1,8 @@
+method,k,correctness,correctness_n,groundedness,groundedness_n,citation_support,citation_support_n,abstention,abstention_n
+dense,3,0.800,5,0.667,6,0.667,6,1.000,2
+dense,5,0.800,5,0.667,6,0.667,6,1.000,2
+dense,10,1.000,5,0.833,6,0.833,6,1.000,2
+hybrid,3,1.200,5,1.000,5,1.000,5,1.000,2
+hybrid,5,1.200,5,1.200,5,1.200,5,1.000,2
+hybrid,10,1.000,5,1.200,5,1.200,5,0.000,2
+llm_only,0,0.400,5,,0,,0,1.000,2

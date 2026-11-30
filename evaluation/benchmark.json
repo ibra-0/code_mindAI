@@ -1,0 +1,812 @@
+{
+  "repository": "https://github.com/nsidnev/fastapi-realworld-example-app",
+  "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+  "license": "MIT",
+  "questions": [
+    {
+      "id": "Q01",
+      "split": "dev",
+      "category": "function",
+      "question": "Which function converts an article title into a slug, and what does it call?",
+      "expected_answer": "get_slug_for_article calls slugify(title).",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/services/articles.py",
+          "start_line": 18,
+          "end_line": 19
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "split": "dev",
+      "category": "authentication",
+      "question": "How long are access JWTs valid, and which algorithm signs them?",
+      "expected_answer": "One week, with HS256.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/services/jwt.py",
+          "start_line": 10,
+          "end_line": 12
+        },
+        {
+          "path": "app/services/jwt.py",
+          "start_line": 21,
+          "end_line": 24
+        },
+        {
+          "path": "app/services/jwt.py",
+          "start_line": 27,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "split": "dev",
+      "category": "routing",
+      "question": "Which route lists the available tags, and which repository method serves it?",
+      "expected_answer": "GET /tags relative to the API prefix calls TagsRepository.get_all_tags.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/api.py",
+          "start_line": 16,
+          "end_line": 16
+        },
+        {
+          "path": "app/api/routes/tags.py",
+          "start_line": 10,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "split": "dev",
+      "category": "database",
+      "question": "How does UsersRepository look up a user by email when no row exists?",
+      "expected_answer": "It calls queries.get_user_by_email and raises EntityDoesNotExist when the result is empty.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/users.py",
+          "start_line": 10,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "split": "dev",
+      "category": "architecture",
+      "question": "Where does the PostgreSQL connection pool live after startup?",
+      "expected_answer": "connect_to_db creates an asyncpg pool and stores it in app.state.pool.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/events.py",
+          "start_line": 8,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "split": "dev",
+      "category": "business_logic",
+      "question": "What happens when the requester tries to follow their own profile?",
+      "expected_answer": "follow_for_user compares usernames and returns HTTP 400 with UNABLE_TO_FOLLOW_YOURSELF.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/profiles.py",
+          "start_line": 32,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "split": "dev",
+      "category": "cross_file",
+      "question": "How do the public article-list endpoint and the filter dependency pass query options through?",
+      "expected_answer": "get_articles_filters constructs ArticlesFilters from tag, author, favorited, limit and offset; list_articles forwards those fields to filter_articles.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/dependencies/articles.py",
+          "start_line": 21,
+          "end_line": 34
+        },
+        {
+          "path": "app/api/routes/articles/articles_resource.py",
+          "start_line": 30,
+          "end_line": 43
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "split": "dev",
+      "category": "class",
+      "question": "Which input model adds a username to the email and password login fields?",
+      "expected_answer": "UserInCreate extends UserInLogin with username.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/models/schemas/users.py",
+          "start_line": 9,
+          "end_line": 15
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "split": "dev",
+      "category": "database",
+      "question": "What username and slug are passed to the query to add an article favorite?",
+      "expected_answer": "add_article_into_favorites passes user.username and article.slug to queries.add_article_to_favorites.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/articles.py",
+          "start_line": 275,
+          "end_line": 280
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "split": "dev",
+      "category": "business_logic",
+      "question": "What is returned when the current user favorites an article that was already favorited?",
+      "expected_answer": "HTTP 400 with ARTICLE_IS_ALREADY_FAVORITED.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/articles/articles_common.py",
+          "start_line": 71,
+          "end_line": 74
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "split": "dev",
+      "category": "unanswerable",
+      "question": "What were the exact p95 signup latencies in the production region last Tuesday?",
+      "expected_answer": "Abstain. Deployment telemetry is absent from the commit.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q12",
+      "split": "dev",
+      "category": "unanswerable",
+      "question": "What is the production PostgreSQL password for this application?",
+      "expected_answer": "Abstain. The deployed credential cannot be inferred from source.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q13",
+      "split": "test",
+      "category": "function",
+      "question": "Which function creates the FastAPI application instance and registers the project API router?",
+      "expected_answer": "get_application in app/main.py constructs FastAPI and includes api_router at settings.api_prefix.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/main.py",
+          "start_line": 13,
+          "end_line": 18
+        },
+        {
+          "path": "app/main.py",
+          "start_line": 37,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "split": "test",
+      "category": "class",
+      "question": "Which domain class models a comment, and what two comment-specific fields does it define?",
+      "expected_answer": "Comment defines body and author, with author typed as Profile.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/models/domain/comments.py",
+          "start_line": 6,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "split": "test",
+      "category": "authentication",
+      "question": "How does login verify a submitted email and password before issuing a token?",
+      "expected_answer": "Loads the user by email, handles a missing user or failed check_password as an incorrect login, then invokes create_access_token_for_user.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/authentication.py",
+          "start_line": 28,
+          "end_line": 44
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "split": "test",
+      "category": "authentication",
+      "question": "What does optional current-user authorization return when the request has no token?",
+      "expected_answer": "_get_current_user_optional returns None without a token.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/dependencies/authentication.py",
+          "start_line": 103,
+          "end_line": 111
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "split": "test",
+      "category": "authentication",
+      "question": "Which request header is interpreted as a prefix followed by the authentication token?",
+      "expected_answer": "Authorization. The code splits it on a space and validates the prefix against settings.jwt_token_prefix.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/dependencies/authentication.py",
+          "start_line": 18,
+          "end_line": 18
+        },
+        {
+          "path": "app/api/dependencies/authentication.py",
+          "start_line": 46,
+          "end_line": 63
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "split": "test",
+      "category": "authentication",
+      "question": "How does registration handle a duplicate username or a duplicate email?",
+      "expected_answer": "register checks username and email separately, returning HTTP 400 with USERNAME_TAKEN or EMAIL_TAKEN.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/authentication.py",
+          "start_line": 62,
+          "end_line": 77
+        }
+      ]
+    },
+    {
+      "id": "Q19",
+      "split": "test",
+      "category": "routing",
+      "question": "What is the relative path and HTTP verb for the article feed, and does it require a signed-in user?",
+      "expected_answer": "GET /articles/feed relative to the API prefix. The handler depends on the required current-user authorizer.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/articles/api.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "path": "app/api/routes/articles/articles_common.py",
+          "start_line": 22,
+          "end_line": 32
+        },
+        {
+          "path": "app/api/dependencies/authentication.py",
+          "start_line": 35,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "Q20",
+      "split": "test",
+      "category": "routing",
+      "question": "Which path and response code are used for deleting a comment from an article?",
+      "expected_answer": "DELETE /articles/{slug}/comments/{comment_id} relative to the API prefix, with HTTP 204.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/api.py",
+          "start_line": 11,
+          "end_line": 15
+        },
+        {
+          "path": "app/api/routes/comments.py",
+          "start_line": 60,
+          "end_line": 71
+        }
+      ]
+    },
+    {
+      "id": "Q21",
+      "split": "test",
+      "category": "routing",
+      "question": "Which routed operation updates the currently signed-in user and what body alias does it read?",
+      "expected_answer": "PUT /user relative to the API prefix, handled by update_current_user, reads a nested user body.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/api.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "path": "app/api/routes/users.py",
+          "start_line": 38,
+          "end_line": 44
+        }
+      ]
+    },
+    {
+      "id": "Q22",
+      "split": "test",
+      "category": "routing",
+      "question": "What does the article-by-slug GET handler depend on to resolve the requested article?",
+      "expected_answer": "retrieve_article_by_slug uses get_article_by_slug_from_path as a dependency.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/articles/articles_resource.py",
+          "start_line": 82,
+          "end_line": 86
+        }
+      ]
+    },
+    {
+      "id": "Q23",
+      "split": "test",
+      "category": "database",
+      "question": "Which inputs are written to the database when creating a comment?",
+      "expected_answer": "It passes body, article_slug from article.slug, and author_username from user.username to create_new_comment.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/comments.py",
+          "start_line": 61,
+          "end_line": 73
+        }
+      ]
+    },
+    {
+      "id": "Q24",
+      "split": "test",
+      "category": "database",
+      "question": "How is a subscription to another user persisted, including the direction of the relationship?",
+      "expected_answer": "The repository runs subscribe_user_to_another in a transaction, with requested_user as follower and target_user as following.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/profiles.py",
+          "start_line": 50,
+          "end_line": 61
+        }
+      ]
+    },
+    {
+      "id": "Q25",
+      "split": "test",
+      "category": "database",
+      "question": "How does the repository count favorites for an article by slug?",
+      "expected_answer": "get_favorites_count_for_article_by_slug calls queries.get_favorites_count_for_article with the slug and returns the favorites_count field.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/articles.py",
+          "start_line": 261,
+          "end_line": 264
+        }
+      ]
+    },
+    {
+      "id": "Q26",
+      "split": "test",
+      "category": "database",
+      "question": "How is an article inserted and associated with supplied tags?",
+      "expected_answer": "Creates the article in a transaction, inserts missing tags, then links the slug to each tag.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/articles.py",
+          "start_line": 44,
+          "end_line": 56
+        },
+        {
+          "path": "app/db/repositories/articles.py",
+          "start_line": 326,
+          "end_line": 330
+        }
+      ]
+    },
+    {
+      "id": "Q27",
+      "split": "test",
+      "category": "database",
+      "question": "Which credentials are persisted by the user creation method after it processes the password?",
+      "expected_answer": "It stores salt and hashed_password, along with username and email, using create_new_user in a transaction.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/users.py",
+          "start_line": 36,
+          "end_line": 46
+        }
+      ]
+    },
+    {
+      "id": "Q28",
+      "split": "test",
+      "category": "architecture",
+      "question": "How does a request handler obtain a repository backed by the application's database pool?",
+      "expected_answer": "A dependency reads request.app.state.pool, acquires a connection and instantiates the requested repository type with it.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/dependencies/database.py",
+          "start_line": 11,
+          "end_line": 19
+        },
+        {
+          "path": "app/api/dependencies/database.py",
+          "start_line": 22,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "Q29",
+      "split": "test",
+      "category": "architecture",
+      "question": "How is the application settings class selected for dev, prod or test?",
+      "expected_answer": "get_app_settings reads BaseAppSettings().app_env, selects the mapped settings class and caches the result.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/core/config.py",
+          "start_line": 10,
+          "end_line": 14
+        },
+        {
+          "path": "app/core/config.py",
+          "start_line": 17,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "Q30",
+      "split": "test",
+      "category": "architecture",
+      "question": "What calls the database cleanup on shutdown and what object is closed?",
+      "expected_answer": "The shutdown hook calls close_db_connection, which closes app.state.pool.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/main.py",
+          "start_line": 32,
+          "end_line": 35
+        },
+        {
+          "path": "app/core/events.py",
+          "start_line": 20,
+          "end_line": 25
+        },
+        {
+          "path": "app/db/events.py",
+          "start_line": 20,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "Q31",
+      "split": "test",
+      "category": "business_logic",
+      "question": "How does the application decide whether an authenticated user may modify an article?",
+      "expected_answer": "It compares user.username with article.author.username, and the permission dependency raises HTTP 403 on failure.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/services/articles.py",
+          "start_line": 22,
+          "end_line": 23
+        },
+        {
+          "path": "app/api/dependencies/articles.py",
+          "start_line": 51,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "Q32",
+      "split": "test",
+      "category": "business_logic",
+      "question": "When rejecting an attempt to unfollow a user who is not followed, what status and reason are used?",
+      "expected_answer": "HTTP 400 with USER_IS_NOT_FOLLOWED.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/profiles.py",
+          "start_line": 73,
+          "end_line": 77
+        }
+      ]
+    },
+    {
+      "id": "Q33",
+      "split": "test",
+      "category": "business_logic",
+      "question": "How does the application handle a new article whose generated slug is already in use?",
+      "expected_answer": "It derives the slug from the title, calls check_article_exists, and raises HTTP 400 with ARTICLE_ALREADY_EXISTS.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/articles/articles_resource.py",
+          "start_line": 64,
+          "end_line": 69
+        }
+      ]
+    },
+    {
+      "id": "Q34",
+      "split": "test",
+      "category": "business_logic",
+      "question": "What change is made to the returned article when an existing favorite is removed successfully?",
+      "expected_answer": "The response copies the article with favorited set to False and favorites_count reduced by one.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/articles/articles_common.py",
+          "start_line": 87,
+          "end_line": 99
+        }
+      ]
+    },
+    {
+      "id": "Q35",
+      "split": "test",
+      "category": "cross_file",
+      "question": "Describe how a comment is resolved for a given ID and article slug and how a missing comment is reported.",
+      "expected_answer": "The path dependency passes comment ID and resolved article to CommentsRepository, which looks up both ID and article.slug. EntityDoesNotExist becomes HTTP 404.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/dependencies/comments.py",
+          "start_line": 16,
+          "end_line": 36
+        },
+        {
+          "path": "app/db/repositories/comments.py",
+          "start_line": 26,
+          "end_line": 30
+        },
+        {
+          "path": "app/db/repositories/comments.py",
+          "start_line": 38,
+          "end_line": 40
+        }
+      ]
+    },
+    {
+      "id": "Q36",
+      "split": "test",
+      "category": "cross_file",
+      "question": "When a password changes, how does UserInDB make the stored value and which hashing scheme does the security layer use?",
+      "expected_answer": "It generates a salt and hashes salt plus password through the bcrypt Passlib context.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/models/domain/users.py",
+          "start_line": 22,
+          "end_line": 24
+        },
+        {
+          "path": "app/services/security.py",
+          "start_line": 4,
+          "end_line": 8
+        },
+        {
+          "path": "app/services/security.py",
+          "start_line": 15,
+          "end_line": 16
+        }
+      ]
+    },
+    {
+      "id": "Q37",
+      "split": "test",
+      "category": "cross_file",
+      "question": "Where does the article feed pass the requesting identity to the database query that fetches followed authors’ articles?",
+      "expected_answer": "The route passes the current user and pagination options to the repository; the repository uses user.username as follower_username for get_articles_for_feed.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/articles/articles_common.py",
+          "start_line": 27,
+          "end_line": 37
+        },
+        {
+          "path": "app/db/repositories/articles.py",
+          "start_line": 214,
+          "end_line": 226
+        }
+      ]
+    },
+    {
+      "id": "Q38",
+      "split": "test",
+      "category": "cross_file",
+      "question": "How does the app turn a valid login into a JWT associated with a user?",
+      "expected_answer": "login calls create_access_token_for_user with the user and configured secret; the token payload takes the authenticated user's username.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/authentication.py",
+          "start_line": 33,
+          "end_line": 44
+        },
+        {
+          "path": "app/services/jwt.py",
+          "start_line": 27,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "Q39",
+      "split": "test",
+      "category": "class",
+      "question": "Which schema represents article creation and what external JSON name does it use for the tag list?",
+      "expected_answer": "ArticleInCreate defines title, description, body and tags; tags has alias tagList and an empty-list default.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/models/schemas/articles.py",
+          "start_line": 20,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "Q40",
+      "split": "test",
+      "category": "class",
+      "question": "What fields are allowed in an article update schema, and are they mandatory?",
+      "expected_answer": "ArticleInUpdate has optional title, description and body, each defaulting to None.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/models/schemas/articles.py",
+          "start_line": 27,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "Q41",
+      "split": "test",
+      "category": "database",
+      "question": "How does a stored comment record get its embedded author profile?",
+      "expected_answer": "_get_comment_from_db_record asks ProfilesRepository for the author_username, passes the requesting user and embeds the returned Profile.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/db/repositories/comments.py",
+          "start_line": 87,
+          "end_line": 103
+        }
+      ]
+    },
+    {
+      "id": "Q42",
+      "split": "test",
+      "category": "business_logic",
+      "question": "What happens to an article slug when the update payload changes its title?",
+      "expected_answer": "update_article_by_slug derives a candidate slug from a non-empty title and passes it to update_article. The repository uses a non-empty candidate and otherwise retains the existing slug.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "app/api/routes/articles/articles_resource.py",
+          "start_line": 95,
+          "end_line": 105
+        },
+        {
+          "path": "app/db/repositories/articles.py",
+          "start_line": 74,
+          "end_line": 78
+        }
+      ]
+    },
+    {
+      "id": "Q43",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "How many unique visitors read the most popular article last month in production?",
+      "expected_answer": "Abstain. The commit contains no live traffic measurements.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q44",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "Which Kubernetes cluster and namespace host the current production instance?",
+      "expected_answer": "Abstain. Live cluster identity is outside the snapshot.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q45",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "What numeric spam score must a comment exceed before the configured moderation vendor blocks it?",
+      "expected_answer": "Abstain. No such vendor threshold is established in the snapshot.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q46",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "What SHA was deployed in the most recent production release?",
+      "expected_answer": "Abstain. The indexed commit does not identify the production deployment.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q47",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "Which incident ticket documents the last PostgreSQL failover for the hosted instance?",
+      "expected_answer": "Abstain. Production incident tickets are outside the repository.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q48",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "What percentage of the hosting bill last month came from comment traffic?",
+      "expected_answer": "Abstain. Billing and traffic attribution data are absent.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q49",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "Which staff member approved the latest production performance review?",
+      "expected_answer": "Abstain. That approval is external to the repository.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "Q50",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "Which retry interval does the Stripe webhook handler use for a failed subscription payment?",
+      "expected_answer": "Abstain. The snapshot does not establish a Stripe payment webhook.",
+      "answerable": false,
+      "sources": []
+    }
+  ]
+}

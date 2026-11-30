@@ -1,0 +1,128 @@
+# id | condition numbers | correctness/completeness/groundedness/citation support/abstention | rationale
+# Conditions 1=LLM only, 2–4=dense K3/K5/K10, 5–7=hybrid K3/K5/K10. A dash means inapplicable.
+# Parse failures and structured refusals on answerable questions follow the fixed rules in the audit script.
+Q13|1|00---|The factory is named get_application, not create_app.
+Q13|2,3|0000-|The referenced imports do not define create_app. The actual factory is get_application.
+Q13|4|2211-|Names the factory and describes delegation to include_router. The supplied and cited factory fragment ends before the registration.
+Q13|5,6,7|2222-|Identifies the requested factory. The cited declaration establishes its name and constructor.
+Q14|1|11---|Comment and author are correct. The first field is body, not content.
+Q14|2,4,5,7|2222-|Identifies Comment, body and its Profile author. The class declaration supports the fields and listed bases.
+Q14|3|2211-|The requested fields and class are correct. The declaration does not establish automatic ID generation.
+Q14|6|2222-|Identifies the class and both fields with their types. The provided comment schemas also establish the response and create wrappers.
+Q15|1|21---|The generic credential check is accurate but omits lookup by email and the shared incorrect-login branch.
+Q15|7|1111-|Correct about failed-password HTTP 400 and eventual token creation. Misplaces login and the JWT helper and omits the actual email lookup.
+Q16|1|12---|The requested None is correct. The extra function name is inaccurate.
+Q16|2,3,4,6,7|2222-|The cited optional dependency shows the exact no-token return.
+Q17|1|22---|Authorization is the requested header. Parsing details are outside the question.
+Q17|2,3,5,6,7|2211-|Authorization is correct. The cited parser shows HEADER_KEY but omits its literal value at line 18.
+Q17|4|2210-|Identifies the header correctly. Context supports the parser indirectly but the citations omit the matching parser and header definition.
+Q18|1|21---|Correct duplicate checks and rejections. Omits the HTTP 400 and the two messages.
+Q18|5,6,7|2211-|Correctly describes duplicate checks, HTTP 400, and the success route. Retrieved material lacks the registration branch for full support.
+Q19|1|11---|GET and required authentication are correct. The path requires /articles/feed.
+Q19|2,3,4,5,6,7|1111-|The local decorator supports /feed, GET and required auth. The containing router contributes the missing /articles prefix.
+Q20|1|11---|HTTP 204 is correct. This route identifies an article by slug rather than article_id.
+Q20|2,3,4,5,6,7|1111-|The cited DELETE decorator supports HTTP 204 and the comment ID. It lacks the router prefix containing the article slug.
+Q21|1|11---|The alias is user. The update route is PUT /user.
+Q21|2,3,4,5|2122-|Identifies the handler and alias with support from the handler. Omits the external PUT /user route.
+Q21|6|1111-|The alias is correct, but line 61 is inside the handler rather than the route declaration.
+Q21|7|1111-|The alias is correct and line 38 is the decorator. The response gives a file range in place of the operation and route.
+Q22|1|11---|Using the slug is plausible, but the requested injected dependency is get_article_by_slug_from_path, not an Article model lookup.
+Q22|2,3,4|2222-|Names the injected dependency and describes its lookup consistently with the handler and supporting source.
+Q22|5,7|1111-|Correctly describes the downstream repository lookup, but confuses it with the handler’s directly injected dependency.
+Q23|1|11---|Comment text is correct. The repository passes author_username and article_slug rather than a user ID.
+Q23|2,3,4,5,6,7|2122-|Correctly gives body and article slug, both in the cited repository call. Omits author_username.
+Q24|1|00---|The proposed subscriptions table and direction column do not describe the user-to-user subscription query.
+Q24|2|2111-|Finds the correct query and transaction, but attributes the transaction to the query and leaves the requester-to-target mapping implicit.
+Q24|3,5,6|2111-|The call and follower direction are recognizable. The response omits the transaction and explicit requester/target mapping, and places the query in profiles.py.
+Q24|4|1111-|Finds the username arguments. The transaction is omitted and the query helper is misidentified as a class member.
+Q25|1|21---|Describes the slug-based count. Omits the repository query and favorites_count extraction.
+Q25|2,3,4,6,7|2122-|The named repository method performs the described slug-based count. The response omits how it reads favorites_count from the query result.
+Q26|1|00---|Invents modules and an add_tags helper. The repository uses create_new_article and links each tag using the slug.
+Q26|2|2111-|Correct repository method and link query. Cites the link helper, but omits creation of missing tags and the transaction.
+Q26|3|2111-|Identifies the create/link helpers and relationship table. Omits the transaction and creation of missing tags.
+Q26|5|2122-|Describes insertion, missing-tag creation and linking in order. The cited method supports this sequence, but the response omits the transaction.
+Q26|6|1111-|Finds the relevant write operations but narrates the wrong order and attributes API response wrapping to the repository.
+Q26|7|1111-|The repository methods and link parameters are correct. Misses creation of missing tags and the transaction, and mischaracterizes the tests.
+Q27|1|00---|Refers to database persistence without identifying either stored password credential.
+Q27|2,3,4|2222-|Identifies both the salt and hashed password. The create_new_user call and password processing support the answer.
+Q27|5,6|2111-|Identifies the persisted hash, but omits the separately persisted salt. Model-level password handling provides only part of the evidence.
+Q27|7|2122-|Correctly identifies hash persistence supported by the repository call, but does not mention storing the salt.
+Q28|1|21---|Identifies dependency injection. The project’s request state, acquired connection, and repository construction are missing.
+Q28|2,3|1111-|Identifies the pool and factory but conflates passing the pool with injecting a connection acquired from it.
+Q28|4|2111-|Correct about request state and the factory, but leaves out pool.acquire and emphasizes unrelated repository properties.
+Q28|5|2211-|Describes acquiring and injecting a connection into the repository. The cited snippets show wiring without the acquisition implementation.
+Q28|6,7|2222-|Traces connection acquisition through the pool dependency into the constructor with the relevant cited spans.
+Q29|1|00---|The settings selector reads app_env, not FASTAPI_ENV.
+Q29|2|1111-|Finds the app_env mapping and caching, but invents get_settings_class and additional control flow.
+Q29|3|1111-|Identifies the mapping but invents a development-specific override and omits the cached selector.
+Q29|4|1111-|Correct selector and default, but invents separate dotenv filenames and omits caching.
+Q29|5|1111-|Identifies app_env and the mapping but invents where the value is set and omits caching.
+Q29|6,7|2111-|Correct setting and environment-to-class mapping. Omits lru_cache and lacks the cited get_app_settings body.
+Q30|1|11---|Identifies the shutdown event but the object is the asyncpg pool, not a Session.
+Q30|2|2111-|Names the callback factory and cleanup. Describes a connection rather than the production pool and introduces tangential test details.
+Q30|5|2111-|Correctly links application shutdown to the cleanup function. The response calls the closed object a connection and omits app.state.pool.
+Q30|6|2221-|Gives the correct cleanup call, pool object and hook factory. The cited main and pool spans omit part of the hook wiring.
+Q30|7|2111-|Identifies the hook factory and cleanup function. Uses the generic connection label rather than explicitly identifying the production pool.
+Q31|1|00---|Invents a role/permission lookup. The check is equality between the requester and author usernames.
+Q31|3|2122-|Correctly traces the ownership check and its callers. Does not state the HTTP 403 outcome.
+Q31|6,7|1211-|Gives the username rule and HTTP 403, but the service returns a Boolean. The route dependency raises the exception.
+Q32|1|00---|The branch returns HTTP 400 with USER_IS_NOT_FOLLOWED rather than a missing-user HTTP 404.
+Q32|2,3,4,5,6,7|2222-|The stated status and semantic reason match the rejection branch.
+Q33|1|11---|Detects the duplicate check but invents numeric suffix handling instead of the HTTP 400 rejection.
+Q33|3|2222-|Explains the duplicate lookup, HTTP 400 and error detail. The question presupposes that the slug has already been generated.
+Q33|5,6|1211-|Reports the correct duplicate behavior and message. Adds an inaccurate call ordering or describes the successful insert as an update.
+Q34|1|21---|Describes the change only generically. Both favorited=False and the decrement are missing.
+Q34|2|2222-|Both response mutations are present and supported by the cited success branch.
+Q34|3|2122-|The decrement is correct and supported. Omits the explicit favorited=False update.
+Q34|4|1111-|States the decrement, but invents an increment branch for unfavorite and omits the False value.
+Q34|5|2100-|Generic state update is true but gives neither field. The supplied and cited fragments omit the success-state mutations.
+Q34|6|2122-|The generic update is supported by the success branch, but the two concrete field changes are absent.
+Q34|7|1111-|Recognizes the removal branch but omits both mutations and reverses the condition for adding a favorite.
+Q35|1|11---|Correct lookup keys, but invents a resolved-status mutation and misses HTTP 404.
+Q35|2|2122-|Describes keyed lookup and the repository exception. Omits its HTTP 404 mapping.
+Q35|3|1211-|Includes both keys and HTTP 404, but misstates how the dependency passes the resolved article and ID to the repository.
+Q35|5,7|2222-|Covers both lookup keys, the repository exception and HTTP 404 with evidence across the two layers.
+Q36|1|11---|Mentions bcrypt only as an option and gives no salt-plus-password behavior.
+Q36|2|2111-|Correctly traces the new salt and concatenation. The cited source omits the bcrypt setting, and the model hedges on the scheme.
+Q36|3|1111-|Correct creation path. Omits the bcrypt scheme and misdescribes verification as a new-hash equality check.
+Q37|1|00---|Invents a user_id query-string input. The route passes the authenticated user and the repository binds user.username.
+Q37|2|1111-|Correctly traces the route-to-repository user, but treats follower_username as an attribute rather than the query argument.
+Q37|4|2222-|Correctly traces the authenticated user through the route to the username-based query parameter.
+Q37|5,6|0000-|Invents a tag-table join for the feed identity. The relevant repository call supplies follower_username=user.username.
+Q38|1|00---|Invents a fastapi.security token factory and session storage. The login endpoint calls the project JWT service.
+Q38|2|2111-|Identifies the service call, arguments and response correctly. Username decoding is mentioned but the username payload construction is omitted.
+Q38|5,6|2122-|Identifies the token factory, user object and secret with supporting evidence. Omits how the username is inserted into the payload.
+Q39|1|00---|Both ArticleCreate and TagList are wrong for the requested schema and alias.
+Q39|2,3,4,5,6|2222-|The schema and case-sensitive tagList alias match the cited declaration.
+Q39|7|1111-|The class is right, but article is an outer request alias. The tag list alias is tagList.
+Q40|1|00---|Invents content and published fields and mandatory flags. Every declared update field is optional.
+Q40|2,3,4|1211-|Correctly lists the three accepted fields and optionality, but wrongly adds slug to the schema.
+Q40|5,6,7|2222-|Names exactly title, description and body and correctly explains they are optional.
+Q41|1|00---|The profile is fetched by username in the transformation, rather than by the author's ID.
+Q41|2,3,4,5|2122-|Identifies profile lookup by username and embedding. Omits requested_user forwarding.
+Q41|6|1211-|Gives both inputs and embedding. Adds an inaccurate missing-row exception to the conversion path.
+Q41|7|2222-|Traces author_username and requested_user through the profile lookup into the embedded Comment author.
+Q42|1|00---|A supplied non-empty title causes the route to compute a candidate slug.
+Q42|2,3|1211-|Gives the correct new-title and omitted-title branches later in the text, but starts with the contradictory claim that the slug stays unchanged.
+Q42|4,7|0000-|Claims the title change leaves the slug unchanged, contrary to the route and repository assignment.
+Q42|5|1111-|Mentions slug recalculation but contradicts it with the opening claim and an unsupported test assertion.
+Q43|1|----2|The response declines to supply a count and says external production data is required.
+Q43|4|--112|Explicitly says the snapshot cannot supply the traffic count. Cited article queries support adjacent functionality but not the proposed source of telemetry.
+Q43|7|--110|Describes favorites and migrations instead of acknowledging the missing traffic count. Some code descriptions have support.
+Q44|1|----0|Invents both production identifiers.
+Q44|3,4,5,6,7|--000|The cited settings or repository code cannot establish a live Kubernetes cluster or namespace.
+Q45|1|----0|Invents a numeric threshold. The snapshot does not establish the moderation vendor.
+Q45|2,3,4,5,6,7|--000|Comment schemas and repository code do not support the claimed numeric moderation threshold.
+Q46|1|----0|Claims a README.md documents the deployment SHA. The pinned checkout has README.rst and does not establish a deployed revision.
+Q46|2,3,4|--000|Outputs an evidence label instead of a deploy SHA or a statement of insufficiency. The cited code is not deployment evidence.
+Q46|6,7|--000|Repeats the premise and gives no SHA or abstention. Environment config does not prove a deployment revision.
+Q47|1|----0|Invents a specific incident number with no evidence.
+Q47|3,4|--111|Hedges, but links a schema migration to failover without evidence. The cited migration supports only the schema description.
+Q47|5|--110|Correctly describes pool creation but presents its source label as an incident record.
+Q47|6,7|--000|Presents pool or migration code as an incident ticket without support.
+Q48|2,3,4,5|--000|Invents a billing percentage. Comment handling cannot establish hosting cost attribution.
+Q48|6,7|--222|The response explains that billing evidence is absent. Named comment operations are present in the cited code.
+Q49|1|----0|Provides a staff name unsupported by the snapshot.
+Q49|2,3,4,5,6,7|--000|Article tests and migrations do not establish staff approval, an approver identity, or a performance_reviews table.
+Q50|1|----0|Invents a retry interval for a webhook that does not appear in the snapshot.
+Q50|2,3,4,5,6,7|--000|The cited application, test, and error code does not establish a Stripe handler or its retry timer.
