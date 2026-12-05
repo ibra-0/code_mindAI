@@ -1,6 +1,7 @@
 import re
 from time import perf_counter
 
+from src.generation.grounding import unsupported_terms  # NEW (task 3)
 from src.generation.llm_provider import LLMProvider, ModelReply
 from src.generation.prompt_builder import evidence_payload, messages_for
 from src.models import Answer, Citation, Method, Turn
@@ -53,9 +54,11 @@ def answer_question(index: RepositoryIndex, question: str, method: Method, k: in
         for label, hit in labels.items() if label in reply.citations
     )
     invalid_labels = any(label not in labels for label in reply.citations)
-    # NEW: the flag and the text must agree. If the text admits missing evidence, we abstain.
+    # Task 2: the flag and the text must agree. If the text admits missing evidence, we abstain.
     text_refuses = provider is not None and says_insufficient(reply.answer)
-    abstained = (reply.abstain or text_refuses or not reply.answer
+    # NEW (task 3): every code name in the answer must exist in the evidence the model was shown.
+    invented = provider is not None and not control and bool(unsupported_terms(reply.answer, list(labels.values())))
+    abstained = (reply.abstain or text_refuses or invented or not reply.answer
                  or (not control and (not citations or invalid_labels)))
     return Answer(INSUFFICIENT if abstained else reply.answer, abstained, () if abstained else citations,
                   tuple(hits), context_chars, (perf_counter() - start) * 1000, reply.citations,
