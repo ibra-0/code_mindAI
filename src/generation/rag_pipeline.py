@@ -1,5 +1,7 @@
+import re
 from time import perf_counter
 
+from src.generation.grounding import unsupported_terms  # NEW (task 3)
 from src.generation.llm_provider import LLMProvider, ModelReply
 from src.generation.prompt_builder import evidence_payload, messages_for
 from src.models import Answer, Citation, Method, Turn
@@ -7,6 +9,25 @@ from src.retrieval.index import RepositoryIndex
 from src.settings import Settings
 
 INSUFFICIENT = "I don’t have enough evidence in the available context to answer that question."
+
+# Phrases that mean "I can't answer this from the evidence".
+# If the answer TEXT says this, we treat it as an abstention even when the model set abstain=false.
+# Each pattern names the evidence/context (or "I") as the subject, so normal answers about code
+# like "the function cannot find the file" are NOT matched.
+REFUSAL_PHRASES = [
+    r"\bnot enough (evidence|information|context)\b",
+    r"\binsufficient (evidence|information|context)\b",
+    r"\b(evidence|context|sources?|excerpts?|provided code) (does not|doesn't|do not|don't) "
+    r"(contain|include|show|mention|specify|provide|say)\b",
+    r"\b(evidence|context|sources?|excerpts?|provided code) lacks?\b",
+    r"\bI (cannot|can't|am unable to|could not|couldn't) (answer|determine|find|tell|confirm)\b",
+]
+REFUSAL = re.compile("|".join(REFUSAL_PHRASES), re.IGNORECASE)
+
+
+def says_insufficient(text: str) -> bool:
+    """True if the answer text itself admits the evidence is missing."""
+    return bool(REFUSAL.search(text or ""))
 
 
 def answer_question(index: RepositoryIndex, question: str, method: Method, k: int, settings: Settings,
@@ -33,7 +54,12 @@ def answer_question(index: RepositoryIndex, question: str, method: Method, k: in
         for label, hit in labels.items() if label in reply.citations
     )
     invalid_labels = any(label not in labels for label in reply.citations)
-    abstained = reply.abstain or not reply.answer or (not control and (not citations or invalid_labels))
+    # Task 2: the flag and the text must agree. If the text admits missing evidence, we abstain.
+    text_refuses = provider is not None and says_insufficient(reply.answer)
+    # NEW (task 3): every code name in the answer must exist in the evidence the model was shown.
+    invented = provider is not None and not control and bool(unsupported_terms(reply.answer, list(labels.values())))
+    abstained = (reply.abstain or text_refuses or invented or not reply.answer
+                 or (not control and (not citations or invalid_labels)))
     return Answer(INSUFFICIENT if abstained else reply.answer, abstained, () if abstained else citations,
                   tuple(hits), context_chars, (perf_counter() - start) * 1000, reply.citations,
                   tuple(labels.values()), sum(label in labels for label in reply.citations))

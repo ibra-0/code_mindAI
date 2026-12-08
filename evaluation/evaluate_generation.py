@@ -99,7 +99,8 @@ def main():
             if key in recorded and (not args.retry_errors or not recorded[key]["error"]):
                 continue
             row = {"id": question["id"], "question": question["question"], "expected_answer": question["expected_answer"],
-                   "answerable": question["answerable"], "method": method, "k": k, "error": ""}
+                   "answerable": question["answerable"], "method": method, "k": k, "error": "",
+                   "error_kind": "", "raw_output": ""}  # NEW: empty unless the trial fails
             try:
                 reply = answer_question(index, question["question"], "dense" if method == "llm_only" else method, k,
                                         settings, provider, control=method == "llm_only", repository_name=benchmark["repository"])
@@ -110,7 +111,10 @@ def main():
                            context="\n\n".join(f"{h.chunk.path}:{h.chunk.start_line}-{h.chunk.end_line}\n{h.chunk.text}"
                                                for h in reply.included))
             except ProviderError as error:
-                row.update(error=str(error), answer="", abstained=None, elapsed_ms=None, reported_labels=0,
+                row.update(error=str(error),
+                           error_kind=getattr(error, "kind", "provider"),  # NEW: why it failed
+                           raw_output=getattr(error, "raw", ""),           # NEW: what the model actually said
+                           answer="", abstained=None, elapsed_ms=None, reported_labels=0,
                            context_chars=0, valid_labels=0, citations="", context="")
             with partial.open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -149,6 +153,11 @@ def publish_results(recorded, tables, figures, run):
     plt.close(fig)
     print(summary.to_string(index=False))
     print(f"{(frame['error'] != '').sum()} provider errors across {len(frame)} trials")
+    # NEW: show how many failures of each type happened
+    if "error_kind" in frame:
+        kinds = frame.loc[frame["error"].fillna("") != "", "error_kind"].fillna("unknown").replace("", "unknown")
+        if not kinds.empty:
+            print("Failure types:", kinds.value_counts().to_dict())
 
 
 if __name__ == "__main__":
