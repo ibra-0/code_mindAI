@@ -127,3 +127,28 @@ def test_only_span_local_imports_can_expand_a_match():
     neighbors = graph.neighbors(0, "start.py", 2, 3)
     assert [graph.links[i]["kind"] for i in neighbors] == ["call"]
     assert graph.neighbors(0, "start.py", 20, 24) == []
+
+
+def test_step_uses_only_selected_request_and_handles_utf8_columns():
+    files = (SourceFile("main.py", """from fastapi import FastAPI
+import httpx
+app = FastAPI()
+def buy():
+    ответ = httpx.post("http://shop/pay", json={"amount": 12})
+    httpx.post("http://shop/other")
+@app.post("/pay")
+def receive():
+    return {"status": "ok"}
+"""),)
+    snap = Snapshot("shop", None, files, 235, 0)
+    index = GraphIndex(Graph([("shop", analyze(snap))]), [snap], Settings())
+
+    class Inspector:
+        def generate(self, messages):
+            evidence = json.loads(messages[-1]["content"])["evidence"]
+            assert evidence["S1"]["lines"] == [5, 5]
+            assert evidence["S1"]["source"] == 'httpx.post("http://shop/pay", json={"amount": 12})'
+            assert "def receive" in evidence["S2"]["source"]
+            return ModelReply("It sends the amount.", False, ("S1", "S2"))
+
+    assert index.explain(Inspector(), 0, None)["status"] == "generated"

@@ -1,21 +1,25 @@
 """Local GraphRAG over source spans. No model-generated edges or line numbers."""
 from bisect import bisect_right
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from threading import RLock
 
 from src.architecture.graph import Anchor, Graph, vertex
 from src.generation.llm_provider import LLMProvider, ProviderError
 from src.generation.rag_pipeline import answer_from_hits
-from src.ingestion.chunker import chunk_file
+from src.ingestion.chunker import chunk_file, source_lines
 from src.models import Hit, Snapshot, SourceFile
 from src.retrieval.bm25_retriever import Bm25Retriever
 from src.retrieval.common import tokenize
 from src.settings import Settings
 
-EXPLAIN = ("Explain this step to a developer in two short sentences. What data or responsibility "
-           "moves between these pieces of code? Mention a specific check or return value if shown.")
+EXPLAIN = ("In one sentence of at most 30 words, explain the selected code to a developer. "
+           "Mention a specific input, check or return value. Omit filenames.")
+EXPLAIN_CALL = ("What does the call in S1 pass to the function in S2, and what does S2 return? "
+                "Use one short sentence, at most 30 words. Omit filenames. Cite S1 and S2.")
+EXPLAIN_HTTP = ("Which fields are sent in the JSON body or URL in S1? Which fields does the handler "
+                "in S2 return? Give only the field names in two short sentences. Cite S1 and S2.")
 STOP = set("a an the in of what is to how does do for where who are which why when with this that and".split())
 
 
@@ -162,15 +166,34 @@ class GraphIndex:
 
     def explain(self, provider, edge: int | None, anchor: Anchor | None):
         evidence = Evidence()
+        question = EXPLAIN
         if edge is not None:
             if edge >= len(self.graph.links):
                 raise ValueError("Unknown link.")
             self.add_edge(evidence, edge, 1)
             link = self.graph.links[edge]
+            if link["kind"] in ("call", "http") and len(evidence.hits) == 2:
+                # Limit the caller to this expression so a sibling request in the
+                # same function cannot take over the step's explanation.
+                call = link["call"]
+                hit = evidence.hits[0]
+                chunk = hit.chunk
+                start, end = call["line"], min(call["end"], chunk.end_line)
+                lines = source_lines(chunk.text)[start-chunk.start_line:end-chunk.start_line+1]
+                body_request = link["kind"] == "http" and call["method"] in {"POST", "PUT", "PATCH"}
+                if body_request:
+                    # Python AST columns are UTF-8 byte offsets. Exclude the assignment
+                    # target so the response variable cannot be mistaken for a payload.
+                    if end == call["end"]:
+                        lines[-1] = lines[-1].encode()[:call["end_column"]].decode()
+                    lines[0] = lines[0].encode()[call["column"]:].decode()
+                focused = replace(chunk, start_line=start, end_line=end, text="\n".join(lines))
+                evidence.hits[0] = replace(hit, chunk=focused)
+                question = EXPLAIN_HTTP if body_request else EXPLAIN_CALL
             for site in link["handler"].get("via", [])[:2]:
                 evidence.add(self.at(link["target"], site), "Route registration")
         elif anchor:
             evidence.add(self.at(anchor.repo, vars(anchor)), "Selected code")
         else:
             raise ValueError("Choose a file or a dependency.")
-        return self.describe(evidence, EXPLAIN, provider)
+        return self.describe(evidence, question, provider)

@@ -202,6 +202,7 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers, def
                     if base and not url.startswith(("http://", "https://")):
                         url = base.rstrip("/") + "/" + url.lstrip("/")
                     analysis.calls.append(dict(method=method.upper(), url=url, function=function, scope=scope,
+                                               column=node.col_offset, end_column=node.end_col_offset,
                                                **location(path, node)))
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             children = node.body
