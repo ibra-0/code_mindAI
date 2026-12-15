@@ -89,7 +89,7 @@ class GraphIndex:
         if kind == "http":
             relation = f'{link["call"]["method"]} {link["handler"]["route"][:240]}'
         else:
-            relation = "imports" if kind == "import" else "calls"
+            relation = {"import": "imports", "call": "calls", "depends": "FastAPI Depends"}[kind]
         evidence.links[idx] = left.id, right.id, relation
         reason = f"{depth} hop{'s' if depth != 1 else ''} · {relation}"
         evidence.add(left, reason)
@@ -104,31 +104,35 @@ class GraphIndex:
             if not self.bm25:
                 return evidence
             seeds = self.bm25.search(query, k)
-        for hit in seeds[:2] if expand else seeds:
+        # Keep at least three quarters of lexical ranks. On short queries the
+        # unfilled slots remain available for additional graph neighbors.
+        protected = k - k // 4 if expand else k
+        for hit in seeds[:protected]:
             evidence.add(hit.chunk, "Text match", hit.score)
         if expand:
-            # Reserve room for one complete edge per seed before following another hop.
             first, second, next_hop = [], [], []
-            for hit in seeds[:2]:
+            for hit in seeds[:protected]:
                 chunk = hit.chunk
                 repo, path = self.paths[chunk.path]
                 nearby = self.graph.neighbors(repo, path, chunk.start_line, chunk.end_line)
                 first.extend(nearby[:1])
                 second.extend(nearby[1:2])
-            for idx in dict.fromkeys(first + second):
-                if len(evidence.hits) >= k - 1:
-                    break
+            direct = dict.fromkeys(first + second)
+            for idx in sorted(direct, key=lambda i: self.graph.links[i]["kind"] == "import"):
                 self.add_edge(evidence, idx, 1)
                 link = self.graph.links[idx]
                 next_hop.extend(self.graph.outgoing.get(vertex(link, False), []))
                 next_hop.extend(self.graph.incoming.get(vertex(link, True), []))
             for idx in dict.fromkeys(next_hop):
-                if len(evidence.hits) >= k - 1:
+                if len(evidence.hits) >= k:
                     break
                 self.add_edge(evidence, idx, 2)
             for hit in seeds:
                 evidence.add(hit.chunk, "Text match", hit.score)
         evidence.hits = evidence.hits[:k]
+        ids = {h.chunk.id for h in evidence.hits}
+        evidence.links = {i: link for i, link in evidence.links.items()
+                          if link[0] in ids and link[1] in ids}
         return evidence
 
     def describe(self, evidence: Evidence, question: str, provider: LLMProvider | None):

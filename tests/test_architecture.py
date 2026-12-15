@@ -98,3 +98,32 @@ def test_cycles_shadowing_and_limited_trails():
     assert len([e for e in graph.links if e["kind"] == "call"]) == 2
     assert len(graph.trail(Anchor(0, "a.py"))["steps"]) == 5
     assert graph.trail(Anchor(0, "a.py"), limit=1)["truncated"]
+
+
+def test_fastapi_dependency_and_annotated_repository_method():
+    files = (
+        SourceFile("main.py", """from fastapi import FastAPI, Depends
+from helpers import Repo, filters
+app = FastAPI()
+@app.get("/items")
+def items(repo: Repo, query=Depends(filters)):
+    return repo.list_items(query)
+"""),
+        SourceFile("helpers.py", """def filters():
+    return {}
+class Repo:
+    def list_items(self, query):
+        return []
+"""))
+    graph = Graph([("shop", analyze(Snapshot("shop", None, files, 280, 0)))])
+    steps = graph.trail(Anchor(0, "main.py", route=0))["steps"][1:]
+    assert [s["site"]["function"] for s in steps] == ["filters", "Repo.list_items"]
+    assert [graph.links[s["edge"]]["kind"] for s in steps] == ["depends", "call"]
+
+
+def test_only_span_local_imports_can_expand_a_match():
+    index = local_index()
+    graph = index.graph
+    neighbors = graph.neighbors(0, "start.py", 2, 3)
+    assert [graph.links[i]["kind"] for i in neighbors] == ["call"]
+    assert graph.neighbors(0, "start.py", 20, 24) == []

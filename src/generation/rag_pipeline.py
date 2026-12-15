@@ -1,3 +1,4 @@
+import json
 import re
 from time import perf_counter
 
@@ -59,8 +60,16 @@ def answer_from_hits(hits: list[Hit], question: str, repository: str, settings: 
             ids = {hit.chunk.id: label for label, hit in labels.items()}
             for source, target, relation in relationships:
                 if source in ids and target in ids:
-                    evidence[ids[source]].setdefault("static_links", []).append(
-                        {"relation": relation, "to": ids[target]})
+                    row = evidence[ids[source]]
+                    links = row.get("static_links", [])
+                    link = {"relation": relation, "to": ids[target]}
+                    if link in links:
+                        continue
+                    augmented = {**row, "static_links": [*links, link]}
+                    size = len(json.dumps({**evidence, ids[source]: augmented}, ensure_ascii=False))
+                    if size <= settings.context_chars:
+                        evidence[ids[source]] = augmented
+                        context_chars = size
         messages = messages_for(question, repository, evidence, history, control)
         if relationships:
             messages[0]["content"] += (

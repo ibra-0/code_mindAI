@@ -272,7 +272,8 @@ function selectGroup(group,index=0){
   const item=group.items[index], http=mode==='services';
   const options=group.items.map((e,i)=>`<option value="${i}">${esc(e.method)} ${esc(e.handler.route||e.call.path)} · L${e.call.line}</option>`).join('');
   const prefix=item.handler.via||[];
-  const meta=http?`<span class="badge ${item.method==='POST'?'post':''}">${esc(item.method)}</span><span class="ellipsis">${esc(item.handler.route)}</span>`:item.kind==='call'?'Python call':'Python import';
+  const localLabel={call:'Python call',import:'Python import',depends:'FastAPI Depends'};
+  const meta=http?`<span class="badge ${item.method==='POST'?'post':''}">${esc(item.method)}</span><span class="ellipsis">${esc(item.handler.route)}</span>`:localLabel[item.kind];
   details(`<div class="inspectHead"><div class="endpoint">${meta}</div>
     <span class="sub">${http?esc(repos[item.source].name)+' → '+esc(repos[item.target].name):esc(item.call.path)+' → '+esc(item.handler.path)}</span>
     ${group.items.length>1?`<select id="calls" aria-label="Choose call site">${options}</select>`:''}

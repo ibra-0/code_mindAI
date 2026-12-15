@@ -101,6 +101,11 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers, def
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             definitions[f"{module}.{node.name}"].append(dict(function=node.name, **location(path, node)))
+        if isinstance(node, ast.ClassDef):
+            for method in node.body:
+                if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    name = f"{node.name}.{method.name}"
+                    definitions[f"{module}.{name}"].append(dict(function=name, **location(path, method)))
 
     def prefix(call, values):
         value = argument(call, "prefix")
@@ -114,14 +119,26 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers, def
         return None
 
     # Keep client aliases local to each function, even when two use the same name.
-    def visit(node, bindings, values, function, scope=None):
+    def visit(node, bindings, values, function, scope=None, types=None):
+        types = types if types is not None else {}
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             function = node.name
             scope = node.lineno
             bindings, values = bindings.copy(), values.copy()
+            types = {}
             for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs):
                 bindings.pop(arg.arg, None)
-                values.pop(arg.arg, None)
+                values[arg.arg] = DYNAMIC
+                if isinstance(arg.annotation, (ast.Name, ast.Attribute)):
+                    types[arg.arg] = qualified(arg.annotation, names, module)
+            for default in (*node.args.defaults, *node.args.kw_defaults):
+                if (isinstance(default, ast.Call)
+                        and qualified(default.func, names, module) in {"fastapi.Depends", "fastapi.params.Depends"}):
+                    dependency = argument(default, "dependency", 0)
+                    if isinstance(dependency, (ast.Name, ast.Attribute)):
+                        references.append((qualified(dependency, names, module),
+                                           dict(function=function, scope=scope, dependency=True,
+                                                **location(path, default))))
             for dec in node.decorator_list:
                 if not isinstance(dec, ast.Call) or not isinstance(dec.func, ast.Attribute):
                     continue
@@ -136,6 +153,7 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers, def
             if isinstance(target, ast.Name):
                 value = node.value
                 bindings.pop(target.id, None)
+                types.pop(target.id, None)
                 values[target.id] = literal(value, values)
                 if isinstance(value, ast.Call):
                     kind = qualified(value.func, names, module)
@@ -161,7 +179,11 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers, def
             root = node.func
             while isinstance(root, ast.Attribute):
                 root = root.value
-            if (isinstance(root, ast.Name) and root.id not in values
+            if isinstance(obj, ast.Name) and obj.id in types:
+                # FastAPI commonly injects a typed repository via Depends().
+                references.append((f"{types[obj.id]}.{verb}", dict(function=function, scope=scope,
+                                                                  **location(path, node))))
+            elif (isinstance(root, ast.Name) and root.id not in values
                     and (obj is None or root.id in names) and root.id not in bindings):
                 references.append((f"{owner}.{verb}", dict(function=function, scope=scope,
                                                            **location(path, node))))
@@ -182,13 +204,11 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers, def
                     analysis.calls.append(dict(method=method.upper(), url=url, function=function, scope=scope,
                                                **location(path, node)))
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs):
-                values[arg.arg] = DYNAMIC
             children = node.body
         else:
             children = ast.iter_child_nodes(node)
         for child in children:
-            visit(child, bindings, values, function, scope)
+            visit(child, bindings, values, function, scope, types)
 
     visit(tree, clients, constants, "<module>")
 

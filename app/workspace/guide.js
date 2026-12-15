@@ -122,12 +122,13 @@ function revealFile(i,site,service=false){
 }
 function linkTitle(e){
   if(e.kind==='http')return repos[e.source].name+' → '+repos[e.target].name;
-  if(e.kind==='call')return e.call.function+' → '+e.handler.function;
+  if(e.kind==='call'||e.kind==='depends')return e.call.function+' → '+e.handler.function;
   return e.call.path.split('/').pop()+' → '+e.handler.path.split('/').pop();
 }
 function linkInfo(e){
   if(e.kind==='http')return e.call.method+' '+e.handler.route;
   if(e.kind==='call')return 'Function call · L'+e.call.line;
+  if(e.kind==='depends')return 'FastAPI Depends · L'+e.call.line;
   return 'Import · L'+e.call.line;
 }
 function stepFact(e,step,impact){
@@ -139,6 +140,7 @@ function stepFact(e,step,impact){
   const prefix=impact?(step.depth===1?'Direct dependency. ':'Indirect dependency. '):'';
   if(e.kind==='import')return prefix+e.call.path+' imports '+e.handler.path+'.';
   if(e.kind==='call')return prefix+e.call.function+' calls '+e.handler.function+' in '+e.handler.path+'.';
+  if(e.kind==='depends')return prefix+'FastAPI uses '+e.handler.function+' to supply an argument to '+e.call.function+'.';
   return prefix+e.call.function+' sends a '+e.call.method+' request to '+e.handler.function+' in '+repos[e.target].name+'.';
 }
 

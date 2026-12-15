@@ -29,7 +29,8 @@ class Graph:
         self.http_count = len(http)
         for repo, (_, analysis) in enumerate(services):
             for edge in analysis.functions:
-                self.links.append(dict(edge, kind="call", source=repo, target=repo))
+                kind = "depends" if edge["call"].get("dependency") else "call"
+                self.links.append(dict(edge, kind=kind, source=repo, target=repo))
             for edge in analysis.imports:
                 self.links.append(dict(kind="import", source=repo, target=repo, call=edge["source"],
                                        handler={"path": edge["target"], "line": 1, "end": 1}))
@@ -45,7 +46,7 @@ class Graph:
             ids.sort(key=lambda idx: self.links[idx]["call"]["line"])
 
     def neighbors(self, repo, path, start, end):
-        """Rank exact evidence before references elsewhere in the same file."""
+        """Require a site inside the span. Unrelated imports can swamp useful context."""
         def priority(idx):
             link = self.links[idx]
             for key, side in (("source", "call"), ("target", "handler")):
@@ -54,8 +55,9 @@ class Graph:
                     continue
                 if start <= site["line"] <= end or start <= (site.get("scope") or 0) <= end:
                     return 0 if link["kind"] != "import" else 1
-            return 2 if link["kind"] == "import" else 3
-        return [i for i in sorted(set(self.files[repo, path]), key=priority) if priority(i) < 3]
+            return 2
+        ids = dict.fromkeys(self.files.get((repo, path), []))
+        return [i for i in sorted(ids, key=priority) if priority(i) < 2]
 
     def trail(self, anchor: Anchor, impact: bool = False, limit: int = 12):
         """BFS gives minimum hop counts. Never infer a chronological trace from syntax."""
