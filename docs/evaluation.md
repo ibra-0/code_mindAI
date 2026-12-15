@@ -1,5 +1,27 @@
 # Evaluation protocol
 
+## Graph retrieval experiment
+
+Does adding static neighbors to a lexical search improve coverage of the reference source lines? We compared two retrieval modes on the [pinned RealWorld repository](https://github.com/nsidnev/fastapi-realworld-example-app/tree/029eb7781c60d5f563ee8990a0cbfb79b244538c). We kept the same files, question preprocessing, workspace path names, chunk boundaries and maximum of eight chunks per question. Neither condition calls a language model. The lexical condition uses the workspace BM25 search, which differs from the older four-method experiment.
+
+| Test condition | Questions with any hit | Mean span recall | MRR@8 |
+| --- | ---: | ---: | ---: |
+| Lexical only | 25/30 | 70.56% | 0.6353 |
+| Lexical + graph | 24/30 | 71.11% | 0.6306 |
+
+Recall improved on Q30 (shutdown cleanup), Q36 (password hashing) and Q38 (login and token creation). It tied on 26 questions. On Q22 (article resolution), expansion displaced the only labeled hit. The gain in average span recall is small and the hit rate fell. This is a single-project retrieval result. It does not establish better generated answers, faster onboarding or superiority to Copilot.
+
+During development, broad file-level expansion scored 43.33% recall on the ten answerable development questions, compared with 85% for lexical search. Unrelated imports displaced good matches. The revised method protects six lexical ranks, requires a link site within a retrieved span and uses remaining slots for graph neighbors or more lexical matches. Both methods scored 85% on the development split before running the test comparison. The graph contains 71 candidate calls, 25 FastAPI dependencies and 207 imports across 70 files. This benchmark has no matched cross-service HTTP edges.
+
+Reproduce the two runs from the repository root. To use an existing local Git clone, add `--source /path/to/clone` to each command. The loader reads the commit specified in the benchmark.
+
+```bash
+python -m evaluation.evaluate_graph --split dev
+python -m evaluation.evaluate_graph --split test
+```
+
+The [development](../results/tables/graph_dev.json) and [test](../results/tables/graph_test.json) files include every ranked span and paired score. Eight unanswerable test questions are excluded because they have no labeled spans. The original benchmark has been used in previous experiments. Use new systems before making a generalization claim.
+
 ## Planned architecture comparison
 
 The unit of evaluation is a call site and its receiving route, identified by both repository commits, paths, line numbers, HTTP method and full path. Keep these results separate from the original 50-question retrieval benchmark. No Copilot measurements have been collected.

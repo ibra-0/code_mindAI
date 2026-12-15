@@ -1,0 +1,2972 @@
+{
+  "k": 8,
+  "summary": {
+    "lexical": {
+      "hit_rate": 0.833333,
+      "recall": 0.705556,
+      "mrr": 0.635317
+    },
+    "graph": {
+      "hit_rate": 0.8,
+      "recall": 0.711111,
+      "mrr": 0.630556
+    },
+    "n": 30,
+    "improved": 3,
+    "tied": 26,
+    "regressed": 1
+  },
+  "questions": [
+    {
+      "id": "Q13",
+      "category": "function",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "tests/conftest.py",
+            19,
+            23
+          ],
+          [
+            "app/core/settings/development.py",
+            6,
+            12
+          ],
+          [
+            "tests/conftest.py",
+            38,
+            45
+          ],
+          [
+            "app/api/routes/articles/api.py",
+            1,
+            8
+          ],
+          [
+            "app/api/routes/api.py",
+            1,
+            16
+          ],
+          [
+            "app/core/settings/test.py",
+            8,
+            19
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "tests/conftest.py",
+            19,
+            23
+          ],
+          [
+            "app/core/settings/development.py",
+            6,
+            12
+          ],
+          [
+            "tests/conftest.py",
+            38,
+            45
+          ],
+          [
+            "app/api/routes/articles/api.py",
+            1,
+            8
+          ],
+          [
+            "app/core/config.py",
+            17,
+            21
+          ],
+          [
+            "app/core/events.py",
+            20,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q14",
+      "category": "class",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/models/domain/comments.py",
+            6,
+            8
+          ],
+          [
+            "app/services/comments.py",
+            1,
+            4
+          ],
+          [
+            "app/models/schemas/comments.py",
+            11,
+            12
+          ],
+          [
+            "app/models/schemas/comments.py",
+            15,
+            16
+          ],
+          [
+            "app/api/routes/comments.py",
+            1,
+            24
+          ],
+          [
+            "app/models/schemas/comments.py",
+            1,
+            6
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            1,
+            15
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            110,
+            124
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/models/domain/comments.py",
+            6,
+            8
+          ],
+          [
+            "app/services/comments.py",
+            1,
+            4
+          ],
+          [
+            "app/models/schemas/comments.py",
+            11,
+            12
+          ],
+          [
+            "app/models/schemas/comments.py",
+            15,
+            16
+          ],
+          [
+            "app/api/routes/comments.py",
+            1,
+            24
+          ],
+          [
+            "app/models/schemas/comments.py",
+            1,
+            6
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            1,
+            15
+          ],
+          [
+            "app/api/routes/api.py",
+            1,
+            16
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q15",
+      "category": "authentication",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "spans": [
+          [
+            "app/services/security.py",
+            11,
+            12
+          ],
+          [
+            "app/api/routes/authentication.py",
+            22,
+            45
+          ],
+          [
+            "app/models/schemas/users.py",
+            9,
+            11
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            11,
+            17
+          ],
+          [
+            "app/api/routes/authentication.py",
+            41,
+            53
+          ],
+          [
+            "app/models/domain/users.py",
+            19,
+            20
+          ],
+          [
+            "tests/test_api/test_routes/test_authentication.py",
+            22,
+            32
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "spans": [
+          [
+            "app/services/security.py",
+            11,
+            12
+          ],
+          [
+            "app/api/routes/authentication.py",
+            22,
+            45
+          ],
+          [
+            "app/models/schemas/users.py",
+            9,
+            11
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            11,
+            17
+          ],
+          [
+            "app/api/routes/authentication.py",
+            41,
+            53
+          ],
+          [
+            "app/models/domain/users.py",
+            19,
+            20
+          ],
+          [
+            "app/core/config.py",
+            17,
+            21
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q16",
+      "category": "authentication",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/dependencies/authentication.py",
+            103,
+            111
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            14,
+            16
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            66,
+            75
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            34,
+            51
+          ],
+          [
+            "tests/conftest.py",
+            85,
+            93
+          ],
+          [
+            "tests/conftest.py",
+            48,
+            55
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            39,
+            43
+          ],
+          [
+            "tests/test_api/test_routes/test_authentication.py",
+            22,
+            32
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/dependencies/authentication.py",
+            103,
+            111
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            14,
+            16
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            66,
+            75
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            34,
+            51
+          ],
+          [
+            "tests/conftest.py",
+            85,
+            93
+          ],
+          [
+            "tests/conftest.py",
+            48,
+            55
+          ],
+          [
+            "app/core/config.py",
+            17,
+            21
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            78,
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q17",
+      "category": "authentication",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/dependencies/authentication.py",
+            46,
+            63
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            22,
+            32
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            14,
+            16
+          ],
+          [
+            "app/api/routes/api.py",
+            1,
+            16
+          ],
+          [
+            "tests/conftest.py",
+            48,
+            55
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            21,
+            21
+          ],
+          [
+            "tests/test_api/test_routes/test_authentication.py",
+            12,
+            19
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            39,
+            43
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/dependencies/authentication.py",
+            46,
+            63
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            22,
+            32
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            14,
+            16
+          ],
+          [
+            "app/api/routes/api.py",
+            1,
+            16
+          ],
+          [
+            "tests/conftest.py",
+            48,
+            55
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            21,
+            21
+          ],
+          [
+            "app/core/config.py",
+            17,
+            21
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            66,
+            75
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q18",
+      "category": "authentication",
+      "lexical": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            13,
+            30
+          ],
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            33,
+            56
+          ],
+          [
+            "app/db/repositories/users.py",
+            50,
+            73
+          ],
+          [
+            "app/db/repositories/articles.py",
+            65,
+            88
+          ],
+          [
+            "app/db/repositories/articles.py",
+            20,
+            27
+          ],
+          [
+            "app/resources/strings.py",
+            1,
+            24
+          ],
+          [
+            "app/db/repositories/users.py",
+            29,
+            48
+          ],
+          [
+            "app/models/common.py",
+            10,
+            15
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            13,
+            30
+          ],
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            33,
+            56
+          ],
+          [
+            "app/db/repositories/users.py",
+            50,
+            73
+          ],
+          [
+            "app/db/repositories/articles.py",
+            65,
+            88
+          ],
+          [
+            "app/db/repositories/articles.py",
+            20,
+            27
+          ],
+          [
+            "app/resources/strings.py",
+            1,
+            24
+          ],
+          [
+            "app/api/routes/users.py",
+            57,
+            73
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            89,
+            106
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q19",
+      "category": "routing",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.3333333333333333,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/articles/articles_common.py",
+            22,
+            44
+          ],
+          [
+            "app/db/repositories/articles.py",
+            214,
+            235
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            344,
+            367
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            265,
+            276
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            246,
+            269
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            298,
+            321
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 0.3333333333333333,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/articles/articles_common.py",
+            22,
+            44
+          ],
+          [
+            "app/db/repositories/articles.py",
+            214,
+            235
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            344,
+            367
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            265,
+            276
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            246,
+            269
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/db/repositories/articles.py",
+            237,
+            252
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            51,
+            59
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q20",
+      "category": "routing",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/comments.py",
+            60,
+            71
+          ],
+          [
+            "app/api/routes/comments.py",
+            40,
+            57
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            34,
+            57
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            85,
+            96
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            15,
+            31
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            39,
+            47
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            61,
+            82
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/comments.py",
+            60,
+            71
+          ],
+          [
+            "app/api/routes/comments.py",
+            40,
+            57
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            34,
+            57
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            85,
+            96
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            15,
+            31
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/db/repositories/comments.py",
+            80,
+            85
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q21",
+      "category": "routing",
+      "lexical": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            110,
+            124
+          ],
+          [
+            "app/models/schemas/articles.py",
+            20,
+            24
+          ],
+          [
+            "app/api/routes/comments.py",
+            40,
+            57
+          ],
+          [
+            "app/db/repositories/articles.py",
+            20,
+            27
+          ],
+          [
+            "app/db/repositories/articles.py",
+            120,
+            143
+          ],
+          [
+            "app/core/logging.py",
+            9,
+            25
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            53,
+            76
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            110,
+            124
+          ],
+          [
+            "app/models/schemas/articles.py",
+            20,
+            24
+          ],
+          [
+            "app/api/routes/comments.py",
+            40,
+            57
+          ],
+          [
+            "app/db/repositories/articles.py",
+            20,
+            27
+          ],
+          [
+            "app/db/repositories/articles.py",
+            120,
+            143
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/db/repositories/comments.py",
+            61,
+            78
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q22",
+      "category": "routing",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.14285714285714285,
+        "spans": [
+          [
+            "app/db/repositories/articles.py",
+            237,
+            252
+          ],
+          [
+            "app/db/repositories/articles.py",
+            294,
+            317
+          ],
+          [
+            "app/db/repositories/articles.py",
+            313,
+            324
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/db/repositories/comments.py",
+            19,
+            40
+          ],
+          [
+            "app/db/repositories/comments.py",
+            42,
+            59
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            82,
+            86
+          ],
+          [
+            "app/db/repositories/articles.py",
+            254,
+            259
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "app/db/repositories/articles.py",
+            237,
+            252
+          ],
+          [
+            "app/db/repositories/articles.py",
+            294,
+            317
+          ],
+          [
+            "app/db/repositories/articles.py",
+            313,
+            324
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/db/repositories/comments.py",
+            19,
+            40
+          ],
+          [
+            "app/db/repositories/comments.py",
+            42,
+            59
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "app/api/routes/comments.py",
+            26,
+            37
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q23",
+      "category": "database",
+      "lexical": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_services/test_jwt.py",
+            15,
+            23
+          ],
+          [
+            "tests/test_services/test_jwt.py",
+            26,
+            30
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "app/api/routes/comments.py",
+            1,
+            24
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            1,
+            15
+          ],
+          [
+            "app/db/repositories/comments.py",
+            80,
+            85
+          ],
+          [
+            "app/db/repositories/comments.py",
+            19,
+            40
+          ],
+          [
+            "app/api/routes/comments.py",
+            60,
+            71
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_services/test_jwt.py",
+            15,
+            23
+          ],
+          [
+            "tests/test_services/test_jwt.py",
+            26,
+            30
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "app/api/routes/comments.py",
+            1,
+            24
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            1,
+            15
+          ],
+          [
+            "app/db/repositories/comments.py",
+            80,
+            85
+          ],
+          [
+            "app/services/jwt.py",
+            15,
+            24
+          ],
+          [
+            "app/services/jwt.py",
+            27,
+            32
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q24",
+      "category": "database",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "spans": [
+          [
+            "app/db/repositories/profiles.py",
+            36,
+            48
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            86,
+            109
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            26,
+            42
+          ],
+          [
+            "app/db/repositories/profiles.py",
+            50,
+            61
+          ],
+          [
+            "app/db/repositories/profiles.py",
+            63,
+            74
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            45,
+            66
+          ],
+          [
+            "app/db/repositories/profiles.py",
+            19,
+            34
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            105,
+            126
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "spans": [
+          [
+            "app/db/repositories/profiles.py",
+            36,
+            48
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            86,
+            109
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            26,
+            42
+          ],
+          [
+            "app/db/repositories/profiles.py",
+            50,
+            61
+          ],
+          [
+            "app/db/repositories/profiles.py",
+            63,
+            74
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            45,
+            66
+          ],
+          [
+            "app/api/routes/profiles.py",
+            46,
+            54
+          ],
+          [
+            "app/api/routes/profiles.py",
+            76,
+            84
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q25",
+      "category": "database",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/articles.py",
+            261,
+            264
+          ],
+          [
+            "app/db/repositories/articles.py",
+            313,
+            324
+          ],
+          [
+            "app/db/repositories/articles.py",
+            294,
+            317
+          ],
+          [
+            "app/api/routes/articles/articles_common.py",
+            77,
+            100
+          ],
+          [
+            "app/api/routes/articles/articles_common.py",
+            47,
+            70
+          ],
+          [
+            "app/db/repositories/articles.py",
+            266,
+            273
+          ],
+          [
+            "app/db/repositories/articles.py",
+            177,
+            200
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            196,
+            212
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/articles.py",
+            261,
+            264
+          ],
+          [
+            "app/db/repositories/articles.py",
+            313,
+            324
+          ],
+          [
+            "app/db/repositories/articles.py",
+            294,
+            317
+          ],
+          [
+            "app/api/routes/articles/articles_common.py",
+            77,
+            100
+          ],
+          [
+            "app/api/routes/articles/articles_common.py",
+            47,
+            70
+          ],
+          [
+            "app/db/repositories/articles.py",
+            266,
+            273
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/db/repositories/articles.py",
+            282,
+            292
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q26",
+      "category": "database",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/articles.py",
+            53,
+            63
+          ],
+          [
+            "app/db/repositories/articles.py",
+            34,
+            57
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            389,
+            402
+          ],
+          [
+            "app/db/repositories/articles.py",
+            326,
+            330
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            72,
+            79
+          ],
+          [
+            "app/db/queries/tables.py",
+            57,
+            61
+          ],
+          [
+            "app/db/repositories/articles.py",
+            254,
+            259
+          ],
+          [
+            "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+            127,
+            145
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/articles.py",
+            53,
+            63
+          ],
+          [
+            "app/db/repositories/articles.py",
+            34,
+            57
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            389,
+            402
+          ],
+          [
+            "app/db/repositories/articles.py",
+            326,
+            330
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            72,
+            79
+          ],
+          [
+            "app/db/queries/tables.py",
+            57,
+            61
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            53,
+            76
+          ],
+          [
+            "app/db/repositories/articles.py",
+            254,
+            259
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q27",
+      "category": "database",
+      "lexical": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            33,
+            56
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            114,
+            137
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            127,
+            150
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            133,
+            140
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            86,
+            109
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            129,
+            152
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            148,
+            163
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            33,
+            56
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            114,
+            137
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            127,
+            150
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            133,
+            140
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            86,
+            109
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            129,
+            152
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            148,
+            163
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q28",
+      "category": "architecture",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 0.3333333333333333,
+        "spans": [
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/api/dependencies/database.py",
+            11,
+            12
+          ],
+          [
+            "app/api/dependencies/database.py",
+            1,
+            10
+          ],
+          [
+            "app/api/errors/validation_error.py",
+            12,
+            19
+          ],
+          [
+            "app/api/errors/http_error.py",
+            6,
+            7
+          ],
+          [
+            "app/main.py",
+            1,
+            12
+          ],
+          [
+            "app/api/dependencies/database.py",
+            15,
+            19
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 0.3333333333333333,
+        "spans": [
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/api/dependencies/database.py",
+            11,
+            12
+          ],
+          [
+            "app/api/dependencies/database.py",
+            1,
+            10
+          ],
+          [
+            "app/api/errors/validation_error.py",
+            12,
+            19
+          ],
+          [
+            "app/api/errors/http_error.py",
+            6,
+            7
+          ],
+          [
+            "app/core/events.py",
+            20,
+            25
+          ],
+          [
+            "app/core/config.py",
+            17,
+            21
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q29",
+      "category": "architecture",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 0.3333333333333333,
+        "spans": [
+          [
+            "app/core/settings/base.py",
+            6,
+            9
+          ],
+          [
+            "app/core/settings/development.py",
+            6,
+            12
+          ],
+          [
+            "app/core/config.py",
+            1,
+            16
+          ],
+          [
+            "app/core/settings/production.py",
+            4,
+            4
+          ],
+          [
+            "app/core/settings/production.py",
+            5,
+            6
+          ],
+          [
+            "app/core/settings/development.py",
+            13,
+            14
+          ],
+          [
+            "app/core/settings/base.py",
+            12,
+            14
+          ],
+          [
+            "app/main.py",
+            13,
+            36
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 0.3333333333333333,
+        "spans": [
+          [
+            "app/core/settings/base.py",
+            6,
+            9
+          ],
+          [
+            "app/core/settings/development.py",
+            6,
+            12
+          ],
+          [
+            "app/core/config.py",
+            1,
+            16
+          ],
+          [
+            "app/core/settings/production.py",
+            4,
+            4
+          ],
+          [
+            "app/core/settings/production.py",
+            5,
+            6
+          ],
+          [
+            "app/core/settings/development.py",
+            13,
+            14
+          ],
+          [
+            "app/api/dependencies/authentication.py",
+            1,
+            20
+          ],
+          [
+            "app/api/routes/authentication.py",
+            1,
+            21
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q30",
+      "category": "architecture",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.6666666666666666,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/events.py",
+            20,
+            25
+          ],
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "app/db/repositories/articles.py",
+            158,
+            181
+          ],
+          [
+            "app/db/repositories/articles.py",
+            177,
+            200
+          ],
+          [
+            "app/db/repositories/articles.py",
+            139,
+            162
+          ],
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+            186,
+            194
+          ],
+          [
+            "app/api/dependencies/database.py",
+            11,
+            12
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/events.py",
+            20,
+            25
+          ],
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "app/db/repositories/articles.py",
+            158,
+            181
+          ],
+          [
+            "app/db/repositories/articles.py",
+            177,
+            200
+          ],
+          [
+            "app/db/repositories/articles.py",
+            139,
+            162
+          ],
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/core/events.py",
+            20,
+            25
+          ],
+          [
+            "app/core/config.py",
+            17,
+            21
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q31",
+      "category": "business_logic",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/services/articles.py",
+            22,
+            23
+          ],
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/services/comments.py",
+            5,
+            6
+          ],
+          [
+            "tests/conftest.py",
+            19,
+            23
+          ],
+          [
+            "app/main.py",
+            43,
+            45
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            51,
+            59
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            127,
+            150
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/services/articles.py",
+            22,
+            23
+          ],
+          [
+            "app/main.py",
+            32,
+            42
+          ],
+          [
+            "app/main.py",
+            13,
+            36
+          ],
+          [
+            "app/services/comments.py",
+            5,
+            6
+          ],
+          [
+            "tests/conftest.py",
+            19,
+            23
+          ],
+          [
+            "app/main.py",
+            43,
+            45
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            51,
+            59
+          ],
+          [
+            "app/core/events.py",
+            20,
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q32",
+      "category": "business_logic",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_users.py",
+            133,
+            140
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            114,
+            137
+          ],
+          [
+            "app/resources/strings.py",
+            1,
+            24
+          ],
+          [
+            "app/api/routes/profiles.py",
+            76,
+            84
+          ],
+          [
+            "app/api/routes/profiles.py",
+            57,
+            80
+          ],
+          [
+            "app/api/routes/profiles.py",
+            46,
+            54
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            85,
+            96
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            69,
+            83
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_users.py",
+            133,
+            140
+          ],
+          [
+            "tests/test_api/test_routes/test_users.py",
+            114,
+            137
+          ],
+          [
+            "app/resources/strings.py",
+            1,
+            24
+          ],
+          [
+            "app/api/routes/profiles.py",
+            76,
+            84
+          ],
+          [
+            "app/api/routes/profiles.py",
+            57,
+            80
+          ],
+          [
+            "app/api/routes/profiles.py",
+            46,
+            54
+          ],
+          [
+            "app/db/repositories/profiles.py",
+            63,
+            74
+          ],
+          [
+            "app/api/dependencies/profiles.py",
+            15,
+            29
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q33",
+      "category": "business_logic",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "spans": [
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            8,
+            12
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            15,
+            19
+          ],
+          [
+            "app/db/repositories/articles.py",
+            84,
+            91
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            53,
+            76
+          ],
+          [
+            "app/db/repositories/articles.py",
+            65,
+            88
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "app/resources/strings.py",
+            1,
+            24
+          ],
+          [
+            "app/main.py",
+            32,
+            42
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "spans": [
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            8,
+            12
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            15,
+            19
+          ],
+          [
+            "app/db/repositories/articles.py",
+            84,
+            91
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            53,
+            76
+          ],
+          [
+            "app/db/repositories/articles.py",
+            65,
+            88
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "app/services/articles.py",
+            18,
+            19
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            89,
+            106
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q34",
+      "category": "business_logic",
+      "lexical": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            177,
+            200
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            215,
+            238
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            196,
+            212
+          ],
+          [
+            "app/api/routes/articles/articles_common.py",
+            47,
+            70
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            85,
+            96
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            64,
+            78
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            48,
+            61
+          ],
+          [
+            "tests/test_api/test_routes/test_profiles.py",
+            69,
+            83
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            177,
+            200
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            215,
+            238
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            196,
+            212
+          ],
+          [
+            "app/api/routes/articles/articles_common.py",
+            47,
+            70
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            85,
+            96
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            64,
+            78
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/db/repositories/articles.py",
+            275,
+            280
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q35",
+      "category": "cross_file",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/comments.py",
+            19,
+            40
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            34,
+            57
+          ],
+          [
+            "app/api/routes/comments.py",
+            60,
+            71
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            61,
+            82
+          ],
+          [
+            "app/db/repositories/comments.py",
+            80,
+            85
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            85,
+            96
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            15,
+            31
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/comments.py",
+            19,
+            40
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            16,
+            36
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            34,
+            57
+          ],
+          [
+            "app/api/routes/comments.py",
+            60,
+            71
+          ],
+          [
+            "tests/test_api/test_routes/test_comments.py",
+            61,
+            82
+          ],
+          [
+            "app/db/repositories/comments.py",
+            80,
+            85
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            39,
+            47
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q36",
+      "category": "cross_file",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.6666666666666666,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/models/domain/users.py",
+            22,
+            24
+          ],
+          [
+            "app/models/domain/users.py",
+            19,
+            20
+          ],
+          [
+            "app/services/security.py",
+            15,
+            16
+          ],
+          [
+            "app/services/security.py",
+            11,
+            12
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            33,
+            56
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            15,
+            19
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            8,
+            12
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/models/domain/users.py",
+            22,
+            24
+          ],
+          [
+            "app/models/domain/users.py",
+            19,
+            20
+          ],
+          [
+            "app/services/security.py",
+            15,
+            16
+          ],
+          [
+            "app/services/security.py",
+            11,
+            12
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "tests/test_api/test_routes/test_registration.py",
+            33,
+            56
+          ],
+          [
+            "app/services/security.py",
+            7,
+            8
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            15,
+            19
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q37",
+      "category": "cross_file",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/articles/articles_common.py",
+            22,
+            44
+          ],
+          [
+            "app/db/repositories/articles.py",
+            196,
+            212
+          ],
+          [
+            "app/db/repositories/articles.py",
+            177,
+            200
+          ],
+          [
+            "app/db/repositories/articles.py",
+            139,
+            162
+          ],
+          [
+            "app/db/repositories/articles.py",
+            214,
+            235
+          ],
+          [
+            "app/db/repositories/articles.py",
+            158,
+            181
+          ],
+          [
+            "app/db/repositories/articles.py",
+            101,
+            124
+          ],
+          [
+            "app/db/repositories/articles.py",
+            120,
+            143
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/articles/articles_common.py",
+            22,
+            44
+          ],
+          [
+            "app/db/repositories/articles.py",
+            196,
+            212
+          ],
+          [
+            "app/db/repositories/articles.py",
+            177,
+            200
+          ],
+          [
+            "app/db/repositories/articles.py",
+            139,
+            162
+          ],
+          [
+            "app/db/repositories/articles.py",
+            214,
+            235
+          ],
+          [
+            "app/db/repositories/articles.py",
+            158,
+            181
+          ],
+          [
+            "app/db/repositories/articles.py",
+            101,
+            124
+          ],
+          [
+            "app/db/repositories/articles.py",
+            120,
+            143
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q38",
+      "category": "cross_file",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/authentication.py",
+            22,
+            45
+          ],
+          [
+            "tests/test_api/test_routes/test_authentication.py",
+            12,
+            19
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            11,
+            17
+          ],
+          [
+            "app/api/routes/authentication.py",
+            41,
+            53
+          ],
+          [
+            "app/models/schemas/users.py",
+            9,
+            11
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "app/services/jwt.py",
+            1,
+            14
+          ],
+          [
+            "app/models/schemas/users.py",
+            14,
+            15
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/authentication.py",
+            22,
+            45
+          ],
+          [
+            "tests/test_api/test_routes/test_authentication.py",
+            12,
+            19
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            11,
+            17
+          ],
+          [
+            "app/api/routes/authentication.py",
+            41,
+            53
+          ],
+          [
+            "app/models/schemas/users.py",
+            9,
+            11
+          ],
+          [
+            "tests/test_api/test_routes/test_login.py",
+            20,
+            34
+          ],
+          [
+            "app/core/config.py",
+            17,
+            21
+          ],
+          [
+            "app/services/jwt.py",
+            27,
+            32
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q39",
+      "category": "class",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "spans": [
+          [
+            "app/models/schemas/articles.py",
+            12,
+            13
+          ],
+          [
+            "app/models/schemas/articles.py",
+            20,
+            24
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            15,
+            19
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            8,
+            12
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            48,
+            61
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            443,
+            450
+          ],
+          [
+            "app/models/schemas/articles.py",
+            33,
+            35
+          ],
+          [
+            "app/db/queries/tables.py",
+            15,
+            28
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "spans": [
+          [
+            "app/models/schemas/articles.py",
+            12,
+            13
+          ],
+          [
+            "app/models/schemas/articles.py",
+            20,
+            24
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            15,
+            19
+          ],
+          [
+            "tests/test_db/test_queries/test_tables.py",
+            8,
+            12
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            48,
+            61
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            443,
+            450
+          ],
+          [
+            "app/models/schemas/articles.py",
+            33,
+            35
+          ],
+          [
+            "app/db/queries/tables.py",
+            15,
+            28
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q40",
+      "category": "class",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            110,
+            124
+          ],
+          [
+            "app/models/schemas/articles.py",
+            27,
+            30
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            89,
+            106
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "app/models/schemas/articles.py",
+            16,
+            17
+          ],
+          [
+            "app/models/schemas/articles.py",
+            12,
+            13
+          ],
+          [
+            "app/models/schemas/rwschema.py",
+            4,
+            4
+          ],
+          [
+            "app/models/schemas/articles.py",
+            20,
+            24
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "spans": [
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            110,
+            124
+          ],
+          [
+            "app/models/schemas/articles.py",
+            27,
+            30
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            89,
+            106
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "app/models/schemas/articles.py",
+            16,
+            17
+          ],
+          [
+            "app/models/schemas/articles.py",
+            12,
+            13
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/services/articles.py",
+            18,
+            19
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q41",
+      "category": "database",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/comments.py",
+            87,
+            103
+          ],
+          [
+            "app/db/repositories/comments.py",
+            61,
+            78
+          ],
+          [
+            "app/db/repositories/comments.py",
+            42,
+            59
+          ],
+          [
+            "app/db/repositories/comments.py",
+            19,
+            40
+          ],
+          [
+            "app/models/domain/comments.py",
+            6,
+            8
+          ],
+          [
+            "app/db/repositories/articles.py",
+            294,
+            317
+          ],
+          [
+            "app/db/repositories/comments.py",
+            80,
+            85
+          ],
+          [
+            "app/api/dependencies/comments.py",
+            39,
+            47
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/db/repositories/comments.py",
+            87,
+            103
+          ],
+          [
+            "app/db/repositories/comments.py",
+            61,
+            78
+          ],
+          [
+            "app/db/repositories/comments.py",
+            42,
+            59
+          ],
+          [
+            "app/db/repositories/comments.py",
+            19,
+            40
+          ],
+          [
+            "app/models/domain/comments.py",
+            6,
+            8
+          ],
+          [
+            "app/db/repositories/articles.py",
+            294,
+            317
+          ],
+          [
+            "app/api/routes/comments.py",
+            40,
+            57
+          ],
+          [
+            "app/api/routes/comments.py",
+            26,
+            37
+          ]
+        ]
+      }
+    },
+    {
+      "id": "Q42",
+      "category": "business_logic",
+      "lexical": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/articles/articles_resource.py",
+            89,
+            106
+          ],
+          [
+            "app/db/repositories/articles.py",
+            65,
+            88
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "app/db/repositories/articles.py",
+            84,
+            91
+          ],
+          [
+            "app/models/schemas/articles.py",
+            27,
+            30
+          ],
+          [
+            "app/services/articles.py",
+            18,
+            19
+          ],
+          [
+            "tests/test_services/test_jwt.py",
+            15,
+            23
+          ],
+          [
+            "app/db/repositories/articles.py",
+            34,
+            57
+          ]
+        ]
+      },
+      "graph": {
+        "hit_rate": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "spans": [
+          [
+            "app/api/routes/articles/articles_resource.py",
+            89,
+            106
+          ],
+          [
+            "app/db/repositories/articles.py",
+            65,
+            88
+          ],
+          [
+            "tests/test_api/test_routes/test_articles.py",
+            91,
+            114
+          ],
+          [
+            "app/db/repositories/articles.py",
+            84,
+            91
+          ],
+          [
+            "app/models/schemas/articles.py",
+            27,
+            30
+          ],
+          [
+            "app/services/articles.py",
+            18,
+            19
+          ],
+          [
+            "app/api/dependencies/articles.py",
+            37,
+            48
+          ],
+          [
+            "app/api/routes/articles/articles_resource.py",
+            53,
+            76
+          ]
+        ]
+      }
+    }
+  ],
+  "repository": "https://github.com/nsidnev/fastapi-realworld-example-app",
+  "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+  "split": "test",
+  "files": 70,
+  "chunk_size": 24,
+  "overlap": 5,
+  "links": {
+    "call": 71,
+    "depends": 25,
+    "import": 207
+  }
+}

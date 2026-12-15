@@ -1,6 +1,10 @@
 # Code MindAI
 
-Open the **[architecture workspace](http://127.0.0.1:8000/)** after starting FastAPI. It shows the source tree, Python imports and HTTP calls between FastAPI services across repositories. The built-in shop example works locally without model weights or an API key.
+Follow a FastAPI request across repositories, see both ends of a call, and find who depends on an endpoint before changing it. Open the **[architecture workspace](http://127.0.0.1:8000/)** after starting FastAPI. The built-in shop works offline. Connect a model for step explanations and graph-assisted Q&A.
+
+![A walkthrough of the orders service calling payments, with both source files and citations](docs/walkthrough.jpg)
+
+**Research question** · Does following static dependencies help find the right source lines? The [paired retrieval experiment](docs/evaluation.md#graph-retrieval-experiment) reports gains and failures on the same 30 questions.
 
 Code MindAI answers natural-language questions about a public GitHub repository or a local source directory. Its Streamlit chat shows the source spans used in an answer, links GitHub citations to the indexed commit, and lets users inspect the ranked snippets. The project addresses onboarding questions that otherwise require searching documentation, API routes, helpers, and data models by hand.
 
@@ -9,6 +13,11 @@ This AI Fundamentals project adapts the ingestion and conversational retrieval a
 ```mermaid
 flowchart LR
     R[Repository snapshot] --> C[Read-only chunking]
+    R --> S[Static dependencies]
+    S --> W[Interactive map and change impact]
+    W --> Q[Walkthrough and GraphRAG]
+    C --> Q
+    Q --> G
     C --> T[TF-IDF or BM25]
     C --> D[MiniLM and FAISS]
     T --> F[Ranked evidence]
@@ -43,9 +52,17 @@ python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 
 1. Visit [the map](http://127.0.0.1:8000/). The four small [shop services](examples/shop) are source examples parsed on demand. Click the POST arrow from orders to payments to inspect both files. **Route prefixes** opens the lines where the router was registered. Select a service to see its routes and incoming callers.
 2. Choose **Repositories** and paste up to eight public GitHub repository URLs, one per line. Treat each repository as one service. If a client calls `http://payments:8000/v1/charges`, set the receiving repository's host to `payments` or `payments:8000`. An explicit port takes priority. Click **Build map**.
-3. Choose **Imports** to explore the incoming and outgoing Python imports around one file. Use the file tree and **Show imports** to change the center. On narrow screens the folder button opens the tree. The explorer contains files accepted by the ingestion filters. GitHub links refer to the exact scanned commit.
+3. Choose **Modules** to see Python imports, direct calls, typed methods and FastAPI dependencies around a file. Use the file tree and **Modules** to change the center. On narrow screens the folder button opens the tree. The explorer contains files accepted by the ingestion filters. GitHub links refer to the exact scanned commit.
 
-The [analyzer](src/architecture/analyze.py) reads syntax without running the source. It matches common requests and httpx calls to reachable FastAPI decorators by configured host, HTTP method and path, including nested router prefixes and simple path parameters. A match is a static candidate. Runtime configuration, proxies, indirect clients, conditional branches, duplicate names and test code can cause missing or extra links. Notes show unresolved calls and parsing limitations. A `{?}` prefix marks a partially known route excluded from matching. The imports view shows up to eight modules at a time. Each tab starts on the example. The server keeps the last 24 map snapshots in memory.
+The [analyzer](src/architecture/analyze.py) reads syntax without running the source. It matches common requests and httpx calls to reachable FastAPI decorators by configured host, HTTP method and path, including nested router prefixes and simple path parameters. A match is a static candidate. Runtime configuration, proxies, indirect clients, conditional branches, duplicate names and test code can cause missing or extra links. Notes show unresolved calls and parsing limitations. A `{?}` prefix marks a partially known route excluded from matching. The module view shows up to eight files at a time. Each tab starts on the example. The server keeps the last 24 map snapshots in memory.
+
+### A first change in the shop
+
+1. In **Code guide**, choose `orders / POST /v1/orders`. Start **AI Walkthrough** and select step 2. Inspect the `user_id` and `amount` sent to payments. Open a source reference to see the exact lines. Select a step again to restore its arrow.
+2. Choose **Start over**. Select `accounts / GET /v1/users/{user_id}` and **Change impact**. Payments calls this endpoint directly. Orders calls payments. Inventory uses a different accounts endpoint, so this specific change has a different review list from editing the whole accounts file.
+3. Ask **How does place_order use payments?** under **Ask the graph**. Compare the related links with the cited code. Queries work best with a route, identifier or terms that appear in the repository. Each question starts fresh.
+
+With the default provider the guide displays **Code walkthrough** and retrieved evidence without synthesis. For AI explanations [configure a provider](#generation-and-local-paths) and restart FastAPI. Opening a walkthrough step or selecting **Explain** sends just the relevant excerpts to that provider. See [how the graph works](docs/architecture.md#architecture-workspace).
 
 ### Repository chat
 
@@ -81,6 +98,9 @@ Existing `CODELENS_*` settings remain available. The corresponding `CODE_MIND_AI
 | --- | --- |
 | `POST /architecture/scan` | Read a public source URL and optional commit in `revision`, or a built-in source such as `example:orders` |
 | `POST /architecture/map` | Resolve one to eight `services` with snapshot `id` and `host` |
+| `POST /architecture/trail` | Follow a route or file `anchor` with the same `services`. Set `impact` to true for incoming links |
+| `POST /architecture/explain` | Explain a map `edge` ID or a file `anchor` in the workspace |
+| `POST /architecture/ask` | Retrieve code and links for a `question` about these `services` |
 | `GET /architecture/{key}/file?path=...` | Inspect an accepted source file from the snapshot |
 | `GET /health` | Check service and configured provider |
 | `POST /repositories` | Submit `source` and optionally a full commit SHA as `revision` |
