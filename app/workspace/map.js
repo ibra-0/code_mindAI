@@ -2,6 +2,9 @@ const $ = id => document.getElementById(id);
 const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
     .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const paths = {
+  guide:'M12 21s-4-3-10-2V4c6-1 10 2 10 2s4-3 10-2v15c-6-1-10 2-10 2ZM12 6v15',
+  route:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 6h9a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h9',
+  impact:'M9 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0Zm12-6a3 3 0 1 0-6 0 3 3 0 0 0 6 0Zm0 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0ZM9 12h3V6h3m-3 6v6h3',
   plus:'M12 5v14M5 12h14', minus:'M5 12h14', close:'M6 6l12 12M18 6 6 18',
   expand:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
   search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Zm-2 6 5 5',
@@ -103,6 +106,7 @@ function wire(group,index,positions,narrow) {
   return `<g class="wire${active?' active':''}" tabindex="0" role="button" data-wire="${index}" aria-label="${escapeText(group.title)}">
     <title>${escapeText(group.title)}</title><path d="${curve}" class="hit"/>
     <path d="${curve}" class="stroke" marker-end="url(#${active?'selected':'normal'})"/>
+    ${active?`<path d="${curve}" class="flow"/>`:''}
     <rect x="${x-size/2}" y="${y-12}" width="${size}" height="24" rx="6"/>
     <text x="${x}" y="${y+4}" text-anchor="middle">${escapeText(label)}</text></g>`;
 }
@@ -122,7 +126,8 @@ function draw() {
     <svg width="${width}" height="${height}" class="wires" role="group" aria-label="Dependencies"><defs>${arrows}</defs>${lines}</svg>`+
     nodes.map((node,i)=>{
       const pos=positions.get(node.id);
-      return `<button class="node ${graph.selectedNode===node.id?'current':''}" data-node="${i}" title="${escapeText(node.title)}"
+      const involved=graph.selected && [graph.selected.from,graph.selected.to].includes(node.id);
+      return `<button class="node ${graph.selectedNode===node.id||involved?'current':''}" data-node="${i}" title="${escapeText(node.title)}"
         style="${colors(node.color)};left:${pos.x}px;top:${pos.y}px;width:${W}px;height:${H}px">
         <span class="nodeHead"><span class="nodeIcon">${icon(node.icon,20)}</span><span>${escapeText(node.name)}</span></span>
         <small>${escapeText(node.info)}</small></button>`;

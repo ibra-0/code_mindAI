@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Code MindAI · Architecture</title>
   <link rel="stylesheet" href="/workspace/styles.css">
+  <link rel="stylesheet" href="/workspace/guide.css">
   <script src="/workspace/map.js" defer></script>
   <script src="/workspace/workspace.js" defer></script>
+  <script src="/workspace/guide.js" defer></script>
 </head>
 <body>
   <header>
@@ -18,7 +20,8 @@
     <button id="filesToggle" data-icon="folder" aria-label="Toggle files"></button>
     <div class="crumb"><span id="project">Shop demo</span><span class="slash">/</span>Architecture</div>
     <button id="restore" hidden>Open demo</button>
-    <button class="primary" id="add" data-icon="plus">Repositories</button>
+    <button id="toggleGuide" data-icon="guide" aria-label="Toggle code guide" aria-controls="guide" aria-expanded="true">Guide</button>
+    <button class="primary" id="add" data-icon="plus" aria-label="Repositories"><span>Repositories</span></button>
   </header>
   <div id="layout">
     <aside id="files">
@@ -31,13 +34,14 @@
       <section class="toolbar">
         <nav aria-label="Map view">
           <button class="active" id="services" data-icon="network">Services</button>
-          <button id="modules" data-icon="layers">Imports</button>
+          <button id="modules" data-icon="layers">Modules</button>
         </nav>
         <select id="focus" aria-label="Focus on a repository"></select>
         <button id="issues" data-icon="alert" hidden></button>
       </section>
       <div id="notice" role="status" hidden></div>
       <section id="canvas" aria-label="Interactive dependency map">
+        <div id="loading" role="status" hidden><div class="scanLine"></div><span></span></div>
         <div id="viewport"><div id="scene"></div></div>
         <div class="legend" id="legend"></div>
         <div class="zoom">
@@ -49,6 +53,21 @@
       </section>
       <section id="details" aria-label="Source inspector"></section>
     </main>
+    <section id="guide" aria-label="Code guide">
+      <div class="guideTitle">
+        <h2 data-icon="guide">Code guide</h2>
+        <small id="provider"></small>
+        <button id="closeGuide" data-icon="close" aria-label="Close guide"></button>
+      </div>
+      <div id="guideBody"></div>
+      <form id="askForm">
+        <label for="question">Ask the graph</label>
+        <div class="composer">
+          <textarea id="question" minlength="3" maxlength="2000" rows="2" placeholder="Ask about a function or route…" required></textarea>
+          <button id="send" type="submit" class="primary" aria-label="Send question" data-icon="arrow"></button>
+        </div>
+      </form>
+    </section>
   </div>
   <dialog id="setup">
     <div class="row"><h2>Repositories</h2><button data-close data-icon="close" aria-label="Close"></button></div>
