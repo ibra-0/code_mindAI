@@ -4,7 +4,7 @@ from time import perf_counter
 from src.generation.grounding import unsupported_terms  # NEW (task 3)
 from src.generation.llm_provider import LLMProvider, ModelReply
 from src.generation.prompt_builder import evidence_payload, messages_for
-from src.models import Answer, Citation, Method, Turn
+from src.models import Answer, Citation, Hit, Method, Turn
 from src.retrieval.index import RepositoryIndex
 from src.settings import Settings
 
@@ -37,6 +37,15 @@ def answer_question(index: RepositoryIndex, question: str, method: Method, k: in
     # Add one prior question as lexical context for interactive follow-ups.
     query = f"{question}\nPrevious question: {history[-1].question[:600]}" if history else question
     hits = [] if control else index.methods[method].search(query, k)
+    return answer_from_hits(hits, question, repository_name or index.snapshot.source, settings, provider,
+                            history, control=control, started=start)
+
+
+def answer_from_hits(hits: list[Hit], question: str, repository: str, settings: Settings,
+                     provider: LLMProvider | None, history: tuple[Turn, ...] = (), *,
+                     control: bool = False, started: float | None = None,
+                     relationships: tuple[tuple[str, str, str], ...] = ()) -> Answer:
+    start = started if started is not None else perf_counter()
     evidence, labels, context_chars = evidence_payload(hits, settings.context_chars)
     if not labels and not control:
         reply = ModelReply("", True, ())
@@ -46,7 +55,18 @@ def answer_question(index: RepositoryIndex, question: str, method: Method, k: in
         first = next(iter(labels))
         reply = ModelReply("The offline demo found this source excerpt:\n\n" + labels[first].chunk.text, False, (first,))
     else:
-        messages = messages_for(question, repository_name or index.snapshot.source, evidence, history, control)
+        if relationships:
+            ids = {hit.chunk.id: label for label, hit in labels.items()}
+            for source, target, relation in relationships:
+                if source in ids and target in ids:
+                    evidence[ids[source]].setdefault("static_links", []).append(
+                        {"relation": relation, "to": ids[target]})
+        messages = messages_for(question, repository, evidence, history, control)
+        if relationships:
+            messages[0]["content"] += (
+                " static_links are possible dependencies inferred from syntax, not runtime traces. "
+                "Explain the relevant connection in plain language. Answer in the question's language."
+            )
         reply = provider.generate(messages)
 
     citations = tuple(

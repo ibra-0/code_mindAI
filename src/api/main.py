@@ -52,7 +52,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Code MindAI", version="1.0.0", description="Source-grounded repository Q&A.")
     workspace = ROOT / "app" / "workspace"
     app.mount("/workspace", StaticFiles(directory=workspace), name="workspace")
-    app.include_router(architecture_api())
 
     @app.get("/", include_in_schema=False)
     def home():
@@ -63,6 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     worker = Lock()
     embeddings = EmbeddingModel(settings)
     provider = make_provider(settings)
+    app.include_router(architecture_api(settings, provider))
 
     def get_job(repo_id: str) -> Job:
         with lock:

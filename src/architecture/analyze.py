@@ -14,6 +14,7 @@ DYNAMIC = "{?}"
 @dataclass
 class Analysis:
     imports: list[dict] = field(default_factory=list)
+    functions: list[dict] = field(default_factory=list)
     routes: list[dict] = field(default_factory=list)
     calls: list[dict] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -92,11 +93,14 @@ def bind_imports(tree, path, modules, analysis):
     return names
 
 
-def inspect_module(tree, path, modules, analysis, routers, mounts, handlers):
+def inspect_module(tree, path, modules, analysis, routers, mounts, handlers, definitions, references):
     module = module_name(path)
     names = bind_imports(tree, path, modules, analysis)
     constants = {}
     clients = {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            definitions[f"{module}.{node.name}"].append(dict(function=node.name, **location(path, node)))
 
     def prefix(call, values):
         value = argument(call, "prefix")
@@ -110,9 +114,10 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers):
         return None
 
     # Keep client aliases local to each function, even when two use the same name.
-    def visit(node, bindings, values, function):
+    def visit(node, bindings, values, function, scope=None):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             function = node.name
+            scope = node.lineno
             bindings, values = bindings.copy(), values.copy()
             for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs):
                 bindings.pop(arg.arg, None)
@@ -124,7 +129,7 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers):
                 if verb in METHODS:
                     router = qualified(dec.func.value, names, module)
                     route = literal(argument(dec, "path", 0), values)
-                    handlers[router].append(dict(method=verb.upper(), route=route,
+                    handlers[router].append(dict(method=verb.upper(), route=route, scope=scope,
                                                  function=function, **location(path, dec)))
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             target = node.target if isinstance(node, ast.AnnAssign) else node.targets[0]
@@ -151,6 +156,15 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers):
         if isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
             owner, _, verb = qualified(node.func, names, module).rpartition(".")
             obj = node.func.value if isinstance(node.func, ast.Attribute) else None
+            # Resolve only direct names and imported module attributes. Skip local
+            # variables, parameters and dynamic dispatch such as self.method().
+            root = node.func
+            while isinstance(root, ast.Attribute):
+                root = root.value
+            if (isinstance(root, ast.Name) and root.id not in values
+                    and (obj is None or root.id in names) and root.id not in bindings):
+                references.append((f"{owner}.{verb}", dict(function=function, scope=scope,
+                                                           **location(path, node))))
             if verb == "include_router":
                 child = qualified(argument(node, "router", 0), names, module)
                 mounts[owner].append((child, prefix(node, values), location(path, node)))
@@ -165,10 +179,16 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers):
                     url = literal(argument(node, "url", int(verb == "request")), values)
                     if base and not url.startswith(("http://", "https://")):
                         url = base.rstrip("/") + "/" + url.lstrip("/")
-                    analysis.calls.append(dict(method=method.upper(), url=url, function=function,
+                    analysis.calls.append(dict(method=method.upper(), url=url, function=function, scope=scope,
                                                **location(path, node)))
-        for child in ast.iter_child_nodes(node):
-            visit(child, bindings, values, function)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs):
+                values[arg.arg] = DYNAMIC
+            children = node.body
+        else:
+            children = ast.iter_child_nodes(node)
+        for child in children:
+            visit(child, bindings, values, function, scope)
 
     visit(tree, clients, constants, "<module>")
 
@@ -176,6 +196,7 @@ def inspect_module(tree, path, modules, analysis, routers, mounts, handlers):
 def analyze(snapshot: Snapshot) -> Analysis:
     result = Analysis()
     routers, mounts, handlers = {}, defaultdict(list), defaultdict(list)
+    definitions, references = defaultdict(list), []
     modules = {module_name(f.path): f.path for f in snapshot.files if f.path.lower().endswith(".py")}
     for key, path in list(modules.items()):
         if key.startswith("src."):
@@ -185,9 +206,14 @@ def analyze(snapshot: Snapshot) -> Analysis:
             continue
         try:
             tree = ast.parse(file.text)
-            inspect_module(tree, file.path, modules, result, routers, mounts, handlers)
+            inspect_module(tree, file.path, modules, result, routers, mounts, handlers, definitions, references)
         except (SyntaxError, ValueError, RecursionError):
             result.warnings.append(f"Could not fully parse {file.path}")
+
+    for name, call in references:
+        matches = definitions.get(name, [])
+        if len(matches) == 1:
+            result.functions.append(dict(call=call, handler=matches[0]))
 
     # Expand only handlers reachable from FastAPI(), including nested imported routers.
     stack = [(key, "", (), []) for key, (app, _, _) in routers.items() if app]
