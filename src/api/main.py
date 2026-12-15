@@ -6,7 +6,10 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
+from src.api.architecture import architecture_api
 from src.api.schemas import AskRequest, IngestRequest, RepositoryStatus, SearchRequest
 from src.embeddings.embedding_model import EmbeddingModel
 from src.generation.llm_provider import ProviderError, make_provider
@@ -14,7 +17,7 @@ from src.generation.rag_pipeline import answer_question
 from src.ingestion.repository_loader import GITHUB, load_repository
 from src.models import Answer, Hit, Turn
 from src.retrieval.index import RepositoryIndex
-from src.settings import Settings, load_settings
+from src.settings import ROOT, Settings, load_settings
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +50,14 @@ class AskResponse:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     app = FastAPI(title="Code MindAI", version="1.0.0", description="Source-grounded repository Q&A.")
+    workspace = ROOT / "app" / "workspace"
+    app.mount("/workspace", StaticFiles(directory=workspace), name="workspace")
+    app.include_router(architecture_api())
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return FileResponse(workspace / "index.html")
+
     jobs: dict[str, Job] = {}
     lock = Lock()
     worker = Lock()

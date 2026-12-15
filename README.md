@@ -1,5 +1,7 @@
 # Code MindAI
 
+Open the **[architecture workspace](http://127.0.0.1:8000/)** after starting FastAPI. It shows the source tree, Python imports and HTTP calls between FastAPI services across repositories. The built-in shop example works locally without model weights or an API key.
+
 Code MindAI answers natural-language questions about a public GitHub repository or a local source directory. Its Streamlit chat shows the source spans used in an answer, links GitHub citations to the indexed commit, and lets users inspect the ranked snippets. The project addresses onboarding questions that otherwise require searching documentation, API routes, helpers, and data models by hand.
 
 This AI Fundamentals project adapts the ingestion and conversational retrieval approach described by Cherednichenko et al. It studies four retrieval methods using the same corpus and adds a no-retrieval generation control. [Original 2025 paper](https://ceur-ws.org/Vol-3983/paper6.pdf) · [Paper analysis](docs/research_reference.md)
@@ -31,11 +33,23 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Start the backend and frontend in separate terminals from the project root, with the environment activated in both.
+Start FastAPI from the project root.
 
 ```bash
 python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ```
+
+### Explore multiple services
+
+1. Visit [the map](http://127.0.0.1:8000/). The four small [shop services](examples/shop) are source examples parsed on demand. Click the POST arrow from orders to payments to inspect both files. **Route prefixes** opens the lines where the router was registered. Select a service to see its routes and incoming callers.
+2. Choose **Repositories** and paste up to eight public GitHub repository URLs, one per line. Treat each repository as one service. If a client calls `http://payments:8000/v1/charges`, set the receiving repository's host to `payments` or `payments:8000`. An explicit port takes priority. Click **Build map**.
+3. Choose **Imports** to explore the incoming and outgoing Python imports around one file. Use the file tree and **Show imports** to change the center. On narrow screens the folder button opens the tree. The explorer contains files accepted by the ingestion filters. GitHub links refer to the exact scanned commit.
+
+The [analyzer](src/architecture/analyze.py) reads syntax without running the source. It matches common requests and httpx calls to reachable FastAPI decorators by configured host, HTTP method and path, including nested router prefixes and simple path parameters. A match is a static candidate. Runtime configuration, proxies, indirect clients, conditional branches, duplicate names and test code can cause missing or extra links. Notes show unresolved calls and parsing limitations. A `{?}` prefix marks a partially known route excluded from matching. The imports view shows up to eight modules at a time. Each tab starts on the example. The server keeps the last 24 map snapshots in memory.
+
+### Repository chat
+
+For the single-repository chat, open another terminal with the environment activated and run
 
 ```bash
 python -m streamlit run app/streamlit_app.py
@@ -65,6 +79,9 @@ Existing `CODELENS_*` settings remain available. The corresponding `CODE_MIND_AI
 
 | Request | Purpose |
 | --- | --- |
+| `POST /architecture/scan` | Read a public source URL and optional commit in `revision`, or a built-in source such as `example:orders` |
+| `POST /architecture/map` | Resolve one to eight `services` with snapshot `id` and `host` |
+| `GET /architecture/{key}/file?path=...` | Inspect an accepted source file from the snapshot |
 | `GET /health` | Check service and configured provider |
 | `POST /repositories` | Submit `source` and optionally a full commit SHA as `revision` |
 | `GET /repositories/{id}/status` | Poll until the job reaches `ready` or `failed` |

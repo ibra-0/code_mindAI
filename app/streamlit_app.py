@@ -82,6 +82,7 @@ def main():
     st.caption("Explore a repository through questions and jump directly to the source.")
     with st.sidebar:
         st.header("Repository")
+        st.link_button("Open architecture map", API + "/")
         with st.form("repository"):
             source = st.text_input("Public GitHub URL", value=DEMO)
             if st.form_submit_button("Index repository", type="primary"):

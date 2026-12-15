@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Code MindAI · Architecture</title>
+  <link rel="stylesheet" href="/workspace/styles.css">
+  <script src="/workspace/map.js" defer></script>
+  <script src="/workspace/workspace.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="Code MindAI home">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#5245dd"/>
+        <path d="M11 10 5 16l6 6m10-12 6 6-6 6m-3-16-4 20" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>Code MindAI</a>
+    <button id="filesToggle" data-icon="folder" aria-label="Toggle files"></button>
+    <div class="crumb"><span id="project">Shop demo</span><span class="slash">/</span>Architecture</div>
+    <button id="restore" hidden>Open demo</button>
+    <button class="primary" id="add" data-icon="plus">Repositories</button>
+  </header>
+  <div id="layout">
+    <aside id="files">
+      <div class="row"><h2>Explorer</h2><button id="collapse" title="Collapse all" aria-label="Collapse all" data-icon="collapse"></button></div>
+      <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="Find a file…" aria-label="Find a file"></label>
+      <div id="tree"></div>
+      <div id="totals"></div>
+    </aside>
+    <main>
+      <section class="toolbar">
+        <nav aria-label="Map view">
+          <button class="active" id="services" data-icon="network">Services</button>
+          <button id="modules" data-icon="layers">Imports</button>
+        </nav>
+        <select id="focus" aria-label="Focus on a repository"></select>
+        <button id="issues" data-icon="alert" hidden></button>
+      </section>
+      <div id="notice" role="status" hidden></div>
+      <section id="canvas" aria-label="Interactive dependency map">
+        <div id="viewport"><div id="scene"></div></div>
+        <div class="legend" id="legend"></div>
+        <div class="zoom">
+          <button id="out" data-icon="minus" aria-label="Zoom out"></button>
+          <button id="fit" title="Fit map" aria-label="Fit map">100%</button>
+          <button id="in" data-icon="plus" aria-label="Zoom in"></button>
+          <button id="expand" data-icon="expand" aria-label="Toggle full map"></button>
+        </div>
+      </section>
+      <section id="details" aria-label="Source inspector"></section>
+    </main>
+  </div>
+  <dialog id="setup">
+    <div class="row"><h2>Repositories</h2><button data-close data-icon="close" aria-label="Close"></button></div>
+    <p>Paste up to eight public GitHub URLs, one per line. Match each service to the host used by its callers, such as payments or localhost:8002.</p>
+    <form id="form">
+      <textarea rows="4" required id="urls" aria-label="GitHub URLs" placeholder="https://github.com/owner/orders&#10;https://github.com/owner/payments"></textarea>
+      <div id="hosts"></div>
+      <div id="formError" role="alert"></div>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Build map</button></div>
+    </form>
+  </dialog>
+  <dialog id="warnings"><div class="row"><h2>Analysis notes</h2><button data-close data-icon="close" aria-label="Close"></button></div><div id="notes"></div></dialog>
+</body>
+</html>

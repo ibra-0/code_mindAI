@@ -1,0 +1,325 @@
+const esc=escapeText;
+const demo=['orders','payments','inventory','accounts'].map(host=>({source:'example:'+host,host}));
+let repos=[], edges=[], missing=[], mode='services', focusRepo=-1, isDemo=true;
+let selectedFile=null, inputs=[], generation=0;
+const fileCache=new Map();
+const count=(n,word)=>n+' '+word+(n===1?'':'s');
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
+
+async function request(url,body) {
+  const res=await fetch('/architecture/'+url,body?{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+  }:{});
+  const data=await res.json();
+  if(!res.ok) throw new Error(typeof data.detail==='string'?data.detail:'Check the source URL and host.');
+  return data;
+}
+
+function openSetup(){
+  $('urls').value=isDemo?'':inputs.map(i=>i.source).join('\n');
+  $('formError').textContent='';
+  renderHosts();
+  $('setup').showModal();
+}
+function sources(){
+  return [...new Set($('urls').value.split(/[\s,]+/).filter(Boolean).map(url=>url.replace(/\/$/,'').replace(/\.git$/,'')))];
+}
+function renderHosts(){
+  const old=new Map([...$('hosts').querySelectorAll('input')].map(el=>[el.dataset.source,el.value]));
+  $('hosts').innerHTML=sources().slice(0,8).map(source=>{
+    const name=source.split('/').pop();
+    const host=old.get(source)??inputs.find(i=>i.source===source)?.host??name;
+    return `<label>${esc(name)}<input required maxlength="253" data-source="${esc(source)}" value="${esc(host)}" aria-label="HTTP host for ${esc(name)}"></label>`;
+  }).join('');
+}
+$('urls').oninput=renderHosts;
+$('add').onclick=openSetup;
+$('restore').onclick=()=>load(demo,true);
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const fields=[...$('hosts').querySelectorAll('input')];
+  const items=fields.map(el=>({source:el.dataset.source,host:el.value.trim().toLowerCase()}));
+  if(!items.length||sources().length>8||items.some(i=>!/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(i.source))){
+    $('formError').textContent='Enter 1–8 public GitHub repository URLs.';return;
+  }
+  if(items.some(i=>!/^\w[\w.-]*(:\d{1,5})?$/.test(i.host)||Number(i.host.split(':')[1])>65535)){
+    $('formError').textContent='Use a hostname and optional port without the scheme or path.';return;
+  }
+  $('setup').close();
+  load(items,false);
+};
+function notice(message){
+  $('notice').textContent=message;
+  $('notice').hidden=!message;
+}
+async function load(items,example){
+  const token=++generation;
+  inputs=items; isDemo=example;
+  $('restore').hidden=example;
+  $('project').textContent=example?'Shop demo':'My workspace';
+  $('query').value='';
+  $('issues').hidden=true;
+  $('focus').innerHTML='';
+  $('services').disabled=$('modules').disabled=true;
+  $('tree').innerHTML=$('scene').innerHTML=$('details').innerHTML=$('totals').innerHTML=$('legend').innerHTML='';
+  graph=null; repos=[]; edges=[]; missing=[]; fileCache.clear(); selectedFile=null;
+  focusRepo=-1;mode='services';
+  notice('Reading source files…');
+  const loaded=await Promise.allSettled(items.map(async item=>{
+    const result=await request('scan',{source:item.source});
+    if(token!==generation) return;
+    repos.push({...result,host:item.host});
+    renderTree();
+    notice(`Read ${repos.length} of ${items.length} repositories…`);
+  }));
+  if(token!==generation)return;
+  const errors=[];
+  loaded.forEach((r,i)=>{if(r.status==='rejected')errors.push(items[i].source+' — '+r.reason.message);});
+  repos.sort((a,b)=>items.findIndex(i=>i.source===a.source)-items.findIndex(i=>i.source===b.source));
+  renderTree();
+  if(!repos.length){notice(errors.join(' · '));return;}
+  try{
+    const result=await request('map',{services:repos.map(({id,host})=>({id,host}))});
+    if(token!==generation)return;
+    edges=result.edges; missing=result.unresolved;
+  }catch(error){if(token!==generation)return;errors.push(error.message);}
+  const issues=missing.length+repos.reduce((n,r)=>n+r.warnings.length,0);
+  $('issues').hidden=!issues;
+  $('issues').innerHTML=icon('alert')+count(issues,'note');
+  notice(errors.join(' · '));
+  $('services').disabled=$('modules').disabled=false;
+  if(repos.length===1 && repos[0].imports.length)mode='modules';
+  showMap();
+}
+
+function renderTree(){
+  const query=$('query').value.toLowerCase();
+  const tree=$('tree');
+  const closed=new Set([...tree.querySelectorAll('details:not([open])')].map(d=>d.dataset.key));
+  function branch(key,text,content,open){
+    return `<details data-key="${esc(key)}" ${open?'open':''}><summary>${icon('down',13)}${text}</summary>${content}</details>`;
+  }
+  function directory(files,depth,i,prefix){
+    const dirs=new Map(), leaves=[];
+    for(const path of files){
+      const parts=path.split('/');
+      if(parts.length===depth+1)leaves.push(path);
+      else{
+        const folder=parts[depth];
+        if(!dirs.has(folder))dirs.set(folder,[]);
+        dirs.get(folder).push(path);
+      }
+    }
+    return [...dirs].map(([name,children])=>{
+      const key=prefix+'/'+name;
+      return branch(key,icon('folder')+esc(name),directory(children,depth+1,i,key),
+        query || (depth<1&&!closed.has(key)));
+    }).join('')+leaves.map(path=>`<button class="file" data-repo="${i}" data-path="${esc(path)}">${icon('file',15)}${esc(path.split('/').pop())}</button>`).join('');
+  }
+  tree.innerHTML=repos.map((r,i)=>{
+    const files=r.files.filter(p=>p.toLowerCase().includes(query));
+    if(!files.length)return '';
+    const title=`<span class="repoIcon" style="${colors(i)}">${icon('repo',17)}</span><span class="ellipsis" title="${esc(r.source)}">${esc(r.name)}</span><small>${r.commit?r.commit.slice(0,7):files.length}</small>`;
+    return branch(r.id,title,directory(files,0,i,r.id),query||!closed.has(r.id));
+  }).join('')||'<p class="empty">No matching files</p>';
+  $('totals').textContent=count(repos.length,'repo')+' · '+count(repos.reduce((n,r)=>n+r.files.length,0),'indexed file');
+  markFile();
+}
+function markFile(){
+  for(const el of $('tree').querySelectorAll('.file'))el.classList.toggle('selected',
+    selectedFile?.repo===+el.dataset.repo&&selectedFile.path===el.dataset.path);
+}
+$('tree').onclick=e=>{
+  const file=e.target.closest('.file');
+  if(file){$('files').classList.remove('open');openFile(+file.dataset.repo,{path:file.dataset.path});}
+};
+$('query').oninput=renderTree;
+$('collapse').onclick=()=>{
+  const folders=[...$('tree').querySelectorAll('details')];
+  const open=!folders.some(d=>d.open);
+  folders.forEach(d=>d.open=open);
+  $('collapse').title=open?'Collapse all':'Expand all';
+  $('collapse').setAttribute('aria-label',$('collapse').title);
+};
+$('filesToggle').onclick=()=>$('files').classList.toggle('open');
+$('canvas').addEventListener('click',()=>$('files').classList.remove('open'));
+$('services').onclick=()=>{mode='services';focusRepo=-1;showMap();};
+$('modules').onclick=()=>{mode='modules';showMap();};
+$('focus').onchange=()=>{focusRepo=+$('focus').value;showMap();};
+
+function showMap(file){
+  if(!repos.length)return;
+  const modules=mode==='modules';
+  if(modules&&focusRepo<0)focusRepo=0;
+  $('focus').innerHTML=(modules?'':'<option value="-1">All services</option>')+
+    repos.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join('');
+  $('focus').value=focusRepo;
+  $('services').classList.toggle('active',!modules);
+  $('modules').classList.toggle('active',modules);
+  const nodes=[], groups=[];
+  function add(from,to,title,item){
+    let group=groups.find(g=>g.from===from&&g.to===to);
+    if(!group){group={from,to,title,items:[]};groups.push(group);}
+    group.items.push(item);
+  }
+  if(modules){
+    const i=focusRepo, repo=repos[i];
+    const entry=repo.imports.find(link=>/(^|\/)main\.py$/i.test(link.source.path));
+    const center=file||entry?.source.path||repo.imports[0]?.source.path||repo.files.find(p=>p.endsWith('.py'))||repo.files[0];
+    const links=repo.imports.filter(link=>link.source.path===center||link.target===center);
+    const paths=[...new Set([center,...links.flatMap(link=>[link.source.path,link.target])])];
+    const visible=new Set(paths.slice(0,8));
+    for(const path of visible){
+      nodes.push({id:path,name:path.split('/').pop(),title:path,color:i,icon:'file',
+        info:path.includes('/')?path.slice(0,path.lastIndexOf('/')):'Repository root',
+        open:()=>{showMap(path);openFile(i,{path});}});
+    }
+    for(const {source,target} of links){
+      if(visible.has(source.path)&&visible.has(target))
+        add(source.path,target,source.path+' imports '+target,{source:i,target:i,call:source,handler:{path:target},method:'import'});
+    }
+    $('legend').textContent=paths.length>8?'8 of '+paths.length+' modules':count(groups.length,'import');
+  }else{
+    const visible=new Set();
+    for(const e of edges){
+      if(focusRepo>=0 && focusRepo!==e.source && focusRepo!==e.target)continue;
+      visible.add(e.source);visible.add(e.target);
+      add(e.source,e.target,repos[e.source].name+' → '+repos[e.target].name+' '+e.call.method+' '+e.handler.route,{...e,method:e.call.method});
+    }
+    repos.forEach((r,i)=>{
+      if(focusRepo>=0&&i!==focusRepo&&!visible.has(i))return;
+      nodes.push({id:i,name:r.name,title:r.source+' · '+r.host,icon:symbol(r.name),color:i,
+        info:count(r.routes.length,'route')+'  ·  '+count(r.files.length,'file'),open:()=>inspectService(i)});
+    });
+    $('legend').innerHTML='<i></i>'+count(groups.reduce((n,g)=>n+g.items.length,0),'HTTP call')+(isDemo?' · Demo':'');
+  }
+  graph={nodes,groups};zoom=1;
+  $('viewport').scrollTo(0,0);
+  if(groups.length)selectGroup(groups[0]);
+  else if(modules)openFile(focusRepo,{path:nodes[0].id});
+  else inspectService(focusRepo<0?0:focusRepo);
+  draw();
+}
+
+function syntax(line){
+  return line.split(/("[^"]*"|'[^']*'|#.*$|\b(?:def|class|async|await|if|in|from|import|return|as|with|raise|else|for|True|False|None)\b|\b\w+(?=\())/g)
+    .map((part,i)=>{
+      if(i%2===0)return esc(part);
+      const type=part.startsWith('#')?'comment':/^["']/.test(part)?'string':
+        line.includes(part+'(')?'fn':'keyword';
+      return `<span class="${type}">${esc(part)}</span>`;
+    }).join('');
+}
+async function pane(container,i,site,label,fn=''){
+  const repo=repos[i], path=site.path;
+  const start=site.line||1, end=site.end||start;
+  const url=repo.commit?repo.source+'/blob/'+repo.commit+'/'+path.split('/').map(encodeURIComponent).join('/')+'#L'+start+'-L'+end:'';
+  const location=esc(path)+(site.line?' · L'+start+(end!==start?'–'+end:''):'');
+  container.innerHTML=`<div class="paneTitle"><span>${esc(label)}</span>${esc(repo.name)} <span class="ellipsis">${esc(fn)}</span></div>
+    ${url?`<a href="${esc(url)}" target="_blank" rel="noopener" class="path">${location}${icon('link',13)}</a>`:`<div class="path">${location}</div>`}
+    <div class="code">Loading…</div>`;
+  const code=container.querySelector('.code');
+  const key=repo.id+'/'+path;
+  try{
+    if(!fileCache.has(key))fileCache.set(key,request(repo.id+'/file?path='+encodeURIComponent(path)));
+    const {text}=await fileCache.get(key);
+    if(!container.isConnected)return;
+    const lines=text.split(/\r\n?|\n/);
+    const first=label==='File'?1:Math.max(1,start-4);
+    const last=label==='File'?lines.length:Math.min(lines.length,end+10);
+    code.innerHTML=lines.slice(first-1,last).map((line,j)=>{
+      const n=j+first;
+      return `<div class="${site.line&&n>=start&&n<=end?'highlight':''}"><b>${n}</b>${syntax(line)}</div>`;
+    }).join('');
+    requestAnimationFrame(()=>{code.scrollTop=Math.max(0,(start-first-1)*21);});
+  }catch(error){fileCache.delete(key);code.textContent=error.message;}
+}
+function details(html){
+  const area=$('details');
+  area.hidden=false;
+  area.innerHTML=html;
+  area.scrollTop=0;
+  selectedFile=null;markFile();
+}
+function openFile(i,site){
+  if(mode==='modules' && graph && (!graph.nodes.some(n=>n.id===site.path)||i!==focusRepo)){
+    focusRepo=i;
+    showMap(site.path);
+  }
+  if(graph){graph.selected=null;graph.selectedNode=mode==='modules'?site.path:i;draw();}
+  details(`<div class="inspectHead"><h2>Source file</h2>
+    <button id="relate" data-icon="layers">${icon('layers')}Show imports</button></div><div class="panes"><div class="pane"></div></div>`);
+  selectedFile={repo:i,path:site.path};markFile();
+  $('relate').onclick=()=>{mode='modules';focusRepo=i;showMap(site.path);};
+  pane($('details').querySelector('.pane'),i,site,'File');
+}
+function selectGroup(group,index=0){
+  graph.selected=group;graph.selectedNode=null;
+  draw();
+  const item=group.items[index], http=mode==='services';
+  const options=group.items.map((e,i)=>`<option value="${i}">${esc(e.method)} ${esc(e.handler.route||e.call.path)} · L${e.call.line}</option>`).join('');
+  const prefix=item.handler.via||[];
+  const meta=http?`<span class="badge ${item.method==='POST'?'post':''}">${esc(item.method)}</span><span class="ellipsis">${esc(item.handler.route)}</span>`:'Python import';
+  details(`<div class="inspectHead"><div class="endpoint">${meta}</div>
+    <span class="sub">${http?esc(repos[item.source].name)+' → '+esc(repos[item.target].name):esc(item.call.path)+' → '+esc(item.handler.path)}</span>
+    ${group.items.length>1?`<select id="calls" aria-label="Choose call site">${options}</select>`:''}
+    ${prefix.length?'<button id="via">Route prefixes</button>':''}</div>
+    <div class="panes"><div class="pane"></div><div class="pane"></div></div>`);
+  if($('calls')){
+    $('calls').value=index;
+    $('calls').onchange=()=>selectGroup(group,+$('calls').value);
+  }
+  if($('via'))$('via').onclick=()=>{
+    showNotes('Route registration',prefix.map(site=>({i:item.target,site,text:site.path+' · L'+site.line})));
+  };
+  const panels=$('details').querySelectorAll('.pane');
+  pane(panels[0],item.source,item.call,http?'Caller':'Importer',item.call.function);
+  pane(panels[1],item.target,item.handler,http?'Handler':'Module',item.handler.function);
+}
+function inspectService(i){
+  graph.selected=null;graph.selectedNode=i;draw();
+  const repo=repos[i];
+  details(`<div class="inspectHead"><h2 class="ellipsis">${esc(repo.name)}</h2>
+    <span class="sub">Host ${esc(repo.host)} · ${count(repo.routes.length,'route')}</span>
+    <button id="internal">${icon('layers')}Show imports</button></div><div id="routes"></div>`);
+  $('internal').onclick=()=>{focusRepo=i;mode='modules';showMap();};
+  const list=$('routes');
+  if(!graph.groups.length)list.innerHTML='<p class="empty">No HTTP calls matched in this view. Check hostnames or explore Python imports.</p>';
+  for(const route of repo.routes){
+    const callers=graph.groups.flatMap(g=>g.items.map((e,index)=>({g,e,index}))).filter(({e})=>
+      e.target===i&&e.method===route.method&&e.handler.path===route.path&&e.handler.line===route.line&&e.handler.route===route.route);
+    const row=document.createElement('button');
+    row.className='lineRef';
+    const status=route.dynamic?'Unknown prefix':count(callers.length,'call site');
+    row.innerHTML=`<span class="badge">${esc(route.method)}</span> ${esc(route.route)} <small>${status} · ${esc(route.path)}:${route.line}</small>`;
+    row.onclick=()=>openFile(i,route);
+    list.append(row);
+    for(const {g,e,index} of callers){
+      const caller=document.createElement('button');
+      caller.className='lineRef';
+      caller.textContent='↳ '+repos[e.source].name+' / '+e.call.path+':'+e.call.line;
+      caller.onclick=()=>selectGroup(g,index);
+      list.append(caller);
+    }
+  }
+}
+function showNotes(title,notes){
+  $('warnings').querySelector('h2').textContent=title;
+  $('notes').replaceChildren();
+  for(const {i,site,text} of notes){
+    const el=document.createElement(site?'button':'p');
+    el.textContent=repos[i].name+' · '+text;
+    if(site){
+      el.className='lineRef';
+      el.onclick=()=>{$('warnings').close();openFile(i,site);};
+    }
+    $('notes').append(el);
+  }
+  $('warnings').showModal();
+}
+$('issues').onclick=()=>showNotes('Analysis notes',[
+  ...missing.map(({source,call,reason})=>({i:source,site:call,text:reason+' · '+call.method+' '+call.url+' · '+call.path+':'+call.line})),
+  ...repos.flatMap((r,i)=>r.warnings.map(text=>({i,text})))
+]);
+load(demo,true);

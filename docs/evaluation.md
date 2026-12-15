@@ -1,5 +1,14 @@
 # Evaluation protocol
 
+## Planned architecture comparison
+
+The unit of evaluation is a call site and its receiving route, identified by both repository commits, paths, line numbers, HTTP method and full path. Keep these results separate from the original 50-question retrieval benchmark. No Copilot measurements have been collected.
+
+- **Development examples.** Use the bundled shop for path parameters, direct callers and router registration. Use the unrelated [RealWorld](https://github.com/nsidnev/fastapi-realworld-example-app/tree/029eb7781c60d5f563ee8990a0cbfb79b244538c) and [Code MindAI](https://github.com/ibra-0/code_mindAI/tree/142b6160f74819b87aaf483842bef6699cc150dd) snapshots to inspect false links and unknown prefixes. These examples have already informed development.
+- **New evaluation data.** Target at least three independent systems with two or more Python repositories per system. Freeze their versions, service hostname mappings and file scope before running either tool. Include unrelated services with identical paths, wrong methods, ambiguous hosts and missing configuration. Two reviewers should independently label calls and reconcile differences against the code.
+- **Same tasks.** For each system ask which callers use a specified route, which handler receives a given request and which callers merit review after a rename. Give both tools the same files and hostname mappings. Record Copilot client, model, mode, tools, date and exact prompts. Start each trial in a fresh session and alternate tool order. Record indexing time separately.
+- **Scoring.** Count correct links, extra links and missed links. Report precision, recall, F1, correct abstentions on unresolved calls, source-line accuracy and median time to a verified answer per system. Report undefined denominators explicitly. Compare a path-only matcher with the host/method/path matcher to isolate the contribution of matching rules. Any claim of an advantage must refer to the tasks and systems measured.
+
 ## Dataset and retrieval
 
 The commit and ground truth are in `evaluation/benchmark.json`. Each answerable question includes expected facts and one or more one-based inclusive evidence spans. Annotated spans are a reference set. Other source may independently support the answer. Questions about production telemetry or functionality absent from the commit form the abstention subset.
