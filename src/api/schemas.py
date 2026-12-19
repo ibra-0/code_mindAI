@@ -26,6 +26,7 @@ class SearchRequest(AnswerabilityRequest):
 
 
 class AskRequest(SearchRequest):
+    standalone: bool = False
     session_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
 
 

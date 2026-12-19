@@ -7,12 +7,16 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from pydantic import Field
 
+from src.api.classifier import check, classifier
 from src.api.schemas import Question, RequestBody
 from src.architecture.analyze import Analysis, analyze
 from src.architecture.graph import Anchor, Graph
 from src.architecture.retrieval import GraphIndex
+from src.generation.llm_provider import ProviderError
+from src.generation.rag_pipeline import answer_from_hits
 from src.ingestion.repository_loader import GITHUB, load_repository
 from src.models import Snapshot
+from src.retrieval.index import RepositoryIndex
 from src.settings import ROOT
 
 DEMO = ("orders", "payments", "inventory", "accounts")
@@ -53,18 +57,26 @@ class Ask(Workspace):
     question: Question
 
 
+class CheckedAsk(RequestBody):
+    id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    question: Question
+    strict: bool = False
+
+
 @dataclass
 class Entry:
     snapshot: Snapshot
     analysis: Analysis
 
 
-def architecture_api(settings, provider):
+def architecture_api(settings, provider, embeddings):
     router = APIRouter(prefix="/architecture")
     entries: OrderedDict[str, Entry] = OrderedDict()
     lock = Lock()
     capacity = BoundedSemaphore(3)
     indexes: OrderedDict[tuple, GraphIndex] = OrderedDict()
+    dense_indexes: OrderedDict[str, RepositoryIndex] = OrderedDict()
+    dense_lock = Lock()
     build_lock = Lock()
     generation = BoundedSemaphore(2)
 
@@ -153,6 +165,42 @@ def architecture_api(settings, provider):
             index = workspace(body)
             evidence = index.search(body.question)
             return index.describe(evidence, body.question, provider)
+
+    @router.post("/checked-ask")
+    def checked_ask(body: CheckedAsk):
+        """Check one service with the same dense hits used for generation."""
+        entry = get_entry(body.id)
+        bundle = classifier(settings)
+        try:
+            with dense_lock:
+                if body.id not in dense_indexes:
+                    dense_indexes[body.id] = RepositoryIndex(entry.snapshot, settings, embeddings)
+                    if len(dense_indexes) > 2:
+                        dense_indexes.popitem(last=False)
+                dense_indexes.move_to_end(body.id)
+                index = dense_indexes[body.id]
+            predictions, hits = check(bundle, index, body.question)
+        except (ValueError, OSError, RuntimeError) as error:
+            raise HTTPException(503, "Dense index unavailable. Check MiniLM weights or use graph search.") from error
+        status, answer, cited = "offline", "", {}
+        if body.strict and not all(predictions[k]["positive"] for k in ("answerable", "covered")):
+            status = "blocked"
+        elif provider:
+            try:
+                with generation:
+                    name = entry.snapshot.source if entry.snapshot.commit else "Shop demo service"
+                    result = answer_from_hits(hits, body.question, name, settings, provider)
+                hits = result.included
+                if result.abstained:
+                    status = "insufficient"
+                else:
+                    answer, status = result.text, "answered"
+                    cited = {c.chunk_id: c.label for c in result.citations}
+            except ProviderError:
+                status = "unavailable"
+        sources = [dict(path=h.chunk.path, line=h.chunk.start_line, end=h.chunk.end_line,
+                        label=cited.get(h.chunk.id), reason=f"Dense match {h.rank}") for h in hits]
+        return dict(predictions=predictions, status=status, answer=answer, sources=sources)
 
     @router.get("/{key}/file")
     def read_file(key: str, path: str):

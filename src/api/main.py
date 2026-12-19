@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-import json
 import logging
 from pathlib import Path
 from threading import Lock
@@ -10,14 +9,15 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from src.api import review
 from src.api.architecture import architecture_api
+from src.api.classifier import check, classifier
 from src.api.schemas import AnswerabilityRequest, AskRequest, IngestRequest, RepositoryStatus, SearchRequest
 from src.embeddings.embedding_model import EmbeddingModel
 from src.generation.llm_provider import ProviderError, make_provider
 from src.generation.rag_pipeline import answer_question
 from src.ingestion.repository_loader import GITHUB, load_repository
 from src.models import Answer, Hit, Turn
-from src.retrieval.answerability import DEPTH, features, predict, retrieve
 from src.retrieval.index import RepositoryIndex
 from src.settings import ROOT, Settings, load_settings
 
@@ -45,7 +45,7 @@ class SearchResponse:
 
 @dataclass
 class AskResponse:
-    session_id: str
+    session_id: str | None
     answer: Answer
 
 
@@ -64,7 +64,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     worker = Lock()
     embeddings = EmbeddingModel(settings)
     provider = make_provider(settings)
-    app.include_router(architecture_api(settings, provider))
+    app.include_router(architecture_api(settings, provider, embeddings))
+    app.include_router(review.router)
 
     def get_job(repo_id: str) -> Job:
         with lock:
@@ -110,7 +111,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health")
     def health():
         return {"status": "ok", "provider": settings.provider, "dense_enabled": settings.dense_enabled,
-                "local_paths_enabled": settings.local_root is not None}
+                "local_paths_enabled": settings.local_root is not None, "review_available": review.available()}
 
     @app.post("/repositories", status_code=202, response_model=RepositoryStatus)
     def ingest(body: IngestRequest, tasks: BackgroundTasks):
@@ -159,16 +160,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def answerability(repo_id: str, body: AnswerabilityRequest):
         """Estimate repository answerability and dense top-five span coverage. Advisory scores only."""
         _, index = get_index(repo_id, "dense")
-        path = ROOT / "results" / "answerability" / "classifier.json"
-        if not path.is_file():
-            raise HTTPException(503, "Missing classifier. Run python -m evaluation.train_answerability.")
-        bundle = json.loads(path.read_text())
-        keys = ("chunk_size", "overlap", "embedding_model", "embedding_revision")
-        if (any(bundle[key] != getattr(settings, key) for key in keys)
-                or bundle["depth"] != DEPTH or bundle["features"] != list(features("", [], []))):
-            raise HTTPException(409, "The index settings or features differ from classifier training.")
-        values, hits = retrieve(index, body.question)
-        return {"predictions": predict(bundle, values), "calibrated": False,
+        predictions, hits = check(classifier(settings), index, body.question)
+        return {"predictions": predictions, "calibrated": False,
                 "dense_hits": [{"path": h.chunk.path, "start_line": h.chunk.start_line,
                                 "end_line": h.chunk.end_line} for h in hits]}
 
@@ -176,6 +169,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def ask(repo_id: str, body: AskRequest):
         """Answer a question and append the turn to a repository-specific session."""
         job, index = get_index(repo_id, body.method)
+        if body.standalone:
+            if body.session_id:
+                raise HTTPException(422, "Standalone questions cannot use an existing session.")
+            try:
+                return AskResponse(None, answer_question(index, body.question, body.method, body.top_k,
+                                                         settings, provider))
+            except ProviderError as error:
+                raise HTTPException(502, str(error)) from error
         session_id = body.session_id or uuid4().hex
         with lock:
             session = job.sessions.get(session_id)

@@ -61,7 +61,20 @@
       </div>
       <div id="guideBody"></div>
       <form id="askForm">
-        <label for="question">Ask the graph</label>
+        <div class="askHeading">
+          <label for="question" id="askLabel">Ask the graph</label>
+          <select id="askMode" aria-label="Question mode" disabled>
+            <option value="graph">Graph</option>
+            <option value="advisory">Check evidence</option>
+            <option value="strict">Require evidence</option>
+          </select>
+        </div>
+        <div id="evidenceScope" hidden>
+          <select id="askService" aria-label="Service to check" aria-describedby="scopeHint" disabled>
+            <option value="">Choose a service</option>
+          </select>
+          <p id="scopeHint"></p>
+        </div>
         <div class="composer">
           <textarea id="question" minlength="3" maxlength="2000" rows="2" placeholder="Ask about a function or route…" required></textarea>
           <button id="send" type="submit" class="primary" aria-label="Send question" data-icon="arrow"></button>

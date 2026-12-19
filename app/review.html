@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка ответов · Code MindAI</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #192039;
+    --muted: #546178;
+    --accent: #5546d9;
+    --line: #dce1eb;
+    --surface: #f5f6fb;
+    --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--surface); color: var(--ink); font: 15px/1.55 system-ui, sans-serif; }
+  main, .topbar { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+  main { padding-bottom: 48px; }
+  header { background: white; border-bottom: 1px solid var(--line); }
+  .topbar, .actions, .itembar, .progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .topbar { justify-content: space-between; min-height: 64px; padding: 8px 0; }
+  .brand { font-weight: 760; font-size: 19px; letter-spacing: -.03em; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(27px, 5vw, 42px); letter-spacing: -.045em; line-height: 1.15; }
+  h2, legend { font-size: 16px; font-weight: 720; }
+  .intro { padding: 32px 0 24px; }
+  .intro p { max-width: 78ch; margin-top: 10px; color: var(--muted); }
+  .progress { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  progress { accent-color: var(--accent); width: min(160px, 100%); height: 12px; }
+  .itembar { justify-content: space-between; margin-bottom: 12px; }
+  #position { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .columns {
+    display: grid; grid-template-columns: minmax(300px, .87fr) minmax(0, 1.13fr);
+    grid-template-areas: "case evidence" "grade evidence";
+    grid-template-rows: auto 1fr; gap: 16px; align-items: start;
+  }
+  .case { grid-area: case; }
+  .evidence { grid-area: evidence; }
+  form { grid-area: grade; }
+  .card { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+  .answer { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+  #question { margin-top: 6px; font-weight: 630; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+  .verbatim { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; font-size: 14px; }
+  textarea, button { font: inherit; color: var(--ink); }
+  button {
+    cursor: pointer; border: 1px solid var(--line); background: white; border-radius: 7px;
+    min-height: 37px; padding: 6px 11px; font-size: 13px; font-weight: 620;
+  }
+  button:hover:not(:disabled) { background: #eef0fa; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: #4434c2; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  a { color: #4537be; text-underline-offset: 3px; }
+  .code-list { display: grid; gap: 8px; margin-top: 12px; }
+  .excerpt { min-width: 0; border: 1px solid var(--line); border-radius: 8px; }
+  summary {
+    cursor: pointer; min-height: 41px; padding: 9px 11px; overflow-wrap: anywhere;
+    font: 12px/1.5 var(--mono);
+  }
+  summary:hover { background: var(--surface); }
+  .citation-tag { margin-left: 8px; padding: 2px 5px; color: #3f33ae; background: #ece9ff; border-radius: 4px; font: 11px/1.3 system-ui, sans-serif; white-space: nowrap; }
+  .source-link { display: block; padding: 0 11px 8px; color: #4537be; font-size: 12px; }
+  pre { margin: 0; border-top: 1px solid #e8eaf3; max-height: 290px; overflow: auto; padding: 7px 0; background: #f7f8fc; font: 12px/1.65 var(--mono); tab-size: 4; }
+  code { display: block; min-width: max-content; }
+  .line { display: block; padding-right: 10px; }
+  .ln { display: inline-block; width: 4.25em; padding-right: 1em; text-align: right; user-select: none; color: var(--muted); }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  .choices { display: grid; gap: 6px; margin: 8px 0 12px; }
+  .choices label { display: flex; gap: 7px; align-items: center; cursor: pointer; font-size: 14px; }
+  input[type=radio] { accent-color: var(--accent); }
+  textarea { display: block; resize: vertical; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; width: 100%; margin: 5px 0 12px; }
+  form > label { font-size: 13px; font-weight: 620; }
+  .reference { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .reference > summary { padding: 0; min-height: 0; width: fit-content; font: 620 13px/2 system-ui, sans-serif; color: #4537be; }
+  .status { color: var(--muted); font-size: 13px; }
+  #notice:not(:empty) { padding: 12px 0; }
+  @media (max-width: 735px) {
+    main, .topbar { width: calc(100% - 24px); }
+    .intro { padding: 25px 0 18px; }
+    .columns { grid-template-columns: minmax(0, 1fr); grid-template-areas: "case" "evidence" "grade"; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <span class="brand">Code MindAI</span>
+    <div class="actions">
+      <button id="refresh" type="button">Обновить список</button>
+      <button id="export" type="button" disabled>Скачать оценки</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">Проверка ответов</h1>
+    <p>Сверь ответ с кодом, который видела модель. Отметь «Есть неподтверждённое утверждение», если хотя бы один важный вывод о проекте противоречит коду или не следует из этих фрагментов. Оценивай только утверждения, которые есть в ответе.</p>
+    <div class="progress">
+      <progress id="progress" aria-label="Проверено ответов" max="1" value="0"></progress>
+      <span id="tally" role="status">Загружаем ответы…</span>
+    </div>
+    <div class="status" id="notice" role="status"></div>
+  </section>
+  <section id="review" aria-label="Текущий ответ" hidden>
+    <div class="itembar">
+      <div class="actions">
+        <button id="prev" type="button">Назад</button>
+        <span id="position"></span>
+        <button id="next" type="button">Дальше</button>
+      </div>
+      <button id="pending" type="button">К следующему без оценки</button>
+    </div>
+    <div class="columns">
+        <article class="card case">
+          <h2 id="caseHeading" tabindex="-1">Вопрос</h2>
+          <p id="question" lang="en"></p>
+          <div class="answer">
+            <h2>Ответ модели</h2>
+            <p id="answer" class="verbatim" lang="en"></p>
+          </div>
+          <details class="reference" id="reference" hidden>
+            <summary>Сверить с эталоном</summary>
+            <p id="expected" class="verbatim" lang="en"></p>
+            <div class="code-list" id="gold"></div>
+          </details>
+        </article>
+        <aside class="card evidence" aria-labelledby="evidenceTitle">
+          <h2 id="evidenceTitle">Код в контексте</h2>
+          <span class="status" id="spanCount"></span>
+          <div class="code-list" id="evidence"></div>
+        </aside>
+        <form class="card" id="form">
+          <fieldset>
+            <legend>Твоя оценка</legend>
+            <div class="choices">
+              <label><input type="radio" name="verdict" value="supported" required> Все важные утверждения подтверждаются</label>
+              <label><input type="radio" name="verdict" value="unsupported"> Есть неподтверждённое утверждение</label>
+              <label><input type="radio" name="verdict" value="unsure"> Сложно определить</label>
+            </div>
+          </fieldset>
+          <label for="notes">Заметка <span class="status">(по желанию)</span></label>
+          <textarea id="notes" rows="2" maxlength="4000" placeholder="Например, вывод про значение по умолчанию не следует из S2"></textarea>
+          <div class="actions">
+            <button class="primary" id="saveNext" type="submit">Сохранить и дальше</button>
+            <button type="submit">Сохранить</button>
+            <span class="status" id="saved" role="status"></span>
+          </div>
+        </form>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = (id) => document.getElementById(id);
+const storageKey = "code-mind-ai-grounding-review-v1";
+const choices = [...document.getElementsByName("verdict")];
+const verdicts = new Set(choices.map((choice) => choice.value));
+const reviews = new Map();
+let items = [];
+let shown = -1;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  for (const row of saved) {
+    if (row && typeof row.id === "string" && typeof row.answer === "string" && verdicts.has(row.verdict)) {
+      reviews.set(row.id, row);
+    }
+  }
+} catch {
+  byId("notice").textContent = "Локальные оценки недоступны. Новые оценки можно скачать JSON-файлом.";
+}
+
+function selectedId() {
+  try {
+    return decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return "";
+  }
+}
+
+function savedFor(item) {
+  const row = reviews.get(item.id);
+  return row?.answer === item.answer ? row : null;
+}
+
+function exportRows() {
+  return items.map(savedFor).filter(Boolean);
+}
+
+function updateProgress() {
+  const reviewed = exportRows().length;
+  byId("tally").textContent = items.length ? "Оценено " + reviewed + " из " + items.length : "Оценивать пока нечего";
+  byId("progress").max = Math.max(1, items.length);
+  byId("progress").value = reviewed;
+  byId("export").disabled = reviewed === 0;
+  byId("pending").disabled = reviewed === items.length;
+}
+
+function codeExcerpt(span, open) {
+  const details = document.createElement("details");
+  details.className = "excerpt";
+  details.open = open;
+  const summary = document.createElement("summary");
+  const description = [span.label, span.path + " · " + span.start_line + "–" + span.end_line].filter(Boolean);
+  summary.textContent = description.join(" · ");
+  details.append(summary);
+  if (span.cited) {
+    const cited = document.createElement("span");
+    cited.className = "citation-tag";
+    cited.textContent = "Цитата в ответе";
+    summary.append(cited);
+  }
+  if (typeof span.url === "string" && span.url.trim()) {
+    try {
+      const url = new URL(span.url, location.origin);
+      if (url.protocol === "https:" || (url.origin === location.origin && url.protocol === "http:")) {
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.className = "source-link";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Открыть строки в исходнике";
+        details.append(link);
+      }
+    } catch {
+      // Keep the code excerpt usable if its source link is unavailable.
+    }
+  }
+  if (typeof span.text === "string" && span.text) {
+    const pre = document.createElement("pre");
+    pre.tabIndex = 0;
+    pre.setAttribute("aria-label", description.join(" · "));
+    const code = document.createElement("code");
+    span.text.split("\n").forEach((value, offset) => {
+      const line = document.createElement("span");
+      line.className = "line";
+      const number = document.createElement("span");
+      number.className = "ln";
+      number.setAttribute("aria-hidden", "true");
+      number.textContent = Number(span.start_line) + offset;
+      line.append(number, document.createTextNode(value || " "));
+      code.append(line);
+    });
+    pre.append(code);
+    details.append(pre);
+  }
+  return details;
+}
+
+function render(index, focus = false, updateHash = true) {
+  shown = index;
+  const item = items[shown];
+  byId("review").hidden = !item;
+  if (!item) return;
+  if (updateHash) history.replaceState(null, "", "#" + encodeURIComponent(item.id));
+  byId("position").textContent = item.repo + " · " + item.id + " · " + (shown + 1) + " из " + items.length;
+  byId("prev").disabled = shown === 0;
+  byId("next").disabled = shown === items.length - 1;
+  byId("question").textContent = item.question;
+  byId("answer").textContent = item.answer;
+  const evidence = item.evidence || [];
+  byId("spanCount").textContent = "Фрагментов " + evidence.length;
+  byId("evidence").replaceChildren(...evidence.map((span, offset) => codeExcerpt(span, span.cited || offset === 0)));
+  const row = savedFor(item);
+  for (const radio of choices) radio.checked = radio.value === row?.verdict;
+  byId("notes").value = row?.notes || "";
+  byId("saved").textContent = row ? "Оценка сохранена" : "";
+  byId("reference").hidden = !row;
+  byId("reference").open = false;
+  byId("expected").textContent = row ? (item.expected_answer || "") : "";
+  byId("gold").replaceChildren(...(row ? (item.gold || []).map((span) => codeExcerpt(span, false)) : []));
+  if (focus) byId("caseHeading").focus();
+}
+
+function pendingIndex(after) {
+  for (let offset = 1; offset <= items.length; offset++) {
+    const index = (after + offset) % items.length;
+    if (!savedFor(items[index])) return index;
+  }
+  return -1;
+}
+
+async function refreshItems() {
+  byId("refresh").disabled = true;
+  byId("notice").textContent = "";
+  try {
+    const response = await fetch("/review/items", { cache: "no-store" });
+    if (!response.ok) throw new Error("Review items unavailable");
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("Unexpected review data");
+    const active = items[shown];
+    items = rows;
+    let index = items.findIndex((item) => item.id === selectedId());
+    if (index === -1) index = Math.max(0, pendingIndex(-1));
+    if (active?.id !== items[index]?.id || active?.answer !== items[index]?.answer || !items.length) {
+      render(index);
+    } else {
+      shown = index;
+      byId("position").textContent = active.repo + " · " + active.id + " · " + (shown + 1) + " из " + items.length;
+      byId("prev").disabled = shown === 0;
+      byId("next").disabled = shown === items.length - 1;
+    }
+    if (!items.length) byId("notice").textContent = "Ответы ещё не появились. Обнови список после запуска эксперимента.";
+    updateProgress();
+  } catch {
+    byId("notice").textContent = "Не удалось загрузить ответы. Проверь, запущен ли Code MindAI, и обнови список.";
+  } finally {
+    byId("refresh").disabled = false;
+  }
+}
+
+byId("refresh").addEventListener("click", refreshItems);
+byId("prev").addEventListener("click", () => render(shown - 1, true));
+byId("next").addEventListener("click", () => render(shown + 1, true));
+byId("pending").addEventListener("click", () => {
+  const index = pendingIndex(shown);
+  if (index !== -1) render(index, true);
+});
+window.addEventListener("hashchange", () => {
+  const index = items.findIndex((item) => item.id === selectedId());
+  if (index !== -1) render(index, true, false);
+});
+
+byId("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const item = items[shown];
+  const verdict = choices.find((choice) => choice.checked)?.value;
+  if (!item || !verdict) return;
+  reviews.set(item.id, {id: item.id, verdict, notes: byId("notes").value.trim(), answer: item.answer});
+  let persisted = true;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...reviews.values()]));
+  } catch {
+    persisted = false;
+    byId("notice").textContent = "Браузер не сохранил оценки. Скачай их перед закрытием страницы.";
+  }
+  updateProgress();
+  const next = event.submitter?.id === "saveNext" ? pendingIndex(shown) : -1;
+  render(next === -1 ? shown : next, next !== -1);
+  if (byId("pending").disabled && persisted) byId("saved").textContent = "Все оценки сохранены. Можно скачать JSON.";
+});
+
+byId("export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(exportRows(), null, 2) + "\n"], {type: "application/json"});
+  const href = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = "code-mindai-review.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+});
+refreshItems();
+</script>
+</body>
+</html>

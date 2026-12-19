@@ -19,6 +19,10 @@ function resetGuide(){
   startAt=null;
   $('provider').textContent=$('question').value='';
   $('send').disabled=$('question').disabled=true;
+  $('askMode').value='graph';
+  $('askMode').disabled=true;
+  $('askService').replaceChildren(new Option('Choose a service',''));
+  updateAskMode();
   body.innerHTML='<p>Load a workspace to explore its code.</p>';
 }
 function startGuide(name){
@@ -26,8 +30,29 @@ function startGuide(name){
   $('provider').textContent=aiEnabled()?(provider==='ollama'?'Local AI':'API'):'Source only';
   $('provider').classList.toggle('online',aiEnabled());
   $('question').disabled=$('send').disabled=false;
+  $('askMode').disabled=false;
+  repos.forEach((repo,i)=>{
+    const duplicate=repos.some((other,j)=>j!==i&&other.name===repo.name);
+    const name=duplicate?repo.source.replace('https://github.com/',''):repo.name;
+    $('askService').add(new Option(name+(repo.host!==repo.name?' · '+repo.host:''),String(i)));
+  });
+  updateAskMode();
   guideHome();
 }
+function updateAskMode(){
+  const selected=$('askMode').value, graph=selected==='graph';
+  const service=$('askService');
+  $('askLabel').textContent=graph?'Ask the graph':'Ask one service';
+  $('evidenceScope').hidden=graph;
+  service.disabled=graph;
+  service.required=!graph;
+  $('send').disabled=$('question').disabled||(!graph&&service.value==='');
+  $('scopeHint').textContent=selected==='strict'?
+    'Checks up to five snippets. Answers only if both checks pass.':
+    'Checks up to five snippets from the selected service.';
+  if($('prompts'))$('prompts').hidden=!graph;
+}
+$('askMode').onchange=$('askService').onchange=updateAskMode;
 function routeAt(anchor){
   return repos[anchor.repo].routes[anchor.route];
 }
@@ -81,6 +106,7 @@ function guideHome(anchor=startAt){
     $('prompts').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>ask(questions[i]));
   }
   suggest();
+  $('prompts').hidden=$('askMode').value!=='graph';
   $('entry').onchange=()=>{startAt=entries[+$('entry').value];suggest();};
   $('walk').onclick=()=>runTrail(startAt,false);
   $('impact').onclick=()=>runTrail(startAt,true);
@@ -229,7 +255,10 @@ function renderAnswer(el,data,step=false){
       el.append(button);
     }
   }
-  if(sources.length)el.insertAdjacentHTML('beforeend','<h4>Source evidence</h4>');
+  renderSources(el,sources,'Source evidence');
+}
+function renderSources(el,sources,title){
+  if(sources.length)el.insertAdjacentHTML('beforeend',`<h4>${esc(title)}</h4>`);
   for(const s of sources){
     const button=document.createElement('button');
     button.className='evidence';
@@ -237,6 +266,44 @@ function renderAnswer(el,data,step=false){
     button.onclick=()=>revealFile(s.repo,s);
     el.append(button);
   }
+}
+function renderCheckedAnswer(el,data,repo,strict){
+  const title=$('askService').options[repo+1]?.text||repos[repo].name;
+  const heading=strict?'Evidence required':'Evidence check';
+  const checks=[
+    ['Answer in repository',data.predictions?.answerable,'Likely available','Unclear'],
+    ['Retrieved source coverage',data.predictions?.covered,'Likely complete','May be incomplete']
+  ];
+  const estimates=checks.every(([,prediction])=>prediction)?
+    '<dl>'+checks.map(([label,prediction,high,low])=>
+      `<div><dt>${label}</dt><dd ${prediction.positive?'':'data-low'}>${prediction.positive?high:low}</dd></div>`
+    ).join('')+'</dl>':'<p>Classifier estimates unavailable.</p>';
+  const messages={
+    blocked:'Answer skipped. Inspect the ranked source or ask a more specific question.',
+    offline:'Source-only mode. Open the ranked code to inspect the match.',
+    insufficient:'The model could not support its answer. Inspect the source below.',
+    unavailable:'The answer is unavailable. Inspect any source matches below.'
+  };
+  const answered=data.status==='answered'&&data.answer;
+  const answer=esc(answered||messages[data.status]||messages.unavailable).replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  el.innerHTML=`<div class="assessment">
+    <strong>${heading} · ${esc(title)}</strong>
+    <p>One service · Dense retrieval · Up to five snippets</p>
+    ${estimates}</div>
+    <div class="reply">${answered?'<strong>AI explanation</strong>':''}<p>${answer}</p></div>`;
+  renderSources(el,data.sources.map(source=>({...source,repo})),'Ranked source');
+}
+async function askWithEvidence(question,repo,strict){
+  const token=heading(question);
+  $('question').value='';
+  const result=$('result');
+  result.setAttribute('aria-live','polite');
+  result.innerHTML=busy('Preparing the search index and checking source evidence…');
+  try{
+    const data=await request('checked-ask',{id:repos[repo].id,question,strict});
+    if(token!==guideVersion)return;
+    renderCheckedAnswer(result,data,repo,strict);
+  }catch(error){if(token===guideVersion)fail(result,error);}
 }
 async function ask(question){
   const token=heading(question);
@@ -253,7 +320,9 @@ async function ask(question){
 $('askForm').onsubmit=e=>{
   e.preventDefault();
   const q=$('question').value.trim();
-  if(q.length>=3)ask(q);
+  if(q.length<3)return;
+  if($('askMode').value==='graph')ask(q);
+  else if($('askService').value!=='')askWithEvidence(q,+$('askService').value,$('askMode').value==='strict');
 };
 $('question').onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('askForm').requestSubmit();}
