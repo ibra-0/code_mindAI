@@ -1,0 +1,529 @@
+{
+  "repository": "https://github.com/psf/requests",
+  "commit": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+  "license": "Apache-2.0",
+  "questions": [
+    {
+      "id": "RQ01",
+      "category": "redirects",
+      "question": "If I call requests.head(url) without allow_redirects, does it follow a 302? Can I override that?",
+      "expected_answer": "The helper defaults allow_redirects to False, but preserves an explicit True.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/api.py",
+          "start_line": 88,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "RQ02",
+      "category": "configuration",
+      "question": "My session sets X-Trace. How can I remove that header for just one Session.get call while keeping the other session headers?",
+      "expected_answer": "Pass headers={'X-Trace': None} for that call. Request headers are merged into the session headers case-insensitively, and entries whose merged value is None are deleted.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 79,
+          "end_line": 88
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 483,
+          "end_line": 493
+        },
+        {
+          "path": "src/requests/structures.py",
+          "start_line": 46,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "RQ03",
+      "category": "transport",
+      "question": "When our worker can reach both the A and AAAA records for the same hostname, which address is attempted first in the worker's current deployment?",
+      "expected_answer": "The address and order depend on the live name resolution results and the installed networking stack. The Requests checkout does not record either for the worker.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ04",
+      "category": "request body",
+      "question": "What happens to a NaN value passed inside json= when no other body data is supplied?",
+      "expected_answer": "Requests serializes with allow_nan=False and converts the resulting ValueError into InvalidJSONError.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 494,
+          "end_line": 515
+        }
+      ]
+    },
+    {
+      "id": "RQ05",
+      "category": "proxies",
+      "question": "A job picked the HTTPS proxy from the environment yesterday. Which proxy URL will the rebuilt runner use for the same target?",
+      "expected_answer": "The rebuilt runner's environment, bypass rules, and session or request proxy settings are needed to identify the URL.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ06",
+      "category": "redirects",
+      "question": "On a same-host redirect from http://example.com/a to https://example.com/b, does Requests strip an existing Authorization header because the scheme changed?",
+      "expected_answer": "No. The same-host HTTP-to-HTTPS exception applies to implicit standard ports, so redirect rebuilding leaves the existing header in place before any optional netrc authentication is applied.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 127,
+          "end_line": 143
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 287,
+          "end_line": 300
+        }
+      ]
+    },
+    {
+      "id": "RQ07",
+      "category": "streaming",
+      "question": "Which Requests exception reaches my loop if urllib3 raises ReadTimeoutError inside Response.iter_content()?",
+      "expected_answer": "The urllib3 streaming branch translates ReadTimeoutError to requests.exceptions.ConnectionError.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 815,
+          "end_line": 828
+        }
+      ]
+    },
+    {
+      "id": "RQ08",
+      "category": "streaming",
+      "question": "When iter_content() reads a gzip response containing concatenated members, which internal decompressor state does urllib3 reset between members?",
+      "expected_answer": "Requests calls the raw response stream with decode_content=True. Its checkout does not include urllib3's gzip member handling or decoder state.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ09",
+      "category": "proxies",
+      "question": "For an HTTPS URL with a hostname, how does select_proxy rank the scheme-and-host, scheme-only, all-and-host, and all entries?",
+      "expected_answer": "It checks https://<hostname>, https, all://<hostname>, then all, and returns the first present mapping's value.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/utils.py",
+          "start_line": 834,
+          "end_line": 851
+        }
+      ]
+    },
+    {
+      "id": "RQ10",
+      "category": "hooks",
+      "question": "If my response hook returns a replacement Response, what does the next response hook receive? What if the first hook returns None?",
+      "expected_answer": "A non-None return replaces the object passed to the next hook. A None return leaves the current object in place.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/hooks.py",
+          "start_line": 22,
+          "end_line": 33
+        }
+      ]
+    },
+    {
+      "id": "RQ11",
+      "category": "hooks",
+      "question": "Which telemetry span name does our response hook send when it receives a replacement Response from another hook?",
+      "expected_answer": "Requests defines hook dispatch; the span name comes from the application's hook or telemetry configuration, which is unavailable.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ12",
+      "category": "adapters",
+      "question": "If I mount one adapter on https:// and another on https://api.example.com/, which handles https://API.EXAMPLE.COM/items?",
+      "expected_answer": "The host-specific adapter handles it. Mounting sorts by descending prefix length, and selection uses a case-insensitive prefix match.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 781,
+          "end_line": 792
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 799,
+          "end_line": 808
+        }
+      ]
+    },
+    {
+      "id": "RQ13",
+      "category": "adapters",
+      "question": "With pool_block=True and a one-connection pool, what ordering rule decides which waiting thread gets the next released connection?",
+      "expected_answer": "Requests forwards pool_block and pool size to urllib3. Admission order depends on the dependency's queue implementation and thread scheduling, neither of which is defined here.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ14",
+      "category": "encoding",
+      "question": "What response encoding is inferred for Content-Type: application/json when there's no charset parameter?",
+      "expected_answer": "The default adapter sets Response.encoding from the headers, and the header helper returns utf-8 for application/json without a charset.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/adapters.py",
+          "start_line": 350,
+          "end_line": 355
+        },
+        {
+          "path": "src/requests/utils.py",
+          "start_line": 536,
+          "end_line": 551
+        }
+      ]
+    },
+    {
+      "id": "RQ15",
+      "category": "request body",
+      "question": "What Content-Length does body preparation add to a POST with no body and no explicit length header?",
+      "expected_answer": "It sets Content-Length to the string '0'.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 572,
+          "end_line": 586
+        }
+      ]
+    },
+    {
+      "id": "RQ16",
+      "category": "request body",
+      "question": "Which random source and formatting rules does the default multipart encoder use to generate the boundary for a files= upload?",
+      "expected_answer": "Requests constructs the fields and delegates encoding to urllib3. The underlying boundary generator is outside the pinned Requests source.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ17",
+      "category": "timeouts",
+      "question": "How does the default adapter translate timeout=(2, 10) compared with timeout=2?",
+      "expected_answer": "For the tuple, the adapter sets connect=2 and read=10. For the scalar, it sets connect=2 and read=2.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/adapters.py",
+          "start_line": 629,
+          "end_line": 641
+        }
+      ]
+    },
+    {
+      "id": "RQ18",
+      "category": "cookies",
+      "question": "Why doesn't PreparedRequest.prepare_cookies() replace the Cookie header when I call it again with a new cookie jar?",
+      "expected_answer": "The underlying cookie jar only generates the header when one is absent. Remove the existing Cookie header before calling prepare_cookies again.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 610,
+          "end_line": 628
+        }
+      ]
+    },
+    {
+      "id": "RQ19",
+      "category": "cookies",
+      "question": "What value did the origin set for the session cookie after my application's login redirect?",
+      "expected_answer": "The value depends on the origin response and the application's login flow. Requests source does not include the response cookie data from that exchange.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ20",
+      "category": "response",
+      "question": "If a Link header entry has no rel, what key does Response.links give it?",
+      "expected_answer": "It uses the link URL as the key when rel is missing or otherwise falsy.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 983,
+          "end_line": 997
+        }
+      ]
+    },
+    {
+      "id": "RQ21",
+      "category": "encoding",
+      "question": "Which encoding will apparent_encoding predict for a supplier's legacy report, given only that the response omits charset?",
+      "expected_answer": "The prediction depends on the body bytes and which supported detector is installed. An omitted charset alone does not establish its result.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ22",
+      "category": "transport",
+      "question": "Does Response.elapsed include time spent in response hooks, and which clock does Session.send use on Windows?",
+      "expected_answer": "Session.send uses time.perf_counter on Windows. It measures the adapter send and records the elapsed time before running response hooks.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 54,
+          "end_line": 58
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 699,
+          "end_line": 710
+        }
+      ]
+    },
+    {
+      "id": "RQ23",
+      "category": "redirects",
+      "question": "How many redirects does a new Session allow by default, and which exception is raised when it reaches the limit while following another redirect?",
+      "expected_answer": "The default limit is 30. The redirect resolver raises TooManyRedirects when the accumulated redirect history reaches the configured maximum.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 71,
+          "end_line": 79
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 430,
+          "end_line": 434
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 180,
+          "end_line": 193
+        }
+      ]
+    },
+    {
+      "id": "RQ24",
+      "category": "redirects",
+      "question": "What will the first URL in response.history be when our login service redirects an expired session?",
+      "expected_answer": "The history logic establishes ordering, but the URLs come from the application's request and live redirect responses.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ25",
+      "category": "streaming",
+      "question": "If I close a Response before reading the complete body, what does Response.close() do to the raw object?",
+      "expected_answer": "It closes the raw object if content has not been consumed, then calls raw.release_conn() if that method is available.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 1028,
+          "end_line": 1039
+        }
+      ]
+    },
+    {
+      "id": "RQ26",
+      "category": "transport",
+      "question": "Which socket state or flags does the default adapter's connection pool check to discard a connection closed by the peer while it was idle?",
+      "expected_answer": "Requests delegates connection reuse to urllib3. Its checkout does not contain the dependency's dropped-connection detection logic.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ27",
+      "category": "configuration",
+      "question": "If REQUESTS_CA_BUNDLE and CURL_CA_BUNDLE both have nonempty values, which one wins when trust_env is on and verify is True?",
+      "expected_answer": "REQUESTS_CA_BUNDLE takes precedence. CURL_CA_BUNDLE is the fallback.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 750,
+          "end_line": 771
+        }
+      ]
+    },
+    {
+      "id": "RQ28",
+      "category": "configuration",
+      "question": "Which CA bundle path is actually in effect on my machine after switching to a prepared-request flow?",
+      "expected_answer": "The path depends on how the application prepares and sends the request, its verify setting, the environment it merges, and its installed certificate bundle.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ29",
+      "category": "request parameters",
+      "question": "How does Requests encode [('tag', ['red', None, 'blue'])] in the query string?",
+      "expected_answer": "It emits tag=red&tag=blue, preserving the non-None items as repeated keys.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 119,
+          "end_line": 132
+        },
+        {
+          "path": "src/requests/models.py",
+          "start_line": 473,
+          "end_line": 481
+        }
+      ]
+    },
+    {
+      "id": "RQ30",
+      "category": "timeouts",
+      "question": "How many milliseconds of total wait will we observe for timeout=(2, 10) against our staging hostname if the primary address is unreachable?",
+      "expected_answer": "Observed time depends on DNS results, which connection attempts occur, network behavior, and when the server sends data. The timeout tuple does not specify a total duration.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ31",
+      "category": "response",
+      "question": "What does Response.raise_for_status() do with a byte-valued reason phrase that fails UTF-8 decoding?",
+      "expected_answer": "It decodes the bytes using ISO-8859-1 as a fallback, then uses the resulting text in the error message for a 4xx or 5xx response.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/models.py",
+          "start_line": 999,
+          "end_line": 1026
+        }
+      ]
+    },
+    {
+      "id": "RQ32",
+      "category": "request body",
+      "question": "How much peak process memory will Requests use to upload our 800 MB archive through files= on the container image?",
+      "expected_answer": "The code shows that the file is read and multipart data is encoded, but peak process memory requires the installed dependency, interpreter, and process behavior or a measurement.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ33",
+      "category": "session",
+      "question": "Does the top-level requests.request() keep its Session open across independent calls?",
+      "expected_answer": "It creates a fresh Session in a context manager for each call. Exiting the context closes the session and its adapters.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/api.py",
+          "start_line": 55,
+          "end_line": 59
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 451,
+          "end_line": 455
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 794,
+          "end_line": 797
+        }
+      ]
+    },
+    {
+      "id": "RQ34",
+      "category": "retries",
+      "question": "What happens during a status retry when urllib3 receives a malformed, nonempty Retry-After date?",
+      "expected_answer": "Requests passes a retry policy to urllib3, but its checkout does not contain the dependency's Retry-After parser or its handling of malformed dates.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "RQ35",
+      "category": "retries",
+      "question": "How does HTTPAdapter construct its retry policy with the default max_retries value versus an explicit nondefault value?",
+      "expected_answer": "The default is zero and produces Retry(0, read=False). A nondefault value is passed through Retry.from_int.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/adapters.py",
+          "start_line": 70,
+          "end_line": 73
+        },
+        {
+          "path": "src/requests/adapters.py",
+          "start_line": 178,
+          "end_line": 188
+        }
+      ]
+    },
+    {
+      "id": "RQ36",
+      "category": "redirects",
+      "question": "For a POST receiving 303 versus 307, what happens to its method and body on the follow-up request?",
+      "expected_answer": "For 303 the follow-up uses GET and clears the body and body-related headers. For 307 it retains POST and keeps the body and those headers during redirect preparation.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/status_codes.py",
+          "start_line": 44,
+          "end_line": 48
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 219,
+          "end_line": 232
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 333,
+          "end_line": 353
+        }
+      ]
+    },
+    {
+      "id": "RQ37",
+      "category": "response",
+      "question": "When redirect following is disabled, where can I get the next PreparedRequest without sending the next hop?",
+      "expected_answer": "Use Response.next. Session.send stores the yielded prepared request in the response's _next field if a next redirect request exists.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 736,
+          "end_line": 743
+        },
+        {
+          "path": "src/requests/sessions.py",
+          "start_line": 259,
+          "end_line": 265
+        },
+        {
+          "path": "src/requests/models.py",
+          "start_line": 784,
+          "end_line": 787
+        }
+      ]
+    },
+    {
+      "id": "RQ38",
+      "category": "transport",
+      "question": "Which idle connection will be evicted next from our Gunicorn worker's Requests pool?",
+      "expected_answer": "Requests delegates pooling to urllib3. The worker's live pool state and the installed implementation are needed to identify the next eviction.",
+      "answerable": false,
+      "sources": []
+    }
+  ]
+}

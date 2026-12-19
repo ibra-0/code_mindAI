@@ -1,0 +1,78 @@
+{
+  "repositories": {
+    "realworld": {
+      "repository": "https://github.com/nsidnev/fastapi-realworld-example-app",
+      "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+      "license": "MIT",
+      "files": 70,
+      "chunks": 353,
+      "questions": 50,
+      "sha256": "74ca2f81909d7dfbadc6e6dd7640304b6054d25e21eb69772046c2ddf7b49bd1",
+      "positives": 40
+    },
+    "flask": {
+      "repository": "https://github.com/pallets/flask",
+      "commit": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+      "license": "BSD-3-Clause",
+      "files": 83,
+      "chunks": 1320,
+      "questions": 38,
+      "sha256": "4079ac8aae1993cec9190a86b3fb4e071e95b787e8504c73c9258057f178341e",
+      "positives": 23
+    },
+    "requests": {
+      "repository": "https://github.com/psf/requests",
+      "commit": "b25c87d7cb8d6a18a37fa12442b5f883f9e41741",
+      "license": "Apache-2.0",
+      "files": 40,
+      "chunks": 1027,
+      "questions": 38,
+      "sha256": "470de3caacfaa45b2215379bdb7a65b5162fd7bf9bbb0442e8e6fa08ce27e365",
+      "positives": 23
+    },
+    "click": {
+      "repository": "https://github.com/pallets/click",
+      "commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+      "license": "BSD-3-Clause",
+      "files": 62,
+      "chunks": 1453,
+      "questions": 37,
+      "sha256": "3e69c330f74177ae3efed5739ac998e9edf79129ff35fd2ec9ebd12d129903de",
+      "positives": 22
+    },
+    "starlette": {
+      "repository": "https://github.com/encode/starlette",
+      "commit": "cb8f84f5284dc301ca7a31eb732b9e140769dd48",
+      "license": "BSD-3-Clause",
+      "files": 92,
+      "chunks": 1837,
+      "questions": 37,
+      "sha256": "01b908604a57146b1cc113ed1140785a9f89c85a15b806dc54e5ee7a49b14cea",
+      "positives": 22
+    }
+  },
+  "depth": 5,
+  "table_sha256": "8c0d0ef5730fd3816d3aa86cf468efee47d7317bb070d2a277ecd2c6ecd8c670",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "chunk_size": 24,
+  "overlap": 5,
+  "features": [
+    "dense_top",
+    "dense_gap",
+    "dense_mean",
+    "dense_best_overlap",
+    "dense_coverage",
+    "dense_symbol_overlap",
+    "dense_files",
+    "bm25_top",
+    "bm25_gap",
+    "bm25_mean",
+    "bm25_best_overlap",
+    "bm25_coverage",
+    "bm25_symbol_overlap",
+    "bm25_files",
+    "common_chunks",
+    "common_files"
+  ]
+}

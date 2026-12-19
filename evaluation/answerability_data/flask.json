@@ -1,0 +1,584 @@
+{
+  "repository": "https://github.com/pallets/flask",
+  "commit": "2c1b30d0503cfb064f1cb252e6614a06915a362a",
+  "license": "BSD-3-Clause",
+  "questions": [
+    {
+      "id": "FL01",
+      "category": "routing",
+      "question": "What populates the Allow header when Flask answers an OPTIONS request automatically?",
+      "expected_answer": "Flask gets the methods from the current URL adapter's allowed_methods() and updates the new response's allow collection.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/app.py",
+          "start_line": 893,
+          "end_line": 899
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 953,
+          "end_line": 964
+        }
+      ]
+    },
+    {
+      "id": "FL02",
+      "category": "routing",
+      "question": "What exact regular expression does the default int URL converter compile when fixed_digits is set to 3 and signed is enabled?",
+      "expected_answer": "The converter implementation and its compiled expression belong to Werkzeug. This checkout contains no implementation of that converter.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL03",
+      "category": "lifecycle",
+      "question": "If a before_request hook returns a response, does Flask still call the view and run the normal response processing?",
+      "expected_answer": "Flask skips the view. It passes the hook's return value to finalize_request, which makes and processes the response.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/app.py",
+          "start_line": 1277,
+          "end_line": 1279
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 913,
+          "end_line": 920
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 939,
+          "end_line": 941
+        }
+      ]
+    },
+    {
+      "id": "FL04",
+      "category": "deployment",
+      "question": "Our staging app sits behind a CDN and an ingress controller. What x_host value should ProxyFix use for this setup?",
+      "expected_answer": "The correct value depends on which hops actually set X-Forwarded-Host. The staging proxy configuration is unavailable.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL05",
+      "category": "lifecycle",
+      "question": "Can a custom URL converter access the session when Flask first matches the request URL, and what step makes that possible?",
+      "expected_answer": "Yes. RequestContext.push opens the session, or creates a null session if necessary, before calling match_request.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/ctx.py",
+          "start_line": 380,
+          "end_line": 394
+        }
+      ]
+    },
+    {
+      "id": "FL06",
+      "category": "files",
+      "question": "What Flask configuration key sets the internal nginx URI prefix used for X-Accel-Redirect on downloads?",
+      "expected_answer": "Flask exposes USE_X_SENDFILE for its file helper. The internal X-Accel-Redirect URI prefix would be deployment or application configuration.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL07",
+      "category": "files",
+      "question": "If I call send_file with no max_age, how does Flask derive it from SEND_FILE_MAX_AGE_DEFAULT when the setting is a timedelta?",
+      "expected_answer": "The helper supplies current_app.get_send_file_max_age, which reads the setting and returns int(value.total_seconds()) for a timedelta.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/helpers.py",
+          "start_line": 394,
+          "end_line": 396
+        },
+        {
+          "path": "src/flask/helpers.py",
+          "start_line": 518,
+          "end_line": 529
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 298,
+          "end_line": 306
+        }
+      ]
+    },
+    {
+      "id": "FL08",
+      "category": "files",
+      "question": "What exact formula generates the ETag for a file path passed to send_file with etag=True?",
+      "expected_answer": "Flask passes the etag argument through to Werkzeug. The ETag generation formula is in the dependency's implementation.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL09",
+      "category": "blueprints",
+      "question": "If a parent blueprint uses /api/ and its child uses /reports, what URL prefix does the child receive when registered?",
+      "expected_answer": "The child receives /api/reports. Flask strips trailing slashes from the parent prefix and leading slashes from the child prefix before joining them with one slash.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/sansio/blueprints.py",
+          "start_line": 349,
+          "end_line": 352
+        },
+        {
+          "path": "src/flask/sansio/blueprints.py",
+          "start_line": 364,
+          "end_line": 377
+        }
+      ]
+    },
+    {
+      "id": "FL10",
+      "category": "routing",
+      "question": "Inside a request handled by the admin blueprint, what endpoint name does url_for('.index') pass to URL building?",
+      "expected_answer": "It passes admin.index. A leading dot is resolved against the blueprint of the current request.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/app.py",
+          "start_line": 1060,
+          "end_line": 1072
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 1109,
+          "end_line": 1116
+        }
+      ]
+    },
+    {
+      "id": "FL11",
+      "category": "routing",
+      "question": "Which public hostname will url_for('reports.index', _external=True) generate for our reports endpoint in production?",
+      "expected_answer": "The hostname depends on the deployed app's host configuration and request context. This checkout contains neither the reports route nor its production configuration.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL12",
+      "category": "requests",
+      "question": "What are the default byte limit for a non-file multipart field and the default maximum number of multipart fields?",
+      "expected_answer": "A non-file field defaults to 500,000 bytes and the multipart field count defaults to 1,000.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/wrappers.py",
+          "start_line": 92,
+          "end_line": 101
+        },
+        {
+          "path": "src/flask/wrappers.py",
+          "start_line": 119,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "FL13",
+      "category": "requests",
+      "question": "When I assign an integer to request.max_content_length inside a view, does it take precedence over MAX_CONTENT_LENGTH?",
+      "expected_answer": "Yes. The setter stores the value on the request and the getter returns it before consulting the application config.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/wrappers.py",
+          "start_line": 80,
+          "end_line": 90
+        }
+      ]
+    },
+    {
+      "id": "FL14",
+      "category": "requests",
+      "question": "What default byte threshold does the multipart parser's upload stream factory use to spool a file to disk?",
+      "expected_answer": "The upload stream factory and its file-spooling threshold come from Werkzeug. Flask defines separate request size and form limits.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL15",
+      "category": "testing",
+      "question": "What happens if I call client.session_transaction() in a with block on a client constructed with use_cookies=False?",
+      "expected_answer": "Entering the block raises TypeError and tells you to create the client with use_cookies=True.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/testing.py",
+          "start_line": 136,
+          "end_line": 142
+        },
+        {
+          "path": "src/flask/testing.py",
+          "start_line": 155,
+          "end_line": 158
+        }
+      ]
+    },
+    {
+      "id": "FL16",
+      "category": "sessions",
+      "question": "Will our current iOS managed-browser fleet send the Flask session cookie when the app is embedded in a partner's iframe?",
+      "expected_answer": "This depends on the browser versions and policies, the embedding origins, and the deployed cookie settings. The specific fleet and deployment are outside the checkout.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL17",
+      "category": "sessions",
+      "question": "With SERVER_NAME configured and SESSION_COOKIE_DOMAIN left unset, does Flask use SERVER_NAME as the session cookie Domain?",
+      "expected_answer": "No. The default session interface reads SESSION_COOKIE_DOMAIN directly, and its default is None.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/app.py",
+          "start_line": 188,
+          "end_line": 192
+        },
+        {
+          "path": "src/flask/sessions.py",
+          "start_line": 189,
+          "end_line": 199
+        }
+      ]
+    },
+    {
+      "id": "FL18",
+      "category": "sessions",
+      "question": "Where does Flask add Vary: Cookie for a request that reads the session but does not change it?",
+      "expected_answer": "SecureCookieSessionInterface.save_session adds Cookie to response.vary when session.accessed is true, before deciding whether to set a cookie.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/sessions.py",
+          "start_line": 84,
+          "end_line": 90
+        },
+        {
+          "path": "src/flask/sessions.py",
+          "start_line": 351,
+          "end_line": 368
+        },
+        {
+          "path": "src/flask/sessions.py",
+          "start_line": 383,
+          "end_line": 384
+        }
+      ]
+    },
+    {
+      "id": "FL19",
+      "category": "sessions",
+      "question": "Which built-in setting controls the Redis key prefix when Flask stores sessions in Redis?",
+      "expected_answer": "Flask ships a secure-cookie session interface. Redis session storage and its key namespace come from a custom interface or extension.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL20",
+      "category": "sessions",
+      "question": "How does the default session interface calculate the expiration date for a permanent session, and what date does it return for a nonpermanent one?",
+      "expected_answer": "For a permanent session it returns the current UTC time plus app.permanent_session_lifetime. For a nonpermanent session it returns None.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/sessions.py",
+          "start_line": 237,
+          "end_line": 245
+        }
+      ]
+    },
+    {
+      "id": "FL21",
+      "category": "logging",
+      "question": "What retention period applies to production Flask error logs after Gunicorn forwards them to our logging service?",
+      "expected_answer": "Retention is set by the deployment's logging service. This checkout contains no policy for that destination.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL22",
+      "category": "configuration",
+      "question": "If FLASK_FEATURE_ENABLED contains the literal string False with a capital F, what value does from_prefixed_env load with its default parser?",
+      "expected_answer": "It stores the string 'False'. The default loader is json.loads, which rejects capitalized False, and the code keeps the original string on a parsing error.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/config.py",
+          "start_line": 126,
+          "end_line": 128
+        },
+        {
+          "path": "src/flask/config.py",
+          "start_line": 152,
+          "end_line": 169
+        }
+      ]
+    },
+    {
+      "id": "FL23",
+      "category": "configuration",
+      "question": "When I set only FLASK_MAIL__PORT=2525 and call from_prefixed_env on an empty config, what structure does it create?",
+      "expected_answer": "It creates MAIL as a nested dict with the entry PORT set to the integer 2525.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/config.py",
+          "start_line": 126,
+          "end_line": 128
+        },
+        {
+          "path": "src/flask/config.py",
+          "start_line": 152,
+          "end_line": 165
+        },
+        {
+          "path": "src/flask/config.py",
+          "start_line": 172,
+          "end_line": 183
+        }
+      ]
+    },
+    {
+      "id": "FL24",
+      "category": "cli",
+      "question": "When load_dotenv reads an explicit file along with .env and .flaskenv, which value wins if all three files and the process environment define the same key?",
+      "expected_answer": "The process environment wins. Among the files, the explicit file takes precedence over .env, which takes precedence over .flaskenv.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/cli.py",
+          "start_line": 706,
+          "end_line": 712
+        },
+        {
+          "path": "src/flask/cli.py",
+          "start_line": 753,
+          "end_line": 769
+        }
+      ]
+    },
+    {
+      "id": "FL25",
+      "category": "cli",
+      "question": "How does the flask run reloader coalesce two quick writes to the same watched Python file when watchdog is its backend?",
+      "expected_answer": "Flask starts Werkzeug's reloader. Coalescing depends on the dependency implementation and filesystem events, which the checkout does not provide.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL26",
+      "category": "templates",
+      "question": "What template extensions enable autoescaping through Flask's default selector, and what happens when the template has no filename?",
+      "expected_answer": "The selector enables it for .html, .htm, .xml, .xhtml, and .svg. It also returns True when the filename is None.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/sansio/app.py",
+          "start_line": 536,
+          "end_line": 547
+        }
+      ]
+    },
+    {
+      "id": "FL27",
+      "category": "templates",
+      "question": "If the app and a blueprint both have a template named dashboard.html, which one does Flask's default loader choose?",
+      "expected_answer": "It chooses the application's template. The loader checks the application before blueprints and keeps the first successful match, including when template-loading explanations are enabled.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/templating.py",
+          "start_line": 60,
+          "end_line": 65
+        },
+        {
+          "path": "src/flask/templating.py",
+          "start_line": 74,
+          "end_line": 89
+        },
+        {
+          "path": "src/flask/templating.py",
+          "start_line": 91,
+          "end_line": 109
+        }
+      ]
+    },
+    {
+      "id": "FL28",
+      "category": "templates",
+      "question": "Which Flask setting gives each blueprint its own Redis key prefix for the Jinja bytecode cache?",
+      "expected_answer": "The blueprint template loader selects template sources. A Redis bytecode cache and its key namespace would come from a separate cache configuration or implementation.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL29",
+      "category": "responses",
+      "question": "What status and response type does a view returning ({'queued': True}, 202) get through Flask's default response conversion?",
+      "expected_answer": "Flask converts the dict to an application/json response and sets its HTTP status code to 202.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/app.py",
+          "start_line": 1196,
+          "end_line": 1201
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 1230,
+          "end_line": 1231
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 1257,
+          "end_line": 1263
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "start_line": 163,
+          "end_line": 164
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "start_line": 213,
+          "end_line": 215
+        }
+      ]
+    },
+    {
+      "id": "FL30",
+      "category": "responses",
+      "question": "What does Flask's default JSON encoder do with Decimal('10.20')?",
+      "expected_answer": "It calls str() on the Decimal, so it emits the JSON string \"10.20\".",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/json/provider.py",
+          "start_line": 108,
+          "end_line": 113
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "start_line": 138,
+          "end_line": 141
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "start_line": 176,
+          "end_line": 179
+        }
+      ]
+    },
+    {
+      "id": "FL31",
+      "category": "requests",
+      "question": "Which JSON Schema draft does request.get_json use when it validates the fields in a request body?",
+      "expected_answer": "Flask provides JSON decoding. Schema validation and the choice of draft would come from application code or an extension.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL32",
+      "category": "async",
+      "question": "What happens when Flask dispatches an async view and asgiref is unavailable?",
+      "expected_answer": "Dispatch calls ensure_sync on the view. For coroutine functions it calls async_to_sync, which raises RuntimeError telling you to install Flask with the async extra if importing asgiref fails.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/app.py",
+          "start_line": 900,
+          "end_line": 902
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 975,
+          "end_line": 978
+        },
+        {
+          "path": "src/flask/app.py",
+          "start_line": 994,
+          "end_line": 1001
+        }
+      ]
+    },
+    {
+      "id": "FL33",
+      "category": "streaming",
+      "question": "What does stream_with_context do to the wrapped iterator when streaming stops and the wrapper is closed?",
+      "expected_answer": "Its finally block calls the wrapped iterator's close() if present, while the application and request contexts are still pushed.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/helpers.py",
+          "start_line": 128,
+          "end_line": 136
+        }
+      ]
+    },
+    {
+      "id": "FL34",
+      "category": "streaming",
+      "question": "With a 4 KiB first yield from a streaming view, how many milliseconds will it take for that chunk to reach a browser through our proxy?",
+      "expected_answer": "Delivery time depends on server and proxy buffering, network conditions, and the specific deployment. The generator code establishes no delivery latency.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL35",
+      "category": "routing",
+      "question": "For a MethodView that defines get but no head, which method handles a HEAD request once it reaches the view?",
+      "expected_answer": "MethodView looks for head and falls back to get, then invokes that method through current_app.ensure_sync.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/views.py",
+          "start_line": 182,
+          "end_line": 191
+        }
+      ]
+    },
+    {
+      "id": "FL36",
+      "category": "deployment",
+      "question": "What startup time should our Kubernetes readiness probe allow when four Gunicorn workers load the Flask app factory?",
+      "expected_answer": "A readiness threshold depends on the app factory's work, the runtime environment, and measured startup time. The checkout provides generic Gunicorn usage.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "FL37",
+      "category": "sessions",
+      "question": "If I call get_flashed_messages with category_filter=['error'] and later call it with no filter in the same request, are the other categories still available?",
+      "expected_answer": "Yes. Flask stores the full list on the request context before applying the filter to the local result, so the later unfiltered call can return messages from every category.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/flask/helpers.py",
+          "start_line": 352,
+          "end_line": 354
+        },
+        {
+          "path": "src/flask/helpers.py",
+          "start_line": 383,
+          "end_line": 391
+        }
+      ]
+    },
+    {
+      "id": "FL38",
+      "category": "requests",
+      "question": "When production returns a 413 for a 12 MiB upload, which hop rejected it first, Flask or the ingress controller?",
+      "expected_answer": "Both layers can impose limits. The actual limit settings or request logs are needed to identify the rejecting layer.",
+      "answerable": false,
+      "sources": []
+    }
+  ]
+}

@@ -1,0 +1,500 @@
+{
+  "repository": "https://github.com/pallets/click",
+  "commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+  "license": "BSD-3-Clause",
+  "questions": [
+    {
+      "id": "CL01",
+      "category": "decorators",
+      "question": "What command name does an unnamed @click.command() derive from a function named Rebuild_Cache_Cmd?",
+      "expected_answer": "rebuild-cache. Click lowercases the function name, replaces underscores with hyphens, and strips the final -cmd.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/decorators.py",
+          "start_line": 239,
+          "end_line": 248
+        }
+      ]
+    },
+    {
+      "id": "CL02",
+      "category": "commands",
+      "question": "Under what name does the installed backup plugin register its command, and does that registration replace an existing command?",
+      "expected_answer": "The plugin's registration code and the previously registered commands are needed to identify the name and any replacement.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL03",
+      "category": "parameters",
+      "question": "In the base Parameter.consume_value method, which sources are tried for an option or argument before falling back to its declared default?",
+      "expected_answer": "It checks the parsed command line, then the environment, then the context's default map. It moves to the next source only when the result is None.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2268,
+          "end_line": 2286
+        }
+      ]
+    },
+    {
+      "id": "CL04",
+      "category": "types",
+      "question": "How does Click's BOOL converter interpret the string '  Off  '?",
+      "expected_answer": "It trims whitespace and lowercases the string. The normalized value 'off' converts to False.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 664,
+          "end_line": 676
+        }
+      ]
+    },
+    {
+      "id": "CL05",
+      "category": "completion",
+      "question": "What version does the staging runner's Bash report when Click generates its completion script?",
+      "expected_answer": "The executable and reported version depend on the staging runner's PATH and installed Bash. The repository does not identify that runtime environment.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL06",
+      "category": "types",
+      "question": "Our option uses click.IntRange(0, 10, min_open=True, clamp=True). What value reaches the callback if the user enters 0?",
+      "expected_answer": "It returns 1. Input equal to an open lower bound is out of range, and the integer clamp moves one step above that bound.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 521,
+          "end_line": 534
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 601,
+          "end_line": 607
+        }
+      ]
+    },
+    {
+      "id": "CL07",
+      "category": "testing",
+      "question": "In our test I need to assert on stderr alone and also check the order of messages across streams. Which CliRunner result properties should I use?",
+      "expected_answer": "Use Result.stderr for stderr alone and Result.output for the combined stdout and stderr in write order.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/testing.py",
+          "start_line": 190,
+          "end_line": 200
+        },
+        {
+          "path": "src/click/testing.py",
+          "start_line": 209,
+          "end_line": 218
+        }
+      ]
+    },
+    {
+      "id": "CL08",
+      "category": "completion",
+      "question": "What completion candidates does a catalog-backed region option offer for 'eu' when its shell_complete callback queries the current region catalog?",
+      "expected_answer": "The application callback and current region catalog determine the candidates. Click only provides the completion interface.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL09",
+      "category": "completion",
+      "question": "How does ZshComplete serialize a completion item with no help text, and what is the Bash format for that item?",
+      "expected_answer": "Zsh emits three newline-separated fields: type, value, and `_`. Bash emits `type,value`.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/shell_completion.py",
+          "start_line": 353,
+          "end_line": 354
+        },
+        {
+          "path": "src/click/shell_completion.py",
+          "start_line": 375,
+          "end_line": 376
+        }
+      ]
+    },
+    {
+      "id": "CL10",
+      "category": "testing",
+      "question": "If I give CliRunner.isolated_filesystem an explicit parent directory, what happens to the current working directory and the temporary child directory on exit?",
+      "expected_answer": "It restores the original working directory and leaves the temporary child directory in place.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/testing.py",
+          "start_line": 552,
+          "end_line": 565
+        }
+      ]
+    },
+    {
+      "id": "CL11",
+      "category": "parameters",
+      "question": "Does a required parameter's callback get a chance to fill in a missing value after type conversion?",
+      "expected_answer": "No. Click checks for a missing required value after type conversion and raises MissingParameter before calling the parameter callback.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2348,
+          "end_line": 2357
+        }
+      ]
+    },
+    {
+      "id": "CL12",
+      "category": "testing",
+      "question": "What exit code and final line of stdout should a CliRunner test expect from the sync command when its backend reports a partial upload?",
+      "expected_answer": "The exit code and output depend on the application's sync command implementation and how it handles the backend response.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL13",
+      "category": "context",
+      "question": "When a callback calls ctx.exit(7), what happens to the context managers and close callbacks already registered with that context?",
+      "expected_answer": "The context closes and runs the registered callbacks and context-manager exits before raising Click's Exit with code 7.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 612,
+          "end_line": 619
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 710,
+          "end_line": 718
+        }
+      ]
+    },
+    {
+      "id": "CL14",
+      "category": "context",
+      "question": "What value reaches the final Group.result_callback after the fetch and render subcommands run with the demo input?",
+      "expected_answer": "The values depend on the application subcommands, their inputs, and the group's configuration. Click defines how it passes results along.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL15",
+      "category": "platform",
+      "question": "Which environment variable does get_app_dir look up on Windows when roaming=False, and where does it put the app directory if that variable is unset?",
+      "expected_answer": "It checks LOCALAPPDATA. If that variable is unset, it joins the app name to the expanded user home directory.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/utils.py",
+          "start_line": 479,
+          "end_line": 485
+        }
+      ]
+    },
+    {
+      "id": "CL16",
+      "category": "decorators",
+      "question": "What version will our installed command display with @click.version_option(package_name='team-console') when no version is supplied?",
+      "expected_answer": "Click reads the version from the installed distribution metadata. The installed version of team-console is absent from the Click snapshot.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL17",
+      "category": "help",
+      "question": "If a command's secondary option spelling claims its only configured help flag, does Click still create the automatic help option?",
+      "expected_answer": "No. Click removes both primary and secondary option spellings from the candidate help flags and skips creating the help option if none remain.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1016,
+          "end_line": 1022
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 1032,
+          "end_line": 1035
+        }
+      ]
+    },
+    {
+      "id": "CL18",
+      "category": "help",
+      "question": "What opening paragraph appears in the deployed team-console sync --help output after its custom Command subclass formats the text?",
+      "expected_answer": "The application's help text, custom formatter, and deployed command version are needed to determine the rendered paragraph.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL19",
+      "category": "commands",
+      "question": "When I register a second Group.result_callback with the default replacement setting, what does the second callback receive from the first?",
+      "expected_answer": "The existing callback runs first. Its return value becomes the new callback's first argument, and both receive the same remaining arguments. Passing replace=True instead replaces the old callback.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1690,
+          "end_line": 1697
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 1719,
+          "end_line": 1731
+        }
+      ]
+    },
+    {
+      "id": "CL20",
+      "category": "commands",
+      "question": "Which status command wins when the production CommandCollection loads both plugins that expose that name?",
+      "expected_answer": "Click checks the collection's own commands first, then the sources in order. The production registrations and source order are needed to identify the winning command.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL21",
+      "category": "prompts",
+      "question": "What does the default confirmation_option callback do if the user declines, and is the flag value passed through to the command callback?",
+      "expected_answer": "It calls ctx.abort(). The option defaults to expose_value=False, so the flag value is not passed to the command callback.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/decorators.py",
+          "start_line": 389,
+          "end_line": 401
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 2423,
+          "end_line": 2426
+        }
+      ]
+    },
+    {
+      "id": "CL22",
+      "category": "prompts",
+      "question": "Which deployment setting makes the CLI show a production-specific confirmation message?",
+      "expected_answer": "The application controls the confirmation prompt and its production configuration. The Click default does not establish how the deployment CLI customizes it.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL23",
+      "category": "context",
+      "question": "If the current context's obj fails the type check but a parent has a matching obj, will ctx.ensure_object create a replacement?",
+      "expected_answer": "No. It searches the current context and its parents for the closest matching instance, returning that object. It creates and stores an instance in the current context only if none match.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 647,
+          "end_line": 666
+        }
+      ]
+    },
+    {
+      "id": "CL24",
+      "category": "types",
+      "question": "If Choice accepts 'internal' after applying a custom token_normalize_func, which original spelling from the choices reaches the callback?",
+      "expected_answer": "Click returns the original matching choice. Identifying its spelling requires the choice list and the custom normalizer.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL25",
+      "category": "types",
+      "question": "For a case-insensitive Choice built from enum members, does matching use the enum name or its underlying value, and what does conversion return?",
+      "expected_answer": "Matching starts from each enum member's name, applies the configured token normalizer if present, and casefolds the result. Conversion returns the original matching enum member.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 280,
+          "end_line": 286
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 298,
+          "end_line": 306
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 336,
+          "end_line": 352
+        }
+      ]
+    },
+    {
+      "id": "CL26",
+      "category": "platform",
+      "question": "What absolute Windows directory did get_app_dir('Team Console', roaming=False) resolve to in the failing CI run?",
+      "expected_answer": "The exact path depends on that Windows process's LOCALAPPDATA or home directory. The failed run's environment is not included.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL27",
+      "category": "types",
+      "question": "With default lazy detection, does click.File('w') open a named output path lazily, and does the same rule apply to '-'?",
+      "expected_answer": "A named path is lazy in write mode. The '-' path is not lazy under default detection.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 762,
+          "end_line": 769
+        }
+      ]
+    },
+    {
+      "id": "CL28",
+      "category": "parameters",
+      "question": "Which source supplied the token shown in last night's diagnostic log if the command can take it from an option, an environment variable, or a default map?",
+      "expected_answer": "The invocation, environment, configuration, or recorded ParameterSource are needed to identify the source used by that run.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL29",
+      "category": "help",
+      "question": "When a standalone command has no_args_is_help enabled and receives no arguments outside resilient parsing, where does help go and what exit code does it use?",
+      "expected_answer": "Click raises NoArgsIsHelpError, prints help to stderr, and exits with code 2.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1189,
+          "end_line": 1191
+        },
+        {
+          "path": "src/click/exceptions.py",
+          "start_line": 56,
+          "end_line": 65
+        },
+        {
+          "path": "src/click/exceptions.py",
+          "start_line": 268,
+          "end_line": 274
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 1377,
+          "end_line": 1381
+        }
+      ]
+    },
+    {
+      "id": "CL30",
+      "category": "context",
+      "question": "In the with_resource example that calls connect_db(name), which database server would the command contact for the name 'reports'?",
+      "expected_answer": "The example leaves connect_db undefined. Its implementation and connection configuration are needed to identify the server.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL31",
+      "category": "testing",
+      "question": "If a CliRunner command raises SystemExit('bad config'), what exit code and stdout does the runner record for that exception?",
+      "expected_answer": "It writes `bad config` followed by a newline to stdout and records exit code 1.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/testing.py",
+          "start_line": 495,
+          "end_line": 510
+        },
+        {
+          "path": "src/click/testing.py",
+          "start_line": 518,
+          "end_line": 531
+        }
+      ]
+    },
+    {
+      "id": "CL32",
+      "category": "parameters",
+      "question": "How do I read a callable from Context.default_map without Click evaluating it?",
+      "expected_answer": "Call ctx.lookup_default(name, call=False). It returns the value from the default map without invoking the callable.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 678,
+          "end_line": 696
+        }
+      ]
+    },
+    {
+      "id": "CL33",
+      "category": "types",
+      "question": "Our CLI sets file_okay=True and allow_dash=True on a Path parameter. Does Click call os.stat when the user enters '-'?",
+      "expected_answer": "No. With file_okay and allow_dash enabled, Click recognizes '-' and skips the branch containing os.stat.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 930,
+          "end_line": 940
+        }
+      ]
+    },
+    {
+      "id": "CL34",
+      "category": "completion",
+      "question": "How long does the first Tab completion take on our managed Zsh login shell after a fresh login?",
+      "expected_answer": "The latency requires a measurement in that environment. It depends on shell initialization, the installed command, and any completion callbacks.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL35",
+      "category": "terminal",
+      "question": "Does click.clear() emit a screen-clear escape sequence when stdout is redirected to a file?",
+      "expected_answer": "No. It returns if stdout is not a TTY. For a TTY, it emits the clear-screen and home-cursor escapes without a newline.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 487,
+          "end_line": 498
+        }
+      ]
+    },
+    {
+      "id": "CL36",
+      "category": "terminal",
+      "question": "Which editor executable does click.edit() start for users on the shared devbox when they leave the editor argument unset?",
+      "expected_answer": "The actual editor depends on the devbox user's environment and installed programs. The source can describe editor selection but cannot identify the one chosen there.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "CL37",
+      "category": "prompts",
+      "question": "What happens if a user presses Enter at click.confirm(default=None), and what if they then send EOF?",
+      "expected_answer": "Blank input with no default is invalid, so Click prints an error and prompts again. EOF raises Abort.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 230,
+          "end_line": 249
+        }
+      ]
+    }
+  ]
+}

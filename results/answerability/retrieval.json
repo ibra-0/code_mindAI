@@ -1,0 +1,6722 @@
+{
+  "Q01": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/services/articles.py",
+        18,
+        19
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        82,
+        86
+      ],
+      [
+        "app/services/articles.py",
+        1,
+        8
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        89,
+        106
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        72,
+        79
+      ]
+    ]
+  },
+  "Q02": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/services/jwt.py",
+        1,
+        14
+      ],
+      [
+        "app/services/jwt.py",
+        15,
+        24
+      ],
+      [
+        "app/services/jwt.py",
+        27,
+        32
+      ],
+      [
+        "app/models/schemas/jwt.py",
+        6,
+        8
+      ],
+      [
+        "tests/test_services/test_jwt.py",
+        15,
+        23
+      ]
+    ]
+  },
+  "Q03": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "app/api/routes/tags.py",
+        1,
+        9
+      ],
+      [
+        "app/api/routes/tags.py",
+        10,
+        15
+      ],
+      [
+        "app/db/repositories/tags.py",
+        7,
+        7
+      ],
+      [
+        "app/db/repositories/articles.py",
+        326,
+        330
+      ],
+      [
+        "app/db/repositories/articles.py",
+        254,
+        259
+      ]
+    ]
+  },
+  "Q04": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/users.py",
+        10,
+        15
+      ],
+      [
+        "app/db/repositories/users.py",
+        17,
+        27
+      ],
+      [
+        "app/services/authentication.py",
+        14,
+        20
+      ],
+      [
+        "app/services/authentication.py",
+        5,
+        11
+      ],
+      [
+        "app/db/repositories/users.py",
+        29,
+        48
+      ]
+    ]
+  },
+  "Q05": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/events.py",
+        8,
+        17
+      ],
+      [
+        "app/api/dependencies/database.py",
+        15,
+        19
+      ],
+      [
+        "app/core/settings/test.py",
+        8,
+        19
+      ],
+      [
+        "tests/fake_asyncpg_pool.py",
+        37,
+        38
+      ],
+      [
+        "app/api/dependencies/database.py",
+        11,
+        12
+      ]
+    ]
+  },
+  "Q06": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/profiles.py",
+        27,
+        50
+      ],
+      [
+        "tests/test_api/test_routes/test_profiles.py",
+        105,
+        126
+      ],
+      [
+        "tests/test_api/test_routes/test_profiles.py",
+        148,
+        163
+      ],
+      [
+        "app/api/routes/profiles.py",
+        57,
+        80
+      ],
+      [
+        "app/api/routes/profiles.py",
+        46,
+        54
+      ]
+    ]
+  },
+  "Q07": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/dependencies/articles.py",
+        21,
+        34
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        30,
+        50
+      ],
+      [
+        "app/db/repositories/articles.py",
+        196,
+        212
+      ],
+      [
+        "app/db/repositories/articles.py",
+        101,
+        124
+      ],
+      [
+        "app/models/schemas/articles.py",
+        38,
+        43
+      ]
+    ]
+  },
+  "Q08": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/models/schemas/users.py",
+        9,
+        11
+      ],
+      [
+        "app/models/schemas/users.py",
+        14,
+        15
+      ],
+      [
+        "app/models/schemas/users.py",
+        18,
+        23
+      ],
+      [
+        "app/models/domain/users.py",
+        8,
+        12
+      ],
+      [
+        "app/models/domain/users.py",
+        15,
+        18
+      ]
+    ]
+  },
+  "Q09": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.2
+    },
+    "dense": [
+      [
+        "app/db/queries/tables.py",
+        64,
+        68
+      ],
+      [
+        "app/db/repositories/articles.py",
+        266,
+        273
+      ],
+      [
+        "app/db/repositories/articles.py",
+        158,
+        181
+      ],
+      [
+        "app/db/repositories/articles.py",
+        313,
+        324
+      ],
+      [
+        "app/db/repositories/articles.py",
+        275,
+        280
+      ]
+    ]
+  },
+  "Q10": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/articles.py",
+        313,
+        324
+      ],
+      [
+        "app/db/queries/tables.py",
+        64,
+        68
+      ],
+      [
+        "app/api/routes/articles/articles_common.py",
+        47,
+        70
+      ],
+      [
+        "app/db/repositories/articles.py",
+        275,
+        280
+      ],
+      [
+        "app/db/repositories/articles.py",
+        266,
+        273
+      ]
+    ]
+  },
+  "Q11": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+        35,
+        50
+      ],
+      [
+        "app/core/settings/production.py",
+        4,
+        4
+      ],
+      [
+        "app/services/jwt.py",
+        1,
+        14
+      ],
+      [
+        "app/models/common.py",
+        10,
+        15
+      ],
+      [
+        "tests/test_api/test_routes/test_registration.py",
+        1,
+        12
+      ]
+    ]
+  },
+  "Q12": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/core/settings/test.py",
+        8,
+        19
+      ],
+      [
+        "app/services/security.py",
+        15,
+        16
+      ],
+      [
+        "app/core/settings/test.py",
+        1,
+        7
+      ],
+      [
+        "app/services/security.py",
+        11,
+        12
+      ],
+      [
+        "app/models/domain/users.py",
+        19,
+        20
+      ]
+    ]
+  },
+  "Q13": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "app/main.py",
+        1,
+        12
+      ],
+      [
+        "app/api/routes/articles/api.py",
+        1,
+        8
+      ],
+      [
+        "app/api/routes/tags.py",
+        1,
+        9
+      ],
+      [
+        "app/api/routes/authentication.py",
+        1,
+        21
+      ],
+      [
+        "app/api/routes/profiles.py",
+        1,
+        15
+      ]
+    ]
+  },
+  "Q14": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "app/models/schemas/comments.py",
+        11,
+        12
+      ],
+      [
+        "app/models/domain/comments.py",
+        6,
+        8
+      ],
+      [
+        "app/services/comments.py",
+        1,
+        4
+      ],
+      [
+        "app/models/schemas/comments.py",
+        7,
+        8
+      ],
+      [
+        "app/models/schemas/comments.py",
+        15,
+        16
+      ]
+    ]
+  },
+  "Q15": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "app/services/security.py",
+        11,
+        12
+      ],
+      [
+        "app/services/authentication.py",
+        14,
+        20
+      ],
+      [
+        "app/api/routes/authentication.py",
+        22,
+        45
+      ],
+      [
+        "tests/test_services/test_jwt.py",
+        44,
+        51
+      ],
+      [
+        "app/api/routes/authentication.py",
+        41,
+        53
+      ]
+    ]
+  },
+  "Q16": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/dependencies/authentication.py",
+        103,
+        111
+      ],
+      [
+        "app/api/dependencies/authentication.py",
+        35,
+        36
+      ],
+      [
+        "app/api/dependencies/authentication.py",
+        39,
+        43
+      ],
+      [
+        "app/api/dependencies/authentication.py",
+        66,
+        75
+      ],
+      [
+        "app/api/routes/authentication.py",
+        75,
+        93
+      ]
+    ]
+  },
+  "Q17": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/dependencies/authentication.py",
+        46,
+        63
+      ],
+      [
+        "tests/test_api/test_routes/test_users.py",
+        14,
+        16
+      ],
+      [
+        "tests/test_api/test_routes/test_authentication.py",
+        12,
+        19
+      ],
+      [
+        "app/api/routes/authentication.py",
+        75,
+        93
+      ],
+      [
+        "tests/conftest.py",
+        48,
+        55
+      ]
+    ]
+  },
+  "Q18": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/authentication.py",
+        56,
+        79
+      ],
+      [
+        "app/services/authentication.py",
+        14,
+        20
+      ],
+      [
+        "tests/test_api/test_routes/test_registration.py",
+        13,
+        30
+      ],
+      [
+        "app/db/repositories/users.py",
+        10,
+        15
+      ],
+      [
+        "app/services/authentication.py",
+        5,
+        11
+      ]
+    ]
+  },
+  "Q19": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        265,
+        276
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        246,
+        269
+      ],
+      [
+        "app/api/routes/articles/articles_common.py",
+        22,
+        44
+      ],
+      [
+        "app/db/repositories/articles.py",
+        214,
+        235
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        344,
+        367
+      ]
+    ]
+  },
+  "Q20": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/comments.py",
+        60,
+        71
+      ],
+      [
+        "tests/test_api/test_routes/test_comments.py",
+        53,
+        58
+      ],
+      [
+        "tests/test_api/test_routes/test_comments.py",
+        34,
+        57
+      ],
+      [
+        "app/db/repositories/comments.py",
+        80,
+        85
+      ],
+      [
+        "tests/test_api/test_routes/test_comments.py",
+        61,
+        82
+      ]
+    ]
+  },
+  "Q21": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/users.py",
+        38,
+        61
+      ],
+      [
+        "app/api/routes/users.py",
+        18,
+        35
+      ],
+      [
+        "app/api/routes/profiles.py",
+        16,
+        24
+      ],
+      [
+        "app/api/routes/users.py",
+        57,
+        73
+      ],
+      [
+        "tests/test_api/test_routes/test_profiles.py",
+        15,
+        23
+      ]
+    ]
+  },
+  "Q22": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/articles/articles_resource.py",
+        82,
+        86
+      ],
+      [
+        "app/api/dependencies/articles.py",
+        37,
+        48
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        89,
+        106
+      ],
+      [
+        "app/services/articles.py",
+        18,
+        19
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        53,
+        76
+      ]
+    ]
+  },
+  "Q23": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/comments.py",
+        61,
+        78
+      ],
+      [
+        "app/models/schemas/comments.py",
+        11,
+        12
+      ],
+      [
+        "app/db/repositories/comments.py",
+        87,
+        103
+      ],
+      [
+        "app/models/schemas/comments.py",
+        15,
+        16
+      ],
+      [
+        "app/models/schemas/comments.py",
+        7,
+        8
+      ]
+    ]
+  },
+  "Q24": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/profiles.py",
+        50,
+        61
+      ],
+      [
+        "app/db/repositories/profiles.py",
+        63,
+        74
+      ],
+      [
+        "app/api/routes/profiles.py",
+        76,
+        84
+      ],
+      [
+        "app/db/repositories/profiles.py",
+        36,
+        48
+      ],
+      [
+        "app/api/routes/profiles.py",
+        57,
+        80
+      ]
+    ]
+  },
+  "Q25": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/articles.py",
+        261,
+        264
+      ],
+      [
+        "app/db/repositories/articles.py",
+        313,
+        324
+      ],
+      [
+        "app/db/repositories/articles.py",
+        275,
+        280
+      ],
+      [
+        "app/db/repositories/articles.py",
+        294,
+        317
+      ],
+      [
+        "app/db/repositories/articles.py",
+        266,
+        273
+      ]
+    ]
+  },
+  "Q26": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/articles.py",
+        326,
+        330
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        370,
+        393
+      ],
+      [
+        "app/models/schemas/articles.py",
+        12,
+        13
+      ],
+      [
+        "app/models/schemas/articles.py",
+        20,
+        24
+      ],
+      [
+        "app/db/queries/tables.py",
+        57,
+        61
+      ]
+    ]
+  },
+  "Q27": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/users.py",
+        29,
+        48
+      ],
+      [
+        "app/models/domain/users.py",
+        22,
+        24
+      ],
+      [
+        "app/models/domain/users.py",
+        19,
+        20
+      ],
+      [
+        "app/services/security.py",
+        11,
+        12
+      ],
+      [
+        "app/services/security.py",
+        15,
+        16
+      ]
+    ]
+  },
+  "Q28": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/dependencies/database.py",
+        22,
+        30
+      ],
+      [
+        "app/api/dependencies/database.py",
+        11,
+        12
+      ],
+      [
+        "app/db/repositories/base.py",
+        8,
+        10
+      ],
+      [
+        "app/api/dependencies/database.py",
+        1,
+        10
+      ],
+      [
+        "app/db/repositories/users.py",
+        9,
+        9
+      ]
+    ]
+  },
+  "Q29": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "app/core/settings/production.py",
+        4,
+        4
+      ],
+      [
+        "app/core/settings/production.py",
+        5,
+        6
+      ],
+      [
+        "app/core/config.py",
+        1,
+        16
+      ],
+      [
+        "app/core/settings/base.py",
+        6,
+        9
+      ],
+      [
+        "app/core/settings/development.py",
+        13,
+        14
+      ]
+    ]
+  },
+  "Q30": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.6666666666666666,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/events.py",
+        20,
+        25
+      ],
+      [
+        "app/core/events.py",
+        20,
+        25
+      ],
+      [
+        "tests/fake_asyncpg_pool.py",
+        24,
+        27
+      ],
+      [
+        "app/db/repositories/articles.py",
+        93,
+        99
+      ],
+      [
+        "app/db/repositories/comments.py",
+        80,
+        85
+      ]
+    ]
+  },
+  "Q31": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/services/articles.py",
+        22,
+        23
+      ],
+      [
+        "app/api/dependencies/articles.py",
+        51,
+        59
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        89,
+        106
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        127,
+        150
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        1,
+        24
+      ]
+    ]
+  },
+  "Q32": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "app/db/repositories/profiles.py",
+        63,
+        74
+      ],
+      [
+        "app/api/routes/profiles.py",
+        76,
+        84
+      ],
+      [
+        "app/api/routes/profiles.py",
+        57,
+        80
+      ],
+      [
+        "app/resources/strings.py",
+        1,
+        24
+      ],
+      [
+        "app/db/repositories/profiles.py",
+        36,
+        48
+      ]
+    ]
+  },
+  "Q33": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "app/services/articles.py",
+        18,
+        19
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        53,
+        76
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        89,
+        106
+      ],
+      [
+        "app/services/articles.py",
+        1,
+        8
+      ],
+      [
+        "app/api/routes/articles/articles_resource.py",
+        72,
+        79
+      ]
+    ]
+  },
+  "Q34": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/articles/articles_common.py",
+        77,
+        100
+      ],
+      [
+        "app/db/repositories/articles.py",
+        282,
+        292
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        177,
+        200
+      ],
+      [
+        "app/api/routes/articles/articles_common.py",
+        96,
+        104
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        215,
+        238
+      ]
+    ]
+  },
+  "Q35": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/comments.py",
+        19,
+        40
+      ],
+      [
+        "app/api/dependencies/comments.py",
+        16,
+        36
+      ],
+      [
+        "app/api/routes/comments.py",
+        40,
+        57
+      ],
+      [
+        "app/api/routes/comments.py",
+        1,
+        24
+      ],
+      [
+        "app/db/repositories/comments.py",
+        42,
+        59
+      ]
+    ]
+  },
+  "Q36": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.6666666666666666,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/models/domain/users.py",
+        22,
+        24
+      ],
+      [
+        "app/models/domain/users.py",
+        15,
+        18
+      ],
+      [
+        "app/models/domain/users.py",
+        19,
+        20
+      ],
+      [
+        "app/db/repositories/users.py",
+        29,
+        48
+      ],
+      [
+        "app/services/security.py",
+        15,
+        16
+      ]
+    ]
+  },
+  "Q37": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/articles.py",
+        214,
+        235
+      ],
+      [
+        "app/db/repositories/articles.py",
+        196,
+        212
+      ],
+      [
+        "app/api/routes/articles/articles_common.py",
+        22,
+        44
+      ],
+      [
+        "app/db/repositories/articles.py",
+        120,
+        143
+      ],
+      [
+        "app/db/repositories/articles.py",
+        237,
+        252
+      ]
+    ]
+  },
+  "Q38": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/authentication.py",
+        41,
+        53
+      ],
+      [
+        "app/services/jwt.py",
+        35,
+        41
+      ],
+      [
+        "app/models/schemas/jwt.py",
+        11,
+        12
+      ],
+      [
+        "app/services/jwt.py",
+        27,
+        32
+      ],
+      [
+        "app/api/routes/authentication.py",
+        75,
+        93
+      ]
+    ]
+  },
+  "Q39": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/models/schemas/articles.py",
+        20,
+        24
+      ],
+      [
+        "app/models/schemas/articles.py",
+        12,
+        13
+      ],
+      [
+        "app/models/schemas/articles.py",
+        16,
+        17
+      ],
+      [
+        "app/db/repositories/articles.py",
+        326,
+        330
+      ],
+      [
+        "app/models/schemas/tags.py",
+        6,
+        7
+      ]
+    ]
+  },
+  "Q40": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/models/schemas/articles.py",
+        27,
+        30
+      ],
+      [
+        "app/models/schemas/articles.py",
+        16,
+        17
+      ],
+      [
+        "app/db/repositories/articles.py",
+        65,
+        88
+      ],
+      [
+        "app/models/schemas/users.py",
+        18,
+        23
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        110,
+        124
+      ]
+    ]
+  },
+  "Q41": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/db/repositories/comments.py",
+        87,
+        103
+      ],
+      [
+        "app/models/domain/comments.py",
+        6,
+        8
+      ],
+      [
+        "app/db/repositories/comments.py",
+        61,
+        78
+      ],
+      [
+        "app/db/repositories/comments.py",
+        19,
+        40
+      ],
+      [
+        "app/db/repositories/comments.py",
+        15,
+        17
+      ]
+    ]
+  },
+  "Q42": {
+    "repo": "realworld",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "app/api/routes/articles/articles_resource.py",
+        89,
+        106
+      ],
+      [
+        "app/services/articles.py",
+        18,
+        19
+      ],
+      [
+        "app/db/repositories/articles.py",
+        65,
+        88
+      ],
+      [
+        "app/db/repositories/articles.py",
+        84,
+        91
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        91,
+        114
+      ]
+    ]
+  },
+  "Q43": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/db/repositories/articles.py",
+        261,
+        264
+      ],
+      [
+        "app/db/repositories/articles.py",
+        158,
+        181
+      ],
+      [
+        "app/models/domain/articles.py",
+        8,
+        16
+      ],
+      [
+        "app/db/repositories/articles.py",
+        101,
+        124
+      ],
+      [
+        "app/api/routes/articles/articles_common.py",
+        22,
+        44
+      ]
+    ]
+  },
+  "Q44": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/db/repositories/base.py",
+        4,
+        4
+      ],
+      [
+        "app/db/repositories/base.py",
+        8,
+        10
+      ],
+      [
+        "app/db/repositories/tags.py",
+        7,
+        7
+      ],
+      [
+        "app/db/repositories/base.py",
+        5,
+        6
+      ],
+      [
+        "app/db/repositories/articles.py",
+        28,
+        28
+      ]
+    ]
+  },
+  "Q45": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/models/schemas/comments.py",
+        11,
+        12
+      ],
+      [
+        "app/models/domain/comments.py",
+        6,
+        8
+      ],
+      [
+        "app/db/repositories/comments.py",
+        19,
+        40
+      ],
+      [
+        "app/api/dependencies/comments.py",
+        39,
+        47
+      ],
+      [
+        "app/models/schemas/comments.py",
+        15,
+        16
+      ]
+    ]
+  },
+  "Q46": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+        1,
+        19
+      ],
+      [
+        "app/db/repositories/base.py",
+        4,
+        4
+      ],
+      [
+        "app/services/security.py",
+        15,
+        16
+      ],
+      [
+        "app/core/settings/production.py",
+        4,
+        4
+      ],
+      [
+        "app/db/repositories/profiles.py",
+        14,
+        14
+      ]
+    ]
+  },
+  "Q47": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/db/events.py",
+        8,
+        17
+      ],
+      [
+        "app/db/errors.py",
+        1,
+        2
+      ],
+      [
+        "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+        35,
+        50
+      ],
+      [
+        "app/db/events.py",
+        20,
+        25
+      ],
+      [
+        "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+        167,
+        190
+      ]
+    ]
+  },
+  "Q48": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/services/comments.py",
+        1,
+        4
+      ],
+      [
+        "app/db/repositories/comments.py",
+        80,
+        85
+      ],
+      [
+        "app/models/schemas/comments.py",
+        11,
+        12
+      ],
+      [
+        "app/db/repositories/comments.py",
+        14,
+        14
+      ],
+      [
+        "app/db/repositories/comments.py",
+        42,
+        59
+      ]
+    ]
+  },
+  "Q49": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+        186,
+        194
+      ],
+      [
+        "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+        167,
+        190
+      ],
+      [
+        "tests/test_api/test_routes/test_comments.py",
+        1,
+        14
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        453,
+        476
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        1,
+        17
+      ]
+    ]
+  },
+  "Q50": {
+    "repo": "realworld",
+    "metrics": {},
+    "dense": [
+      [
+        "app/api/errors/validation_error.py",
+        12,
+        19
+      ],
+      [
+        "app/api/errors/http_error.py",
+        6,
+        7
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        550,
+        573
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        325,
+        348
+      ],
+      [
+        "tests/test_api/test_routes/test_articles.py",
+        246,
+        269
+      ]
+    ]
+  },
+  "FL01": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/app.py",
+        953,
+        964
+      ],
+      [
+        "tests/test_basic.py",
+        92,
+        115
+      ],
+      [
+        "src/flask/sansio/app.py",
+        623,
+        646
+      ],
+      [
+        "tests/test_views.py",
+        120,
+        138
+      ],
+      [
+        "tests/test_basic.py",
+        157,
+        180
+      ]
+    ]
+  },
+  "FL02": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/type_check/typing_route.py",
+        59,
+        61
+      ],
+      [
+        "tests/test_converters.py",
+        8,
+        26
+      ],
+      [
+        "tests/test_blueprints.py",
+        104,
+        127
+      ],
+      [
+        "src/flask/sansio/blueprints.py",
+        87,
+        110
+      ],
+      [
+        "src/flask/sansio/app.py",
+        911,
+        930
+      ]
+    ]
+  },
+  "FL03": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.6666666666666666,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "src/flask/ctx.py",
+        117,
+        140
+      ],
+      [
+        "src/flask/app.py",
+        1271,
+        1294
+      ],
+      [
+        "src/flask/app.py",
+        1298,
+        1321
+      ],
+      [
+        "src/flask/app.py",
+        922,
+        945
+      ],
+      [
+        "tests/test_signals.py",
+        50,
+        73
+      ]
+    ]
+  },
+  "FL04": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/testing.py",
+        27,
+        48
+      ],
+      [
+        "tests/test_reqctx.py",
+        82,
+        104
+      ],
+      [
+        "src/flask/app.py",
+        404,
+        423
+      ],
+      [
+        "src/flask/testing.py",
+        68,
+        86
+      ],
+      [
+        "tests/test_basic.py",
+        1536,
+        1559
+      ]
+    ]
+  },
+  "FL05": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/ctx.py",
+        386,
+        394
+      ],
+      [
+        "tests/test_session_interface.py",
+        6,
+        28
+      ],
+      [
+        "src/flask/ctx.py",
+        309,
+        332
+      ],
+      [
+        "tests/test_basic.py",
+        434,
+        445
+      ],
+      [
+        "src/flask/sessions.py",
+        263,
+        275
+      ]
+    ]
+  },
+  "FL06": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/app.py",
+        1022,
+        1045
+      ],
+      [
+        "src/flask/app.py",
+        1442,
+        1465
+      ],
+      [
+        "src/flask/config.py",
+        88,
+        93
+      ],
+      [
+        "src/flask/app.py",
+        1003,
+        1026
+      ],
+      [
+        "src/flask/sansio/app.py",
+        893,
+        909
+      ]
+    ]
+  },
+  "FL07": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.6666666666666666,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/app.py",
+        300,
+        306
+      ],
+      [
+        "src/flask/app.py",
+        281,
+        304
+      ],
+      [
+        "src/flask/blueprints.py",
+        55,
+        78
+      ],
+      [
+        "src/flask/blueprints.py",
+        74,
+        80
+      ],
+      [
+        "src/flask/helpers.py",
+        394,
+        404
+      ]
+    ]
+  },
+  "FL08": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/helpers.py",
+        483,
+        506
+      ],
+      [
+        "src/flask/helpers.py",
+        502,
+        525
+      ],
+      [
+        "src/flask/helpers.py",
+        445,
+        468
+      ],
+      [
+        "src/flask/helpers.py",
+        464,
+        487
+      ],
+      [
+        "src/flask/helpers.py",
+        407,
+        430
+      ]
+    ]
+  },
+  "FL09": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/test_blueprints.py",
+        941,
+        950
+      ],
+      [
+        "tests/test_blueprints.py",
+        831,
+        839
+      ],
+      [
+        "tests/test_blueprints.py",
+        922,
+        945
+      ],
+      [
+        "tests/test_blueprints.py",
+        812,
+        835
+      ],
+      [
+        "tests/test_blueprints.py",
+        793,
+        816
+      ]
+    ]
+  },
+  "FL10": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/app.py",
+        1060,
+        1083
+      ],
+      [
+        "src/flask/app.py",
+        1003,
+        1026
+      ],
+      [
+        "tests/test_blueprints.py",
+        123,
+        128
+      ],
+      [
+        "src/flask/sansio/app.py",
+        911,
+        930
+      ],
+      [
+        "src/flask/sansio/blueprints.py",
+        412,
+        435
+      ]
+    ]
+  },
+  "FL11": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/app.py",
+        1022,
+        1045
+      ],
+      [
+        "src/flask/app.py",
+        1003,
+        1026
+      ],
+      [
+        "src/flask/app.py",
+        1041,
+        1064
+      ],
+      [
+        "src/flask/helpers.py",
+        195,
+        218
+      ],
+      [
+        "tests/test_helpers.py",
+        110,
+        118
+      ]
+    ]
+  },
+  "FL12": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/wrappers.py",
+        92,
+        113
+      ],
+      [
+        "src/flask/wrappers.py",
+        119,
+        140
+      ],
+      [
+        "src/flask/wrappers.py",
+        59,
+        82
+      ],
+      [
+        "tests/test_request.py",
+        44,
+        54
+      ],
+      [
+        "src/flask/wrappers.py",
+        115,
+        117
+      ]
+    ]
+  },
+  "FL13": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/wrappers.py",
+        88,
+        90
+      ],
+      [
+        "src/flask/wrappers.py",
+        59,
+        82
+      ],
+      [
+        "src/flask/wrappers.py",
+        78,
+        86
+      ],
+      [
+        "src/flask/wrappers.py",
+        119,
+        140
+      ],
+      [
+        "src/flask/wrappers.py",
+        92,
+        113
+      ]
+    ]
+  },
+  "FL14": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/wrappers.py",
+        92,
+        113
+      ],
+      [
+        "src/flask/wrappers.py",
+        119,
+        140
+      ],
+      [
+        "src/flask/wrappers.py",
+        59,
+        82
+      ],
+      [
+        "src/flask/helpers.py",
+        407,
+        430
+      ],
+      [
+        "tests/test_request.py",
+        25,
+        48
+      ]
+    ]
+  },
+  "FL15": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/testing.py",
+        135,
+        158
+      ],
+      [
+        "src/flask/testing.py",
+        173,
+        183
+      ],
+      [
+        "src/flask/testing.py",
+        154,
+        177
+      ],
+      [
+        "src/flask/sessions.py",
+        247,
+        261
+      ],
+      [
+        "src/flask/sessions.py",
+        189,
+        199
+      ]
+    ]
+  },
+  "FL16": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/sessions.py",
+        189,
+        199
+      ],
+      [
+        "src/flask/sessions.py",
+        247,
+        261
+      ],
+      [
+        "src/flask/sessions.py",
+        216,
+        220
+      ],
+      [
+        "src/flask/sessions.py",
+        351,
+        374
+      ],
+      [
+        "src/flask/sessions.py",
+        185,
+        187
+      ]
+    ]
+  },
+  "FL17": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/sessions.py",
+        189,
+        199
+      ],
+      [
+        "src/flask/sessions.py",
+        185,
+        187
+      ],
+      [
+        "src/flask/sessions.py",
+        201,
+        207
+      ],
+      [
+        "src/flask/sessions.py",
+        247,
+        261
+      ],
+      [
+        "src/flask/sessions.py",
+        351,
+        374
+      ]
+    ]
+  },
+  "FL18": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/test_basic.py",
+        539,
+        562
+      ],
+      [
+        "tests/test_basic.py",
+        520,
+        543
+      ],
+      [
+        "src/flask/sessions.py",
+        247,
+        261
+      ],
+      [
+        "src/flask/sessions.py",
+        389,
+        399
+      ],
+      [
+        "tests/test_basic.py",
+        581,
+        595
+      ]
+    ]
+  },
+  "FL19": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/sessions.py",
+        92,
+        94
+      ],
+      [
+        "src/flask/sessions.py",
+        35,
+        49
+      ],
+      [
+        "src/flask/sessions.py",
+        27,
+        30
+      ],
+      [
+        "src/flask/sessions.py",
+        32,
+        34
+      ],
+      [
+        "src/flask/sessions.py",
+        52,
+        73
+      ]
+    ]
+  },
+  "FL20": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/sessions.py",
+        237,
+        245
+      ],
+      [
+        "tests/test_basic.py",
+        402,
+        425
+      ],
+      [
+        "src/flask/sessions.py",
+        27,
+        30
+      ],
+      [
+        "tests/test_config.py",
+        211,
+        214
+      ],
+      [
+        "src/flask/sansio/app.py",
+        211,
+        234
+      ]
+    ]
+  },
+  "FL21": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/sansio/app.py",
+        442,
+        465
+      ],
+      [
+        "src/flask/logging.py",
+        58,
+        79
+      ],
+      [
+        "src/flask/sansio/app.py",
+        461,
+        467
+      ],
+      [
+        "src/flask/logging.py",
+        48,
+        57
+      ],
+      [
+        "tests/test_logging.py",
+        1,
+        11
+      ]
+    ]
+  },
+  "FL22": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/config.py",
+        145,
+        168
+      ],
+      [
+        "src/flask/config.py",
+        126,
+        149
+      ],
+      [
+        "tests/test_config.py",
+        69,
+        76
+      ],
+      [
+        "tests/test_config.py",
+        48,
+        66
+      ],
+      [
+        "src/flask/cli.py",
+        763,
+        771
+      ]
+    ]
+  },
+  "FL23": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "src/flask/config.py",
+        94,
+        100
+      ],
+      [
+        "src/flask/config.py",
+        126,
+        149
+      ],
+      [
+        "src/flask/cli.py",
+        582,
+        598
+      ],
+      [
+        "src/flask/config.py",
+        88,
+        93
+      ],
+      [
+        "src/flask/config.py",
+        46,
+        47
+      ]
+    ]
+  },
+  "FL24": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/cli.py",
+        706,
+        729
+      ],
+      [
+        "src/flask/cli.py",
+        763,
+        771
+      ],
+      [
+        "src/flask/cli.py",
+        744,
+        767
+      ],
+      [
+        "src/flask/helpers.py",
+        36,
+        48
+      ],
+      [
+        "src/flask/cli.py",
+        725,
+        748
+      ]
+    ]
+  },
+  "FL25": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/app.py",
+        603,
+        626
+      ],
+      [
+        "src/flask/cli.py",
+        909,
+        932
+      ],
+      [
+        "src/flask/app.py",
+        1326,
+        1349
+      ],
+      [
+        "src/flask/app.py",
+        1360,
+        1383
+      ],
+      [
+        "src/flask/sansio/app.py",
+        442,
+        465
+      ]
+    ]
+  },
+  "FL26": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/sansio/app.py",
+        536,
+        547
+      ],
+      [
+        "src/flask/sansio/app.py",
+        685,
+        695
+      ],
+      [
+        "src/flask/sansio/app.py",
+        764,
+        776
+      ],
+      [
+        "src/flask/sansio/app.py",
+        726,
+        738
+      ],
+      [
+        "tests/test_templating.py",
+        381,
+        391
+      ]
+    ]
+  },
+  "FL27": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.25
+    },
+    "dense": [
+      [
+        "src/flask/templating.py",
+        52,
+        56
+      ],
+      [
+        "tests/test_apps/blueprintapp/apps/frontend/__init__.py",
+        1,
+        6
+      ],
+      [
+        "tests/test_apps/blueprintapp/apps/admin/__init__.py",
+        1,
+        12
+      ],
+      [
+        "src/flask/templating.py",
+        101,
+        109
+      ],
+      [
+        "src/flask/sansio/app.py",
+        569,
+        592
+      ]
+    ]
+  },
+  "FL28": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/templating.py",
+        39,
+        44
+      ],
+      [
+        "tests/test_blueprints.py",
+        1,
+        7
+      ],
+      [
+        "src/flask/sansio/blueprints.py",
+        157,
+        173
+      ],
+      [
+        "tests/test_blueprints.py",
+        388,
+        398
+      ],
+      [
+        "src/flask/sansio/blueprints.py",
+        612,
+        622
+      ]
+    ]
+  },
+  "FL29": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.2,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "src/flask/app.py",
+        1129,
+        1152
+      ],
+      [
+        "src/flask/app.py",
+        1224,
+        1247
+      ],
+      [
+        "src/flask/ctx.py",
+        117,
+        140
+      ],
+      [
+        "src/flask/app.py",
+        1167,
+        1190
+      ],
+      [
+        "src/flask/helpers.py",
+        165,
+        188
+      ]
+    ]
+  },
+  "FL30": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/test_json.py",
+        191,
+        193
+      ],
+      [
+        "src/flask/json/__init__.py",
+        157,
+        170
+      ],
+      [
+        "src/flask/json/__init__.py",
+        66,
+        74
+      ],
+      [
+        "src/flask/json/tag.py",
+        166,
+        167
+      ],
+      [
+        "src/flask/json/__init__.py",
+        127,
+        135
+      ]
+    ]
+  },
+  "FL31": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/test_json.py",
+        39,
+        45
+      ],
+      [
+        "tests/test_json.py",
+        30,
+        36
+      ],
+      [
+        "src/flask/json/provider.py",
+        189,
+        212
+      ],
+      [
+        "src/flask/wrappers.py",
+        18,
+        41
+      ],
+      [
+        "src/flask/json/provider.py",
+        89,
+        105
+      ]
+    ]
+  },
+  "FL32": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.6666666666666666,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/app.py",
+        966,
+        978
+      ],
+      [
+        "src/flask/app.py",
+        922,
+        945
+      ],
+      [
+        "src/flask/app.py",
+        980,
+        1001
+      ],
+      [
+        "src/flask/views.py",
+        104,
+        127
+      ],
+      [
+        "src/flask/app.py",
+        904,
+        920
+      ]
+    ]
+  },
+  "FL33": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.2
+    },
+    "dense": [
+      [
+        "src/flask/helpers.py",
+        51,
+        54
+      ],
+      [
+        "src/flask/helpers.py",
+        57,
+        60
+      ],
+      [
+        "src/flask/helpers.py",
+        63,
+        86
+      ],
+      [
+        "tests/test_helpers.py",
+        264,
+        287
+      ],
+      [
+        "src/flask/helpers.py",
+        120,
+        143
+      ]
+    ]
+  },
+  "FL34": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/wrappers.py",
+        59,
+        82
+      ],
+      [
+        "src/flask/wrappers.py",
+        92,
+        113
+      ],
+      [
+        "src/flask/helpers.py",
+        63,
+        86
+      ],
+      [
+        "tests/test_helpers.py",
+        237,
+        248
+      ],
+      [
+        "tests/test_request.py",
+        9,
+        22
+      ]
+    ]
+  },
+  "FL35": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "tests/test_views.py",
+        155,
+        168
+      ],
+      [
+        "tests/test_views.py",
+        141,
+        152
+      ],
+      [
+        "src/flask/views.py",
+        182,
+        191
+      ],
+      [
+        "src/flask/views.py",
+        138,
+        161
+      ],
+      [
+        "tests/test_views.py",
+        226,
+        242
+      ]
+    ]
+  },
+  "FL36": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/sansio/app.py",
+        549,
+        560
+      ],
+      [
+        "src/flask/cli.py",
+        20,
+        36
+      ],
+      [
+        "src/flask/sansio/scaffold.py",
+        478,
+        484
+      ],
+      [
+        "src/flask/app.py",
+        546,
+        569
+      ],
+      [
+        "src/flask/app.py",
+        603,
+        626
+      ]
+    ]
+  },
+  "FL37": {
+    "repo": "flask",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/flask/helpers.py",
+        371,
+        391
+      ],
+      [
+        "src/flask/helpers.py",
+        352,
+        375
+      ],
+      [
+        "tests/test_basic.py",
+        645,
+        668
+      ],
+      [
+        "tests/test_basic.py",
+        626,
+        649
+      ],
+      [
+        "tests/test_basic.py",
+        664,
+        685
+      ]
+    ]
+  },
+  "FL38": {
+    "repo": "flask",
+    "metrics": {},
+    "dense": [
+      [
+        "src/flask/app.py",
+        497,
+        504
+      ],
+      [
+        "src/flask/wrappers.py",
+        92,
+        113
+      ],
+      [
+        "src/flask/debughelpers.py",
+        57,
+        78
+      ],
+      [
+        "src/flask/debughelpers.py",
+        50,
+        56
+      ],
+      [
+        "src/flask/wrappers.py",
+        59,
+        82
+      ]
+    ]
+  },
+  "RQ01": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.2
+    },
+    "dense": [
+      [
+        "tests/test_requests.py",
+        289,
+        294
+      ],
+      [
+        "tests/test_requests.py",
+        303,
+        308
+      ],
+      [
+        "tests/test_requests.py",
+        274,
+        280
+      ],
+      [
+        "tests/test_requests.py",
+        212,
+        216
+      ],
+      [
+        "src/requests/api.py",
+        88,
+        100
+      ]
+    ]
+  },
+  "RQ02": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "src/requests/sessions.py",
+        106,
+        106
+      ],
+      [
+        "src/requests/sessions.py",
+        819,
+        831
+      ],
+      [
+        "tests/test_requests.py",
+        1723,
+        1728
+      ],
+      [
+        "HISTORY.md",
+        1825,
+        1848
+      ],
+      [
+        "src/requests/sessions.py",
+        356,
+        379
+      ]
+    ]
+  },
+  "RQ03": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "HISTORY.md",
+        780,
+        803
+      ],
+      [
+        "HISTORY.md",
+        58,
+        81
+      ],
+      [
+        "src/requests/adapters.py",
+        113,
+        115
+      ],
+      [
+        "tests/test_requests.py",
+        1651,
+        1673
+      ],
+      [
+        "tests/test_utils.py",
+        276,
+        277
+      ]
+    ]
+  },
+  "RQ04": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "tests/test_requests.py",
+        2840,
+        2843
+      ],
+      [
+        "src/requests/models.py",
+        494,
+        517
+      ],
+      [
+        "src/requests/models.py",
+        947,
+        970
+      ],
+      [
+        "tests/test_requests.py",
+        1973,
+        1984
+      ],
+      [
+        "tests/test_requests.py",
+        1986,
+        1998
+      ]
+    ]
+  },
+  "RQ05": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "HISTORY.md",
+        115,
+        138
+      ],
+      [
+        "src/requests/utils.py",
+        873,
+        878
+      ],
+      [
+        "tests/test_utils.py",
+        529,
+        552
+      ],
+      [
+        "HISTORY.md",
+        400,
+        423
+      ],
+      [
+        "HISTORY.md",
+        799,
+        822
+      ]
+    ]
+  },
+  "RQ06": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "HISTORY.md",
+        115,
+        138
+      ],
+      [
+        "src/requests/sessions.py",
+        127,
+        150
+      ],
+      [
+        "tests/test_requests.py",
+        1894,
+        1899
+      ],
+      [
+        "tests/test_requests.py",
+        2232,
+        2255
+      ],
+      [
+        "tests/test_requests.py",
+        1882,
+        1892
+      ]
+    ]
+  },
+  "RQ07": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        890,
+        907
+      ],
+      [
+        "src/requests/adapters.py",
+        685,
+        696
+      ],
+      [
+        "src/requests/models.py",
+        818,
+        841
+      ],
+      [
+        "src/requests/exceptions.py",
+        87,
+        88
+      ],
+      [
+        "tests/test_requests.py",
+        1493,
+        1510
+      ]
+    ]
+  },
+  "RQ08": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "src/requests/models.py",
+        799,
+        822
+      ],
+      [
+        "HISTORY.md",
+        989,
+        1012
+      ],
+      [
+        "src/requests/utils.py",
+        554,
+        568
+      ],
+      [
+        "src/requests/models.py",
+        890,
+        907
+      ],
+      [
+        "tests/test_requests.py",
+        932,
+        934
+      ]
+    ]
+  },
+  "RQ09": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/utils.py",
+        828,
+        851
+      ],
+      [
+        "tests/test_lowlevel.py",
+        273,
+        288
+      ],
+      [
+        "src/requests/utils.py",
+        854,
+        877
+      ],
+      [
+        "src/requests/utils.py",
+        873,
+        878
+      ],
+      [
+        "tests/test_utils.py",
+        529,
+        552
+      ]
+    ]
+  },
+  "RQ10": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "src/requests/hooks.py",
+        17,
+        21
+      ],
+      [
+        "tests/test_requests.py",
+        1166,
+        1175
+      ],
+      [
+        "src/requests/models.py",
+        730,
+        738
+      ],
+      [
+        "src/requests/models.py",
+        727,
+        728
+      ],
+      [
+        "src/requests/hooks.py",
+        1,
+        14
+      ]
+    ]
+  },
+  "RQ11": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "src/requests/hooks.py",
+        17,
+        21
+      ],
+      [
+        "tests/test_hooks.py",
+        10,
+        18
+      ],
+      [
+        "src/requests/hooks.py",
+        1,
+        14
+      ],
+      [
+        "tests/test_requests.py",
+        2146,
+        2153
+      ],
+      [
+        "tests/test_requests.py",
+        1177,
+        1189
+      ]
+    ]
+  },
+  "RQ12": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/test_requests.py",
+        1632,
+        1649
+      ],
+      [
+        "tests/test_requests.py",
+        1613,
+        1636
+      ],
+      [
+        "tests/test_requests.py",
+        1675,
+        1683
+      ],
+      [
+        "src/requests/adapters.py",
+        162,
+        177
+      ],
+      [
+        "tests/test_requests.py",
+        1697,
+        1708
+      ]
+    ]
+  },
+  "RQ13": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/test_testserver.py",
+        63,
+        76
+      ],
+      [
+        "src/requests/adapters.py",
+        216,
+        239
+      ],
+      [
+        "tests/test_lowlevel.py",
+        81,
+        96
+      ],
+      [
+        "src/requests/models.py",
+        1028,
+        1039
+      ],
+      [
+        "tests/test_requests.py",
+        2696,
+        2703
+      ]
+    ]
+  },
+  "RQ14": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        789,
+        797
+      ],
+      [
+        "src/requests/models.py",
+        909,
+        932
+      ],
+      [
+        "src/requests/utils.py",
+        529,
+        551
+      ],
+      [
+        "src/requests/models.py",
+        947,
+        970
+      ],
+      [
+        "src/requests/models.py",
+        966,
+        980
+      ]
+    ]
+  },
+  "RQ15": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        572,
+        586
+      ],
+      [
+        "tests/test_requests.py",
+        127,
+        130
+      ],
+      [
+        "tests/test_requests.py",
+        137,
+        141
+      ],
+      [
+        "tests/test_requests.py",
+        132,
+        135
+      ],
+      [
+        "tests/test_requests.py",
+        122,
+        125
+      ]
+    ]
+  },
+  "RQ16": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "HISTORY.md",
+        1996,
+        2012
+      ],
+      [
+        "src/requests/models.py",
+        193,
+        203
+      ],
+      [
+        "src/requests/models.py",
+        136,
+        159
+      ],
+      [
+        "tests/test_utils.py",
+        585,
+        608
+      ],
+      [
+        "src/requests/models.py",
+        551,
+        570
+      ]
+    ]
+  },
+  "RQ17": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/adapters.py",
+        628,
+        651
+      ],
+      [
+        "HISTORY.md",
+        1198,
+        1221
+      ],
+      [
+        "tests/test_requests.py",
+        2484,
+        2488
+      ],
+      [
+        "tests/test_requests.py",
+        2525,
+        2534
+      ],
+      [
+        "tests/test_requests.py",
+        2536,
+        2544
+      ]
+    ]
+  },
+  "RQ18": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        610,
+        628
+      ],
+      [
+        "src/requests/models.py",
+        334,
+        349
+      ],
+      [
+        "src/requests/cookies.py",
+        521,
+        539
+      ],
+      [
+        "src/requests/cookies.py",
+        140,
+        148
+      ],
+      [
+        "src/requests/cookies.py",
+        23,
+        34
+      ]
+    ]
+  },
+  "RQ19": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "HISTORY.md",
+        1749,
+        1772
+      ],
+      [
+        "src/requests/sessions.py",
+        273,
+        280
+      ],
+      [
+        "src/requests/sessions.py",
+        106,
+        106
+      ],
+      [
+        "src/requests/sessions.py",
+        1,
+        24
+      ],
+      [
+        "src/requests/sessions.py",
+        107,
+        125
+      ]
+    ]
+  },
+  "RQ20": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        982,
+        997
+      ],
+      [
+        "src/requests/models.py",
+        658,
+        681
+      ],
+      [
+        "src/requests/utils.py",
+        923,
+        938
+      ],
+      [
+        "HISTORY.md",
+        1844,
+        1867
+      ],
+      [
+        "src/requests/models.py",
+        769,
+        774
+      ]
+    ]
+  },
+  "RQ21": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "src/requests/models.py",
+        789,
+        797
+      ],
+      [
+        "src/requests/models.py",
+        909,
+        932
+      ],
+      [
+        "src/requests/utils.py",
+        581,
+        604
+      ],
+      [
+        "HISTORY.md",
+        1673,
+        1696
+      ],
+      [
+        "src/requests/models.py",
+        928,
+        945
+      ]
+    ]
+  },
+  "RQ22": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        677,
+        700
+      ],
+      [
+        "src/requests/sessions.py",
+        692,
+        715
+      ],
+      [
+        "src/requests/models.py",
+        696,
+        703
+      ],
+      [
+        "src/requests/sessions.py",
+        39,
+        60
+      ],
+      [
+        "src/requests/sessions.py",
+        538,
+        561
+      ]
+    ]
+  },
+  "RQ23": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.2
+    },
+    "dense": [
+      [
+        "HISTORY.md",
+        1863,
+        1886
+      ],
+      [
+        "tests/test_requests.py",
+        252,
+        265
+      ],
+      [
+        "HISTORY.md",
+        1901,
+        1924
+      ],
+      [
+        "tests/test_requests.py",
+        2232,
+        2255
+      ],
+      [
+        "src/requests/sessions.py",
+        428,
+        449
+      ]
+    ]
+  },
+  "RQ24": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "HISTORY.md",
+        1749,
+        1772
+      ],
+      [
+        "HISTORY.md",
+        1863,
+        1886
+      ],
+      [
+        "HISTORY.md",
+        1635,
+        1658
+      ],
+      [
+        "HISTORY.md",
+        1236,
+        1259
+      ],
+      [
+        "src/requests/sessions.py",
+        692,
+        715
+      ]
+    ]
+  },
+  "RQ25": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        1028,
+        1039
+      ],
+      [
+        "src/requests/models.py",
+        708,
+        709
+      ],
+      [
+        "tests/test_requests.py",
+        2137,
+        2144
+      ],
+      [
+        "src/requests/models.py",
+        711,
+        717
+      ],
+      [
+        "tests/test_requests.py",
+        2187,
+        2195
+      ]
+    ]
+  },
+  "RQ26": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "src/requests/adapters.py",
+        1,
+        24
+      ],
+      [
+        "HISTORY.md",
+        1198,
+        1221
+      ],
+      [
+        "src/requests/adapters.py",
+        513,
+        521
+      ],
+      [
+        "tests/test_testserver.py",
+        156,
+        162
+      ],
+      [
+        "tests/testserver/server.py",
+        105,
+        115
+      ]
+    ]
+  },
+  "RQ27": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/test_requests.py",
+        1004,
+        1016
+      ],
+      [
+        "tests/test_requests.py",
+        985,
+        1008
+      ],
+      [
+        "src/requests/certs.py",
+        1,
+        17
+      ],
+      [
+        "src/requests/adapters.py",
+        280,
+        303
+      ],
+      [
+        "src/requests/api.py",
+        33,
+        56
+      ]
+    ]
+  },
+  "RQ28": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/test_requests.py",
+        985,
+        1008
+      ],
+      [
+        "HISTORY.md",
+        58,
+        81
+      ],
+      [
+        "HISTORY.md",
+        647,
+        670
+      ],
+      [
+        "HISTORY.md",
+        932,
+        955
+      ],
+      [
+        "HISTORY.md",
+        1179,
+        1202
+      ]
+    ]
+  },
+  "RQ29": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        125,
+        134
+      ],
+      [
+        "src/requests/models.py",
+        106,
+        129
+      ],
+      [
+        "src/requests/status_codes.py",
+        1,
+        24
+      ],
+      [
+        "tests/test_requests.py",
+        1065,
+        1070
+      ],
+      [
+        "src/requests/api.py",
+        62,
+        73
+      ]
+    ]
+  },
+  "RQ30": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/test_requests.py",
+        2484,
+        2488
+      ],
+      [
+        "tests/test_requests.py",
+        2525,
+        2534
+      ],
+      [
+        "tests/test_requests.py",
+        2536,
+        2544
+      ],
+      [
+        "tests/test_testserver.py",
+        163,
+        165
+      ],
+      [
+        "tests/test_testserver.py",
+        152,
+        155
+      ]
+    ]
+  },
+  "RQ31": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/requests/models.py",
+        999,
+        1022
+      ],
+      [
+        "src/requests/utils.py",
+        581,
+        604
+      ],
+      [
+        "tests/test_requests.py",
+        1453,
+        1460
+      ],
+      [
+        "tests/test_requests.py",
+        1462,
+        1472
+      ],
+      [
+        "tests/test_requests.py",
+        1434,
+        1451
+      ]
+    ]
+  },
+  "RQ32": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "src/requests/models.py",
+        77,
+        83
+      ],
+      [
+        "HISTORY.md",
+        1787,
+        1810
+      ],
+      [
+        "HISTORY.md",
+        913,
+        936
+      ],
+      [
+        "HISTORY.md",
+        989,
+        1012
+      ],
+      [
+        "README.md",
+        39,
+        62
+      ]
+    ]
+  },
+  "RQ33": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "src/requests/sessions.py",
+        500,
+        523
+      ],
+      [
+        "src/requests/api.py",
+        52,
+        59
+      ],
+      [
+        "src/requests/sessions.py",
+        615,
+        624
+      ],
+      [
+        "src/requests/sessions.py",
+        356,
+        379
+      ],
+      [
+        "src/requests/sessions.py",
+        519,
+        542
+      ]
+    ]
+  },
+  "RQ34": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "HISTORY.md",
+        1103,
+        1126
+      ],
+      [
+        "tests/test_requests.py",
+        2686,
+        2693
+      ],
+      [
+        "HISTORY.md",
+        989,
+        1012
+      ],
+      [
+        "src/requests/adapters.py",
+        143,
+        166
+      ],
+      [
+        "src/requests/adapters.py",
+        666,
+        689
+      ]
+    ]
+  },
+  "RQ35": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "src/requests/adapters.py",
+        143,
+        166
+      ],
+      [
+        "tests/test_requests.py",
+        2686,
+        2693
+      ],
+      [
+        "src/requests/adapters.py",
+        178,
+        198
+      ],
+      [
+        "src/requests/adapters.py",
+        162,
+        177
+      ],
+      [
+        "HISTORY.md",
+        1103,
+        1126
+      ]
+    ]
+  },
+  "RQ36": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "tests/test_requests.py",
+        296,
+        301
+      ],
+      [
+        "src/requests/sessions.py",
+        333,
+        353
+      ],
+      [
+        "tests/test_requests.py",
+        850,
+        870
+      ],
+      [
+        "tests/test_requests.py",
+        310,
+        325
+      ],
+      [
+        "tests/test_requests.py",
+        282,
+        287
+      ]
+    ]
+  },
+  "RQ37": {
+    "repo": "requests",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.2
+    },
+    "dense": [
+      [
+        "HISTORY.md",
+        609,
+        632
+      ],
+      [
+        "HISTORY.md",
+        1901,
+        1924
+      ],
+      [
+        "HISTORY.md",
+        1863,
+        1886
+      ],
+      [
+        "src/requests/sessions.py",
+        159,
+        182
+      ],
+      [
+        "src/requests/sessions.py",
+        730,
+        748
+      ]
+    ]
+  },
+  "RQ38": {
+    "repo": "requests",
+    "metrics": {},
+    "dense": [
+      [
+        "src/requests/status_codes.py",
+        39,
+        62
+      ],
+      [
+        "src/requests/adapters.py",
+        513,
+        521
+      ],
+      [
+        "src/requests/adapters.py",
+        1,
+        24
+      ],
+      [
+        "src/requests/adapters.py",
+        216,
+        239
+      ],
+      [
+        "HISTORY.md",
+        970,
+        993
+      ]
+    ]
+  },
+  "CL01": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "README.md",
+        1,
+        24
+      ],
+      [
+        "docs/faqs.md",
+        1,
+        24
+      ],
+      [
+        "src/click/decorators.py",
+        168,
+        191
+      ],
+      [
+        "src/click/decorators.py",
+        139,
+        142
+      ],
+      [
+        "examples/complex/complex/commands/cmd_init.py",
+        6,
+        13
+      ]
+    ]
+  },
+  "CL02": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/core.py",
+        862,
+        885
+      ],
+      [
+        "src/click/decorators.py",
+        168,
+        191
+      ],
+      [
+        "examples/repo/repo.py",
+        45,
+        57
+      ],
+      [
+        "examples/repo/repo.py",
+        60,
+        83
+      ],
+      [
+        "src/click/core.py",
+        2041,
+        2064
+      ]
+    ]
+  },
+  "CL03": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        824,
+        840
+      ],
+      [
+        "src/click/core.py",
+        2268,
+        2286
+      ],
+      [
+        "src/click/parser.py",
+        39,
+        51
+      ],
+      [
+        "src/click/core.py",
+        2912,
+        2926
+      ],
+      [
+        "src/click/core.py",
+        3017,
+        3033
+      ]
+    ]
+  },
+  "CL04": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/types.py",
+        664,
+        680
+      ],
+      [
+        "src/click/types.py",
+        210,
+        227
+      ],
+      [
+        "src/click/types.py",
+        181,
+        192
+      ],
+      [
+        "src/click/types.py",
+        682,
+        683
+      ],
+      [
+        "src/click/types.py",
+        198,
+        201
+      ]
+    ]
+  },
+  "CL05": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/shell_completion.py",
+        337,
+        339
+      ],
+      [
+        "src/click/shell_completion.py",
+        323,
+        335
+      ],
+      [
+        "src/click/types.py",
+        814,
+        828
+      ],
+      [
+        "tests/test_shell_completion.py",
+        323,
+        327
+      ],
+      [
+        "src/click/shell_completion.py",
+        298,
+        303
+      ]
+    ]
+  },
+  "CL06": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "src/click/types.py",
+        491,
+        503
+      ],
+      [
+        "src/click/types.py",
+        601,
+        607
+      ],
+      [
+        "src/click/types.py",
+        584,
+        600
+      ],
+      [
+        "src/click/types.py",
+        547,
+        555
+      ],
+      [
+        "src/click/types.py",
+        636,
+        649
+      ]
+    ]
+  },
+  "CL07": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/test_testing.py",
+        363,
+        368
+      ],
+      [
+        "tests/test_testing.py",
+        152,
+        160
+      ],
+      [
+        "tests/test_basic.py",
+        553,
+        574
+      ],
+      [
+        "tests/test_testing.py",
+        344,
+        367
+      ],
+      [
+        "tests/test_testing.py",
+        225,
+        242
+      ]
+    ]
+  },
+  "CL08": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/shell_completion.py",
+        265,
+        275
+      ],
+      [
+        "tests/test_shell_completion.py",
+        18,
+        20
+      ],
+      [
+        "src/click/types.py",
+        145,
+        160
+      ],
+      [
+        "src/click/shell_completion.py",
+        111,
+        134
+      ],
+      [
+        "src/click/shell_completion.py",
+        341,
+        351
+      ]
+    ]
+  },
+  "CL09": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/shell_completion.py",
+        375,
+        376
+      ],
+      [
+        "src/click/shell_completion.py",
+        357,
+        362
+      ],
+      [
+        "src/click/shell_completion.py",
+        363,
+        373
+      ],
+      [
+        "src/click/shell_completion.py",
+        353,
+        354
+      ],
+      [
+        "src/click/shell_completion.py",
+        130,
+        153
+      ]
+    ]
+  },
+  "CL10": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/testing.py",
+        536,
+        559
+      ],
+      [
+        "docs/testing.md",
+        115,
+        138
+      ],
+      [
+        "src/click/testing.py",
+        555,
+        565
+      ],
+      [
+        "docs/testing.md",
+        134,
+        157
+      ],
+      [
+        "tests/test_testing.py",
+        435,
+        440
+      ]
+    ]
+  },
+  "CL11": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        2348,
+        2357
+      ],
+      [
+        "src/click/types.py",
+        102,
+        124
+      ],
+      [
+        "src/click/exceptions.py",
+        179,
+        198
+      ],
+      [
+        "src/click/exceptions.py",
+        137,
+        148
+      ],
+      [
+        "tests/test_arguments.py",
+        258,
+        264
+      ]
+    ]
+  },
+  "CL12": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "docs/testing.md",
+        96,
+        119
+      ],
+      [
+        "docs/testing.md",
+        58,
+        81
+      ],
+      [
+        "docs/testing.md",
+        77,
+        100
+      ],
+      [
+        "src/click/testing.py",
+        225,
+        246
+      ],
+      [
+        "src/click/testing.py",
+        518,
+        534
+      ]
+    ]
+  },
+  "CL13": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        710,
+        718
+      ],
+      [
+        "src/click/core.py",
+        571,
+        594
+      ],
+      [
+        "src/click/core.py",
+        612,
+        619
+      ],
+      [
+        "src/click/core.py",
+        491,
+        514
+      ],
+      [
+        "src/click/core.py",
+        600,
+        610
+      ]
+    ]
+  },
+  "CL14": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/core.py",
+        1690,
+        1713
+      ],
+      [
+        "src/click/core.py",
+        1728,
+        1733
+      ],
+      [
+        "src/click/core.py",
+        1796,
+        1819
+      ],
+      [
+        "examples/completion/completion.py",
+        31,
+        33
+      ],
+      [
+        "src/click/core.py",
+        1479,
+        1502
+      ]
+    ]
+  },
+  "CL15": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/utils.py",
+        468,
+        491
+      ],
+      [
+        "src/click/utils.py",
+        449,
+        472
+      ],
+      [
+        "src/click/utils.py",
+        487,
+        495
+      ],
+      [
+        "src/click/testing.py",
+        536,
+        559
+      ],
+      [
+        "examples/complex/complex/cli.py",
+        11,
+        13
+      ]
+    ]
+  },
+  "CL16": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/decorators.py",
+        440,
+        463
+      ],
+      [
+        "tests/typing/typing_version_option.py",
+        10,
+        13
+      ],
+      [
+        "src/click/decorators.py",
+        421,
+        444
+      ],
+      [
+        "src/click/core.py",
+        862,
+        885
+      ],
+      [
+        "tests/typing/typing_version_option.py",
+        14,
+        16
+      ]
+    ]
+  },
+  "CL17": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        386,
+        409
+      ],
+      [
+        "src/click/decorators.py",
+        527,
+        550
+      ],
+      [
+        "src/click/core.py",
+        1024,
+        1047
+      ],
+      [
+        "src/click/core.py",
+        2503,
+        2526
+      ],
+      [
+        "tests/test_commands.py",
+        367,
+        390
+      ]
+    ]
+  },
+  "CL18": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/test_formatting.py",
+        122,
+        142
+      ],
+      [
+        "tests/test_formatting.py",
+        4,
+        27
+      ],
+      [
+        "src/click/core.py",
+        862,
+        885
+      ],
+      [
+        "src/click/formatting.py",
+        104,
+        115
+      ],
+      [
+        "tests/test_formatting.py",
+        299,
+        316
+      ]
+    ]
+  },
+  "CL19": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        1690,
+        1713
+      ],
+      [
+        "src/click/core.py",
+        1728,
+        1733
+      ],
+      [
+        "src/click/core.py",
+        1709,
+        1732
+      ],
+      [
+        "src/click/core.py",
+        1796,
+        1819
+      ],
+      [
+        "src/click/core.py",
+        1551,
+        1559
+      ]
+    ]
+  },
+  "CL20": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/core.py",
+        1918,
+        1933
+      ],
+      [
+        "src/click/core.py",
+        1948,
+        1963
+      ],
+      [
+        "tests/test_commands.py",
+        274,
+        291
+      ],
+      [
+        "examples/aliases/aliases.py",
+        125,
+        129
+      ],
+      [
+        "examples/complex/complex/commands/cmd_status.py",
+        1,
+        5
+      ]
+    ]
+  },
+  "CL21": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/decorators.py",
+        380,
+        401
+      ],
+      [
+        "src/click/core.py",
+        2484,
+        2507
+      ],
+      [
+        "src/click/core.py",
+        2465,
+        2488
+      ],
+      [
+        "docs/options.md",
+        419,
+        442
+      ],
+      [
+        "src/click/core.py",
+        2928,
+        2951
+      ]
+    ]
+  },
+  "CL22": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/decorators.py",
+        440,
+        463
+      ],
+      [
+        "src/click/termui.py",
+        194,
+        217
+      ],
+      [
+        "src/click/termui.py",
+        213,
+        236
+      ],
+      [
+        "src/click/core.py",
+        2465,
+        2488
+      ],
+      [
+        "examples/repo/repo.py",
+        45,
+        57
+      ]
+    ]
+  },
+  "CL23": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        659,
+        666
+      ],
+      [
+        "src/click/decorators.py",
+        51,
+        74
+      ],
+      [
+        "src/click/decorators.py",
+        70,
+        93
+      ],
+      [
+        "src/click/decorators.py",
+        39,
+        48
+      ],
+      [
+        "src/click/core.py",
+        1449,
+        1450
+      ]
+    ]
+  },
+  "CL24": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/types.py",
+        288,
+        306
+      ],
+      [
+        "src/click/core.py",
+        386,
+        409
+      ],
+      [
+        "src/click/parser.py",
+        121,
+        125
+      ],
+      [
+        "src/click/types.py",
+        270,
+        286
+      ],
+      [
+        "tests/test_shell_completion.py",
+        221,
+        234
+      ]
+    ]
+  },
+  "CL25": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.3333333333333333,
+      "mrr": 0.25
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        142,
+        165
+      ],
+      [
+        "tests/test_basic.py",
+        409,
+        432
+      ],
+      [
+        "tests/test_basic.py",
+        428,
+        433
+      ],
+      [
+        "src/click/types.py",
+        288,
+        306
+      ],
+      [
+        "src/click/core.py",
+        2307,
+        2330
+      ]
+    ]
+  },
+  "CL26": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/utils.py",
+        468,
+        491
+      ],
+      [
+        "src/click/utils.py",
+        449,
+        472
+      ],
+      [
+        "src/click/_winconsole.py",
+        194,
+        194
+      ],
+      [
+        "src/click/utils.py",
+        487,
+        495
+      ],
+      [
+        "src/click/_termui_impl.py",
+        682,
+        705
+      ]
+    ]
+  },
+  "CL27": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "src/click/utils.py",
+        109,
+        115
+      ],
+      [
+        "src/click/types.py",
+        710,
+        733
+      ],
+      [
+        "src/click/types.py",
+        762,
+        769
+      ],
+      [
+        "src/click/utils.py",
+        151,
+        167
+      ],
+      [
+        "src/click/utils.py",
+        181,
+        182
+      ]
+    ]
+  },
+  "CL28": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/core.py",
+        2503,
+        2526
+      ],
+      [
+        "src/click/core.py",
+        824,
+        840
+      ],
+      [
+        "src/click/core.py",
+        2465,
+        2488
+      ],
+      [
+        "tests/test_options.py",
+        274,
+        283
+      ],
+      [
+        "src/click/core.py",
+        225,
+        248
+      ]
+    ]
+  },
+  "CL29": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "src/click/decorators.py",
+        527,
+        550
+      ],
+      [
+        "src/click/core.py",
+        843,
+        866
+      ],
+      [
+        "src/click/core.py",
+        386,
+        409
+      ],
+      [
+        "src/click/core.py",
+        206,
+        229
+      ],
+      [
+        "src/click/core.py",
+        367,
+        390
+      ]
+    ]
+  },
+  "CL30": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/core.py",
+        590,
+        598
+      ],
+      [
+        "examples/aliases/aliases.py",
+        125,
+        129
+      ],
+      [
+        "src/click/core.py",
+        997,
+        1003
+      ],
+      [
+        "examples/aliases/aliases.py",
+        10,
+        12
+      ],
+      [
+        "src/click/utils.py",
+        523,
+        546
+      ]
+    ]
+  },
+  "CL31": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/testing.py",
+        518,
+        534
+      ],
+      [
+        "src/click/testing.py",
+        225,
+        246
+      ],
+      [
+        "src/click/testing.py",
+        442,
+        465
+      ],
+      [
+        "tests/test_testing.py",
+        187,
+        206
+      ],
+      [
+        "tests/test_testing.py",
+        363,
+        368
+      ]
+    ]
+  },
+  "CL32": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/core.py",
+        678,
+        696
+      ],
+      [
+        "src/click/core.py",
+        2227,
+        2230
+      ],
+      [
+        "src/click/core.py",
+        2907,
+        2910
+      ],
+      [
+        "src/click/globals.py",
+        20,
+        41
+      ],
+      [
+        "src/click/core.py",
+        2222,
+        2225
+      ]
+    ]
+  },
+  "CL33": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/test_utils.py",
+        493,
+        506
+      ],
+      [
+        "src/click/types.py",
+        835,
+        858
+      ],
+      [
+        "docs/options.md",
+        400,
+        423
+      ],
+      [
+        "src/click/types.py",
+        889,
+        897
+      ],
+      [
+        "examples/complex/complex/cli.py",
+        48,
+        60
+      ]
+    ]
+  },
+  "CL34": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/shell_completion.py",
+        357,
+        362
+      ],
+      [
+        "src/click/shell_completion.py",
+        363,
+        373
+      ],
+      [
+        "src/click/shell_completion.py",
+        375,
+        376
+      ],
+      [
+        "src/click/shell_completion.py",
+        402,
+        413
+      ],
+      [
+        "src/click/shell_completion.py",
+        149,
+        172
+      ]
+    ]
+  },
+  "CL35": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "src/click/termui.py",
+        487,
+        498
+      ],
+      [
+        "src/click/types.py",
+        790,
+        812
+      ],
+      [
+        "src/click/utils.py",
+        241,
+        264
+      ],
+      [
+        "src/click/utils.py",
+        317,
+        322
+      ],
+      [
+        "src/click/testing.py",
+        35,
+        39
+      ]
+    ]
+  },
+  "CL36": {
+    "repo": "click",
+    "metrics": {},
+    "dense": [
+      [
+        "src/click/termui.py",
+        718,
+        741
+      ],
+      [
+        "src/click/_termui_impl.py",
+        567,
+        579
+      ],
+      [
+        "src/click/_termui_impl.py",
+        554,
+        554
+      ],
+      [
+        "src/click/_termui_impl.py",
+        555,
+        565
+      ],
+      [
+        "src/click/_termui_impl.py",
+        600,
+        605
+      ]
+    ]
+  },
+  "CL37": {
+    "repo": "click",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "src/click/termui.py",
+        194,
+        217
+      ],
+      [
+        "src/click/termui.py",
+        83,
+        106
+      ],
+      [
+        "src/click/core.py",
+        2928,
+        2951
+      ],
+      [
+        "src/click/termui.py",
+        159,
+        182
+      ],
+      [
+        "src/click/core.py",
+        2484,
+        2507
+      ]
+    ]
+  },
+  "ST01": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "starlette/middleware/cors.py",
+        169,
+        172
+      ],
+      [
+        "starlette/middleware/cors.py",
+        104,
+        127
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        190,
+        209
+      ],
+      [
+        "starlette/middleware/cors.py",
+        95,
+        102
+      ],
+      [
+        "docs/middleware.md",
+        39,
+        62
+      ]
+    ]
+  },
+  "ST02": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/middleware/test_cors.py",
+        190,
+        209
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        212,
+        235
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        171,
+        194
+      ],
+      [
+        "docs/middleware.md",
+        77,
+        100
+      ],
+      [
+        "docs/middleware.md",
+        58,
+        81
+      ]
+    ]
+  },
+  "ST03": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "tests/middleware/test_cors.py",
+        190,
+        209
+      ],
+      [
+        "starlette/middleware/cors.py",
+        104,
+        127
+      ],
+      [
+        "starlette/middleware/cors.py",
+        75,
+        93
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        171,
+        194
+      ],
+      [
+        "starlette/middleware/cors.py",
+        123,
+        140
+      ]
+    ]
+  },
+  "ST04": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "starlette/middleware/base.py",
+        20,
+        27
+      ],
+      [
+        "docs/responses.md",
+        39,
+        62
+      ],
+      [
+        "docs/middleware.md",
+        77,
+        100
+      ],
+      [
+        "docs/release-notes.md",
+        685,
+        708
+      ],
+      [
+        "tests/test_responses.py",
+        480,
+        486
+      ]
+    ]
+  },
+  "ST05": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/middleware/test_cors.py",
+        300,
+        323
+      ],
+      [
+        "starlette/middleware/cors.py",
+        95,
+        102
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        372,
+        395
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        338,
+        361
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        391,
+        404
+      ]
+    ]
+  },
+  "ST06": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "starlette/middleware/trustedhost.py",
+        13,
+        29
+      ],
+      [
+        "starlette/middleware/trustedhost.py",
+        50,
+        60
+      ],
+      [
+        "docs/middleware.md",
+        172,
+        195
+      ],
+      [
+        "docs/middleware.md",
+        191,
+        214
+      ],
+      [
+        "tests/middleware/test_trusted_host.py",
+        32,
+        35
+      ]
+    ]
+  },
+  "ST07": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/middleware/test_trusted_host.py",
+        32,
+        35
+      ],
+      [
+        "starlette/middleware/trustedhost.py",
+        13,
+        29
+      ],
+      [
+        "docs/middleware.md",
+        172,
+        195
+      ],
+      [
+        "docs/middleware.md",
+        20,
+        43
+      ],
+      [
+        "starlette/middleware/trustedhost.py",
+        50,
+        60
+      ]
+    ]
+  },
+  "ST08": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/middleware/httpsredirect.py",
+        10,
+        19
+      ],
+      [
+        "docs/middleware.md",
+        153,
+        176
+      ],
+      [
+        "starlette/middleware/httpsredirect.py",
+        6,
+        6
+      ],
+      [
+        "docs/middleware.md",
+        20,
+        43
+      ],
+      [
+        "tests/middleware/test_https_redirect.py",
+        10,
+        33
+      ]
+    ]
+  },
+  "ST09": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "docs/release-notes.md",
+        685,
+        708
+      ],
+      [
+        "starlette/status.py",
+        20,
+        43
+      ],
+      [
+        "docs/release-notes.md",
+        457,
+        480
+      ],
+      [
+        "docs/contributing.md",
+        134,
+        157
+      ],
+      [
+        "docs/contributing.md",
+        153,
+        170
+      ]
+    ]
+  },
+  "ST10": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "starlette/background.py",
+        40,
+        42
+      ],
+      [
+        "starlette/background.py",
+        25,
+        29
+      ],
+      [
+        "docs/background.md",
+        1,
+        24
+      ],
+      [
+        "tests/test_background.py",
+        28,
+        44
+      ],
+      [
+        "starlette/background.py",
+        19,
+        23
+      ]
+    ]
+  },
+  "ST11": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/background.py",
+        36,
+        38
+      ],
+      [
+        "starlette/background.py",
+        40,
+        42
+      ],
+      [
+        "starlette/background.py",
+        33,
+        34
+      ],
+      [
+        "docs/background.md",
+        39,
+        62
+      ],
+      [
+        "starlette/background.py",
+        25,
+        29
+      ]
+    ]
+  },
+  "ST12": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "docs/release-notes.md",
+        191,
+        214
+      ],
+      [
+        "tests/test_responses.py",
+        211,
+        234
+      ],
+      [
+        "docs/background.md",
+        1,
+        24
+      ],
+      [
+        "tests/test_background.py",
+        68,
+        89
+      ],
+      [
+        "tests/test_responses.py",
+        99,
+        122
+      ]
+    ]
+  },
+  "ST13": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/convertors.py",
+        26,
+        30
+      ],
+      [
+        "starlette/convertors.py",
+        88,
+        89
+      ],
+      [
+        "starlette/convertors.py",
+        39,
+        40
+      ],
+      [
+        "starlette/requests.py",
+        183,
+        188
+      ],
+      [
+        "starlette/datastructures.py",
+        51,
+        70
+      ]
+    ]
+  },
+  "ST14": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/convertors.py",
+        88,
+        89
+      ],
+      [
+        "starlette/schemas.py",
+        88,
+        95
+      ],
+      [
+        "tests/test_convertors.py",
+        76,
+        96
+      ],
+      [
+        "docs/routing.md",
+        58,
+        81
+      ],
+      [
+        "starlette/convertors.py",
+        39,
+        40
+      ]
+    ]
+  },
+  "ST15": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "starlette/convertors.py",
+        88,
+        89
+      ],
+      [
+        "docs/middleware.md",
+        856,
+        879
+      ],
+      [
+        "starlette/schemas.py",
+        88,
+        95
+      ],
+      [
+        "starlette/convertors.py",
+        72,
+        73
+      ],
+      [
+        "tests/middleware/test_base.py",
+        198,
+        199
+      ]
+    ]
+  },
+  "ST16": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/convertors.py",
+        61,
+        66
+      ],
+      [
+        "tests/test_routing.py",
+        87,
+        89
+      ],
+      [
+        "tests/test_convertors.py",
+        62,
+        73
+      ],
+      [
+        "tests/test_routing.py",
+        225,
+        248
+      ],
+      [
+        "docs/release-notes.md",
+        495,
+        518
+      ]
+    ]
+  },
+  "ST17": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "dense": [
+      [
+        "tests/test_responses.py",
+        545,
+        551
+      ],
+      [
+        "starlette/responses.py",
+        76,
+        83
+      ],
+      [
+        "docs/responses.md",
+        58,
+        81
+      ],
+      [
+        "starlette/responses.py",
+        50,
+        55
+      ],
+      [
+        "docs/responses.md",
+        1,
+        24
+      ]
+    ]
+  },
+  "ST18": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/middleware/test_base.py",
+        800,
+        818
+      ],
+      [
+        "tests/test_responses.py",
+        522,
+        528
+      ],
+      [
+        "docs/release-notes.md",
+        571,
+        594
+      ],
+      [
+        "tests/test_responses.py",
+        531,
+        535
+      ],
+      [
+        "tests/middleware/test_cors.py",
+        190,
+        209
+      ]
+    ]
+  },
+  "ST19": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/responses.py",
+        192,
+        199
+      ],
+      [
+        "docs/responses.md",
+        96,
+        119
+      ],
+      [
+        "docs/responses.md",
+        77,
+        100
+      ],
+      [
+        "docs/release-notes.md",
+        571,
+        594
+      ],
+      [
+        "docs/responses.md",
+        115,
+        138
+      ]
+    ]
+  },
+  "ST20": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "starlette/responses.py",
+        192,
+        199
+      ],
+      [
+        "starlette/responses.py",
+        179,
+        181
+      ],
+      [
+        "docs/responses.md",
+        96,
+        119
+      ],
+      [
+        "docs/release-notes.md",
+        571,
+        594
+      ],
+      [
+        "starlette/responses.py",
+        182,
+        190
+      ]
+    ]
+  },
+  "ST21": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/responses.py",
+        202,
+        202
+      ],
+      [
+        "docs/responses.md",
+        115,
+        138
+      ],
+      [
+        "docs/release-notes.md",
+        685,
+        708
+      ],
+      [
+        "docs/middleware.md",
+        476,
+        499
+      ],
+      [
+        "starlette/responses.py",
+        203,
+        211
+      ]
+    ]
+  },
+  "ST22": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "starlette/responses.py",
+        220,
+        222
+      ],
+      [
+        "tests/test_responses.py",
+        152,
+        166
+      ],
+      [
+        "tests/test_responses.py",
+        127,
+        149
+      ],
+      [
+        "tests/test_responses.py",
+        169,
+        183
+      ],
+      [
+        "docs/responses.md",
+        134,
+        157
+      ]
+    ]
+  },
+  "ST23": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/test_responses.py",
+        574,
+        578
+      ],
+      [
+        "docs/release-notes.md",
+        229,
+        252
+      ],
+      [
+        "tests/test_responses.py",
+        565,
+        571
+      ],
+      [
+        "docs/responses.md",
+        191,
+        199
+      ],
+      [
+        "starlette/middleware/base.py",
+        195,
+        195
+      ]
+    ]
+  },
+  "ST24": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333
+    },
+    "dense": [
+      [
+        "tests/test_responses.py",
+        614,
+        623
+      ],
+      [
+        "starlette/responses.py",
+        240,
+        244
+      ],
+      [
+        "starlette/requests.py",
+        219,
+        237
+      ],
+      [
+        "starlette/middleware/base.py",
+        72,
+        93
+      ],
+      [
+        "docs/requests.md",
+        96,
+        119
+      ]
+    ]
+  },
+  "ST25": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 0.5,
+      "mrr": 0.2
+    },
+    "dense": [
+      [
+        "docs/requests.md",
+        77,
+        100
+      ],
+      [
+        "tests/test_exceptions.py",
+        46,
+        48
+      ],
+      [
+        "docs/requests.md",
+        58,
+        81
+      ],
+      [
+        "tests/test_requests.py",
+        82,
+        98
+      ],
+      [
+        "starlette/requests.py",
+        239,
+        245
+      ]
+    ]
+  },
+  "ST26": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "docs/middleware.md",
+        533,
+        556
+      ],
+      [
+        "docs/responses.md",
+        191,
+        199
+      ],
+      [
+        "docs/requests.md",
+        96,
+        119
+      ],
+      [
+        "starlette/responses.py",
+        402,
+        418
+      ],
+      [
+        "starlette/responses.py",
+        439,
+        453
+      ]
+    ]
+  },
+  "ST27": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.25
+    },
+    "dense": [
+      [
+        "docs/requests.md",
+        115,
+        138
+      ],
+      [
+        "starlette/requests.py",
+        288,
+        297
+      ],
+      [
+        "tests/test_formparsers.py",
+        128,
+        148
+      ],
+      [
+        "starlette/requests.py",
+        253,
+        276
+      ],
+      [
+        "docs/requests.md",
+        153,
+        176
+      ]
+    ]
+  },
+  "ST28": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "docs/release-notes.md",
+        571,
+        594
+      ],
+      [
+        "docs/release-notes.md",
+        153,
+        176
+      ],
+      [
+        "tests/test_formparsers.py",
+        416,
+        429
+      ],
+      [
+        "docs/release-notes.md",
+        134,
+        157
+      ],
+      [
+        "starlette/requests.py",
+        1,
+        24
+      ]
+    ]
+  },
+  "ST29": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/requests.py",
+        272,
+        286
+      ],
+      [
+        "docs/release-notes.md",
+        153,
+        176
+      ],
+      [
+        "starlette/requests.py",
+        253,
+        276
+      ],
+      [
+        "tests/test_formparsers.py",
+        416,
+        429
+      ],
+      [
+        "starlette/formparsers.py",
+        226,
+        249
+      ]
+    ]
+  },
+  "ST30": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0
+    },
+    "dense": [
+      [
+        "tests/middleware/test_session.py",
+        140,
+        156
+      ],
+      [
+        "tests/test_requests.py",
+        428,
+        450
+      ],
+      [
+        "docs/middleware.md",
+        115,
+        138
+      ],
+      [
+        "docs/requests.md",
+        58,
+        81
+      ],
+      [
+        "tests/test_requests.py",
+        318,
+        334
+      ]
+    ]
+  },
+  "ST31": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "docs/middleware.md",
+        115,
+        138
+      ],
+      [
+        "docs/responses.md",
+        39,
+        62
+      ],
+      [
+        "tests/middleware/test_session.py",
+        181,
+        200
+      ],
+      [
+        "tests/middleware/test_session.py",
+        122,
+        137
+      ],
+      [
+        "tests/test_responses.py",
+        449,
+        458
+      ]
+    ]
+  },
+  "ST32": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.2
+    },
+    "dense": [
+      [
+        "docs/middleware.md",
+        115,
+        138
+      ],
+      [
+        "tests/test_responses.py",
+        480,
+        486
+      ],
+      [
+        "docs/responses.md",
+        39,
+        62
+      ],
+      [
+        "starlette/responses.py",
+        91,
+        114
+      ],
+      [
+        "starlette/middleware/sessions.py",
+        16,
+        36
+      ]
+    ]
+  },
+  "ST33": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/endpoints.py",
+        44,
+        51
+      ],
+      [
+        "docs/endpoints.md",
+        39,
+        62
+      ],
+      [
+        "docs/middleware.md",
+        305,
+        328
+      ],
+      [
+        "docs/middleware.md",
+        324,
+        347
+      ],
+      [
+        "docs/release-notes.md",
+        989,
+        1012
+      ]
+    ]
+  },
+  "ST34": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "docs/release-notes.md",
+        590,
+        613
+      ],
+      [
+        "starlette/endpoints.py",
+        44,
+        51
+      ],
+      [
+        "docs/middleware.md",
+        324,
+        347
+      ],
+      [
+        "docs/middleware.md",
+        305,
+        328
+      ],
+      [
+        "docs/middleware.md",
+        628,
+        651
+      ]
+    ]
+  },
+  "ST35": {
+    "repo": "starlette",
+    "metrics": {
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0
+    },
+    "dense": [
+      [
+        "starlette/endpoints.py",
+        106,
+        113
+      ],
+      [
+        "starlette/endpoints.py",
+        87,
+        110
+      ],
+      [
+        "docs/websockets.md",
+        39,
+        62
+      ],
+      [
+        "docs/endpoints.md",
+        58,
+        81
+      ],
+      [
+        "docs/endpoints.md",
+        39,
+        62
+      ]
+    ]
+  },
+  "ST36": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "tests/test_websockets.py",
+        240,
+        258
+      ],
+      [
+        "tests/test_endpoints.py",
+        151,
+        161
+      ],
+      [
+        "starlette/status.py",
+        77,
+        95
+      ],
+      [
+        "tests/test_websockets.py",
+        282,
+        292
+      ],
+      [
+        "starlette/endpoints.py",
+        122,
+        123
+      ]
+    ]
+  },
+  "ST37": {
+    "repo": "starlette",
+    "metrics": {},
+    "dense": [
+      [
+        "starlette/background.py",
+        40,
+        42
+      ],
+      [
+        "docs/release-notes.md",
+        191,
+        214
+      ],
+      [
+        "starlette/background.py",
+        25,
+        29
+      ],
+      [
+        "tests/test_background.py",
+        68,
+        89
+      ],
+      [
+        "docs/background.md",
+        1,
+        24
+      ]
+    ]
+  }
+}

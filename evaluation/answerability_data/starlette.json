@@ -1,0 +1,470 @@
+{
+  "repository": "https://github.com/encode/starlette",
+  "commit": "cb8f84f5284dc301ca7a31eb732b9e140769dd48",
+  "license": "BSD-3-Clause",
+  "questions": [
+    {
+      "id": "ST01",
+      "category": "cors",
+      "question": "What does CORSMiddleware treat as a preflight after finding an Origin header?",
+      "expected_answer": "It dispatches OPTIONS with Access-Control-Request-Method to preflight_response.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/middleware/cors.py",
+          "start_line": 82,
+          "end_line": 91
+        }
+      ]
+    },
+    {
+      "id": "ST02",
+      "category": "cors",
+      "question": "Which allowed origins accounted for the most preflight traffic last week?",
+      "expected_answer": "Origin matching rules do not provide traffic counts.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST03",
+      "category": "cors",
+      "question": "How is the preflight response constructed if the requested method is disallowed?",
+      "expected_answer": "The method failure is recorded and the response is plain text with status 400 listing the failures.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/middleware/cors.py",
+          "start_line": 120,
+          "end_line": 121
+        },
+        {
+          "path": "starlette/middleware/cors.py",
+          "start_line": 136,
+          "end_line": 138
+        }
+      ]
+    },
+    {
+      "id": "ST04",
+      "category": "cors",
+      "question": "What is the default preflight cache lifetime and which response header conveys it?",
+      "expected_answer": "600 seconds in Access-Control-Max-Age.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/middleware/cors.py",
+          "start_line": 24,
+          "end_line": 25
+        },
+        {
+          "path": "starlette/middleware/cors.py",
+          "start_line": 52,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "ST05",
+      "category": "cors",
+      "question": "How does the application populate allow_origin_regex from a tenant configuration service?",
+      "expected_answer": "Starlette accepts a regex but supplies no tenant service integration or its configuration.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST06",
+      "category": "middleware",
+      "question": "What happens when a trusted host matches only after adding www and redirects are enabled?",
+      "expected_answer": "The middleware prefixes the netloc with www. and sends a RedirectResponse.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/middleware/trustedhost.py",
+          "start_line": 47,
+          "end_line": 48
+        },
+        {
+          "path": "starlette/middleware/trustedhost.py",
+          "start_line": 54,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "ST07",
+      "category": "middleware",
+      "question": "Which allowed_hosts list was active when the last invalid host response occurred?",
+      "expected_answer": "The runtime configuration and request log are absent.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST08",
+      "category": "middleware",
+      "question": "How does HTTPSRedirectMiddleware rewrite a ws URL on port 80 and which status does it send?",
+      "expected_answer": "It changes ws to wss, uses the hostname without the port and sends 307.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/middleware/httpsredirect.py",
+          "start_line": 10,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "id": "ST09",
+      "category": "middleware",
+      "question": "Why did the deployment team decide to keep 307 redirects for the next release?",
+      "expected_answer": "The redirect code cannot establish the team's future intentions.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST10",
+      "category": "background",
+      "question": "How is a synchronous BackgroundTask executed and what runs the callable under the hood?",
+      "expected_answer": "BackgroundTask awaits run_in_threadpool which binds the arguments and delegates to anyio.to_thread.run_sync.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/background.py",
+          "start_line": 25,
+          "end_line": 29
+        },
+        {
+          "path": "starlette/concurrency.py",
+          "start_line": 36,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "ST11",
+      "category": "background",
+      "question": "In what order does BackgroundTasks run work added via add_task?",
+      "expected_answer": "It appends each task and awaits the tasks sequentially in list order.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/background.py",
+          "start_line": 36,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "ST12",
+      "category": "background",
+      "question": "How long does our retry queue retain a failed BackgroundTask?",
+      "expected_answer": "Starlette defines task execution but no application retry queue retention policy.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST13",
+      "category": "routing",
+      "question": "What restrictions does StringConvertor enforce when building URL components?",
+      "expected_answer": "to_string rejects slash characters and empty strings.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/convertors.py",
+          "start_line": 26,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "ST14",
+      "category": "routing",
+      "question": "Where does register_url_convertor place a custom converter and what happens on key reuse?",
+      "expected_answer": "It assigns into the global CONVERTOR_TYPES mapping, replacing the previous value.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/convertors.py",
+          "start_line": 79,
+          "end_line": 89
+        }
+      ]
+    },
+    {
+      "id": "ST15",
+      "category": "routing",
+      "question": "What custom converter did the production app register under the key sku?",
+      "expected_answer": "Runtime registration by a downstream app is not specified.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST16",
+      "category": "routing",
+      "question": "Which values does FloatConvertor reject during URL generation?",
+      "expected_answer": "Negative values, NaN and infinity are rejected by assertions.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/convertors.py",
+          "start_line": 61,
+          "end_line": 66
+        }
+      ]
+    },
+    {
+      "id": "ST17",
+      "category": "response",
+      "question": "When does a text response acquire an automatic charset parameter?",
+      "expected_answer": "When content type is populated, starts with text/ and has no charset parameter, the response adds its charset.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/responses.py",
+          "start_line": 77,
+          "end_line": 81
+        }
+      ]
+    },
+    {
+      "id": "ST18",
+      "category": "response",
+      "question": "What Content-Type values does the API gateway strip before Response.init_headers runs?",
+      "expected_answer": "The upstream gateway configuration is outside the snapshot.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST19",
+      "category": "response",
+      "question": "What does JSONResponse do about non-ASCII characters and NaN during encoding?",
+      "expected_answer": "It uses ensure_ascii=False and allow_nan=False, then encodes as UTF-8.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/responses.py",
+          "start_line": 192,
+          "end_line": 199
+        }
+      ]
+    },
+    {
+      "id": "ST20",
+      "category": "response",
+      "question": "How is the fallback serializer selected in our JSONResponse subclass when encoding fails?",
+      "expected_answer": "The framework renderer is present, but no such downstream fallback implementation is specified.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST21",
+      "category": "response",
+      "question": "Which status and body does RedirectResponse use by default?",
+      "expected_answer": "307 and an empty bytes body.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/responses.py",
+          "start_line": 202,
+          "end_line": 211
+        }
+      ]
+    },
+    {
+      "id": "ST22",
+      "category": "streaming",
+      "question": "How does StreamingResponse obtain items from a normal synchronous iterator?",
+      "expected_answer": "It wraps content with iterate_in_threadpool, which calls the next helper through AnyIO until the stop signal.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/responses.py",
+          "start_line": 231,
+          "end_line": 234
+        },
+        {
+          "path": "starlette/concurrency.py",
+          "start_line": 55,
+          "end_line": 63
+        }
+      ]
+    },
+    {
+      "id": "ST23",
+      "category": "streaming",
+      "question": "What is the proxy's configured buffering limit for StreamingResponse?",
+      "expected_answer": "The streaming adapter cannot determine reverse proxy settings.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST24",
+      "category": "request",
+      "question": "What happens when Request.stream encounters http.disconnect?",
+      "expected_answer": "It flags the request as disconnected and raises ClientDisconnect.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/requests.py",
+          "start_line": 234,
+          "end_line": 236
+        }
+      ]
+    },
+    {
+      "id": "ST25",
+      "category": "request",
+      "question": "Where is the raw body assembled and how does Request.json reuse it?",
+      "expected_answer": "body joins streamed byte chunks and caches them. json loads that body and stores the parsed object in _json.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/requests.py",
+          "start_line": 239,
+          "end_line": 245
+        },
+        {
+          "path": "starlette/requests.py",
+          "start_line": 247,
+          "end_line": 251
+        }
+      ]
+    },
+    {
+      "id": "ST26",
+      "category": "request",
+      "question": "What size limit does the web server enforce before Request.body starts reading?",
+      "expected_answer": "The ASGI server's deployment limits are not specified.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST27",
+      "category": "request",
+      "question": "Which defaults does Request._get_form use for the file count, field count and part size?",
+      "expected_answer": "1000 files, 1000 fields and 1048576 bytes per part.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/requests.py",
+          "start_line": 253,
+          "end_line": 259
+        }
+      ]
+    },
+    {
+      "id": "ST28",
+      "category": "request",
+      "question": "How does our gateway map a multipart parser HTTP 400 to an application error code?",
+      "expected_answer": "The parser exposes a status but the downstream error contract is missing.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST29",
+      "category": "request",
+      "question": "When is a MultiPartException converted into an HTTPException by the request form parser?",
+      "expected_answer": "With app in the ASGI scope it raises HTTP 400 with the exception message, otherwise it re-raises.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/requests.py",
+          "start_line": 276,
+          "end_line": 280
+        }
+      ]
+    },
+    {
+      "id": "ST30",
+      "category": "session",
+      "question": "What must be present in the scope to access request.session and how does SessionMiddleware handle a bad cookie signature?",
+      "expected_answer": "The session key must exist. A BadSignature leaves the scope with an empty session dictionary.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/requests.py",
+          "start_line": 159,
+          "end_line": 161
+        },
+        {
+          "path": "starlette/middleware/sessions.py",
+          "start_line": 46,
+          "end_line": 53
+        }
+      ]
+    },
+    {
+      "id": "ST31",
+      "category": "session",
+      "question": "Which session cookie name is used by the staging tenant that overrides the default?",
+      "expected_answer": "A configurable default does not specify the tenant's override.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST32",
+      "category": "session",
+      "question": "What default cookie name and expiration interval does SessionMiddleware configure?",
+      "expected_answer": "The cookie is named session with a max age of 14 days.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/middleware/sessions.py",
+          "start_line": 19,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "ST33",
+      "category": "endpoints",
+      "question": "How does HTTPEndpoint handle an unsupported method inside an app compared with a plain ASGI endpoint?",
+      "expected_answer": "It raises HTTPException 405 for the app or returns a plain-text 405 response for plain ASGI.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/endpoints.py",
+          "start_line": 44,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "ST34",
+      "category": "endpoints",
+      "question": "What fraction of unsupported methods hit plain ASGI endpoints in the last release?",
+      "expected_answer": "The source only describes the branches, not release metrics.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST35",
+      "category": "endpoints",
+      "question": "How does WebSocketEndpoint.decode handle malformed JSON data?",
+      "expected_answer": "It closes the socket with code WS_1003_UNSUPPORTED_DATA and raises a RuntimeError.",
+      "answerable": true,
+      "sources": [
+        {
+          "path": "starlette/endpoints.py",
+          "start_line": 106,
+          "end_line": 110
+        }
+      ]
+    },
+    {
+      "id": "ST36",
+      "category": "endpoints",
+      "question": "How long will the WebSocket client wait before reconnecting after a 1003 close?",
+      "expected_answer": "Client retry policy cannot be inferred from a server close frame.",
+      "answerable": false,
+      "sources": []
+    },
+    {
+      "id": "ST37",
+      "category": "background",
+      "question": "Which failure led the maintainers to choose sequential execution in BackgroundTasks?",
+      "expected_answer": "The loop establishes execution order, not the historical reason for the design.",
+      "answerable": false,
+      "sources": []
+    }
+  ]
+}
