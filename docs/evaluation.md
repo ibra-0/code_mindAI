@@ -1,5 +1,30 @@
 # Evaluation protocol
 
+## Exploratory chunking comparison
+
+The [paired intervals](paired_intervals.md) quantify variation across question IDs for the archived rankings. The additional [chunking runs](../results/tables/chunk_ablation.json) compare the same frozen MiniLM model and the same 30 answerable test questions. They reuse a previously examined split. Each run uses up to 24 lines per window and five lines of overlap in longer regions.
+
+| Representation | Chunks | Recall at five | Mean source characters at five | Recall at 2,000 characters |
+|---|---:|---:|---:|---:|
+| Fixed windows | 222 | 91.67% | 3,350 | 77.78% |
+| AST boundaries | 353 | 83.89% | 2,073 | 88.33% |
+| AST boundaries and symbol names | 353 | 83.89% | 1,985 | 88.33% |
+
+![Dense recall by chunk and character budget](../results/figures/chunk_ablation.png)
+
+Fixed windows retrieved longer regions at five results. After seeing the size difference we chose a 2,000-character allowance close to the AST mean. For each query, take a prefix of at most 30 ranked chunks, counting repeated source text but excluding metadata. Stop at the last complete line that fits. This is an exploratory retrieval comparison. It does not measure model tokens, generated correctness or latency. The AST advantage under this cap was 10.56 percentage points with a paired 95% interval of −1.67 to +23.33. Seven queries improved, 22 tied and one regressed. The rank-five difference was −7.78 points with an interval of −16.67 to −1.11. The two AST variants tied on recall for each question under each budget.
+
+Run the following from the repository root with the pinned model available. The local clone argument is optional.
+
+```bash
+python -m evaluation.paired_intervals
+python -m evaluation.chunk_ablation --source .cache/benchmark-repo
+python -m evaluation.plot_chunk_ablation
+tectonic output/pdf/Code_MindAI_IEEE.tex
+```
+
+For an online LaTeX editor, upload the TeX source with the chart named `chunk_ablation.png` in the same folder and select XeLaTeX. Update the author field and contribution record before submission.
+
 ## Graph retrieval experiment
 
 Does adding static neighbors to a lexical search improve coverage of the reference source lines? We compared two retrieval modes on the [pinned RealWorld repository](https://github.com/nsidnev/fastapi-realworld-example-app/tree/029eb7781c60d5f563ee8990a0cbfb79b244538c). We kept the same files, question preprocessing, workspace path names, chunk boundaries and maximum of eight chunks per question. Neither condition calls a language model. The lexical condition uses the workspace BM25 search, which differs from the older four-method experiment.

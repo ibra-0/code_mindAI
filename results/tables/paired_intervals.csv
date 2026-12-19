@@ -1,0 +1,10 @@
+split,k,method,baseline,metric,n,effect,ci_95_lower,ci_95_upper,wins,ties,losses,bootstrap_replicates,seed
+test,5,dense,hybrid,hit_rate,30,0.033333,-0.066667,0.133333,2,27,1,50000,2026
+test,5,dense,hybrid,recall,30,0.050000,-0.050000,0.166667,3,25,2,50000,2026
+test,5,dense,hybrid,mrr,30,0.071111,-0.072222,0.218889,6,19,5,50000,2026
+test,5,dense,bm25,hit_rate,30,0.200000,0.033333,0.366667,7,22,1,50000,2026
+test,5,dense,bm25,recall,30,0.261111,0.083333,0.438889,12,16,2,50000,2026
+test,5,dense,bm25,mrr,30,0.389444,0.208889,0.557222,20,8,2,50000,2026
+test,8,graph,workspace_lexical,hit_rate,30,-0.033333,-0.100000,0.000000,0,29,1,50000,2026
+test,8,graph,workspace_lexical,recall,30,0.005556,-0.083333,0.077778,3,26,1,50000,2026
+test,8,graph,workspace_lexical,mrr,30,-0.004762,-0.014286,0.000000,0,29,1,50000,2026

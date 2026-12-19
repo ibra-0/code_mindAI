@@ -14,11 +14,13 @@ def source_lines(text: str) -> list[str]:
     return lines
 
 
-def chunk_file(file: SourceFile, size: int = 24, overlap: int = 5) -> list[Chunk]:
+def chunk_file(file: SourceFile, size: int = 24, overlap: int = 5, *,
+               split_at_symbols: bool = True) -> list[Chunk]:
     if not 0 <= overlap < size:
         raise ValueError("Chunk overlap must be nonnegative and smaller than chunk size.")
     lines = source_lines(file.text)
-    symbols = python_symbols(file.text) if PurePosixPath(file.path).suffix.lower() == ".py" else []
+    use_ast = split_at_symbols and PurePosixPath(file.path).suffix.lower() == ".py"
+    symbols = python_symbols(file.text) if use_ast else []
     # Partition at symbol starts and ends. The most specific Python symbol labels each region.
     boundaries = sorted({1, len(lines) + 1, *(s.start for s in symbols), *(s.end + 1 for s in symbols)})
     chunks = []
