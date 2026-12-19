@@ -1,5 +1,12 @@
 # Team responsibilities
 
+Before submission, each student should confirm their work with a concrete decision, file and result. Record AI assistance separately. The following rows are intentionally unconfirmed.
+
+| Name | Personal work and decision | File or result verified personally | Assistance used |
+| --- | --- | --- | --- |
+| Student 1 — pending | | | |
+| Student 2 — pending | | | |
+
 | Owner | Implementation ownership | Defense and validation |
 | --- | --- | --- |
 | Student 1 | AST parsing, chunking, encoding and cache, FAISS, four retrieval methods, benchmark, metrics, and figures | Explain span recall, retrieval tradeoffs, development-only K selection, and the held-out charts |
@@ -9,6 +16,8 @@
 These are ownership assignments. Add student names and update the record after the students have personally reviewed and validated their parts.
 
 ## AI assistance record
+
+The exam preparation used [OpenAI Codex](https://openai.com/codex/) for the IEEE draft, defense deck, notes, paired bootstrap and chunking experiment. The student supplied [Claude](https://claude.ai/) feedback suggesting uncertainty estimation and an AST comparison. See the [source register](resources.md) for references and the [exam checklist](exam_readiness.md) for individual review tasks.
 
 Codex analyzed the research paper, scaffolded and implemented the repository, inspected the pinned benchmark source, drafted questions and ground truth, authored tests and teaching materials, and ran the reported experiments. Any Codex-assisted rubric scores in the results are labeled as such. The student team should record its own changes, source verification, manual grading, and reproduction steps before submission, in the format required by the course.
 

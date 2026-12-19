@@ -1,5 +1,7 @@
 # Suggested nine-slide presentation
 
+This is an earlier outline. Use the [exam deck](../output/slides/Code%20MindAI%20Final%20Defense.pptx) and [timed notes](../output/slides/Code%20MindAI%20Speaker%20Notes.md) for the current defense.
+
 | Slide | Content | Owner |
 | --- | --- | --- |
 | 1. Code MindAI | One concrete onboarding question and why repo-level context matters | Both |

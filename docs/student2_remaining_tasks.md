@@ -1,5 +1,7 @@
 # Student 2 handoff
 
+Historical handoff for the archived run. The current implementation classifies reply format errors, checks refusal wording and flags some unsupported identifiers. The effects of these changes on the original 266 attempts have not been remeasured. See [exam readiness](exam_readiness.md) for current priorities.
+
 | Priority | Problem and evidence | Affected files | Suggested work |
 | --- | --- | --- | --- |
 | High | 34 of 266 trials failed response parsing. The historical log records a shared error string and loses the raw completion, token usage, failure latency and done_reason, so the failure modes cannot be assigned. | `src/generation/llm_provider.py`, `evaluation/evaluate_generation.py` | Capture redacted provider diagnostics and distinguish invalid JSON, schema/type failure and token-limit termination. Measure any bounded format retry as a new development experiment. |

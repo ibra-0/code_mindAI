@@ -1,5 +1,7 @@
 # Code MindAI
 
+[Exam checklist](docs/exam_readiness.md) · [IEEE report](output/pdf/Code_MindAI_IEEE.pdf) · [Defense slides](output/slides/Code%20MindAI%20Final%20Defense.pptx) · [Sources and AI assistance](docs/resources.md)
+
 Follow a FastAPI request across repositories, see both ends of a call, and find who depends on an endpoint before changing it. Open the **[architecture workspace](http://127.0.0.1:8000/)** after starting FastAPI. The built-in shop works offline. Connect a model for step explanations and graph-assisted Q&A.
 
 ![A walkthrough of the orders service calling payments, with both source files and citations](docs/walkthrough.jpg)

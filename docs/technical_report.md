@@ -1,5 +1,7 @@
 # Code MindAI technical report
 
+This earlier summary covers the original experiments. The [IEEE draft](../output/pdf/Code_MindAI_IEEE.pdf) also includes the dependency graph, the chunking comparison, uncertainty and references.
+
 ## Abstract
 
 Code MindAI is a repository question-answering assistant for developer onboarding. It compares TF-IDF, BM25, MiniLM with FAISS, and reciprocal rank fusion. A pinned benchmark evaluates ranked retrieval, and a matched local-language-model experiment studies dense and hybrid evidence against a no-retrieval control.

@@ -1,0 +1,155 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,booktabs,amsmath,url}
+\ifdefined\XeTeXversion
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{}
+\fi
+\urlstyle{same}
+\graphicspath{{../../results/figures/}{./}}
+\begin{document}
+\title{Code MindAI: How Source Boundaries and Static Dependencies Affect Code Retrieval}
+\author{\IEEEauthorblockN{Code MindAI Project Team}
+\IEEEauthorblockA{School of Information Technology and Engineering, Kazakh-British Technical University\\Almaty, Kazakhstan \quad Fundamentals of Artificial Intelligence, Fall 2026}}
+\maketitle
+\begin{abstract}
+Following a request from a route to a helper often requires several small regions of code. We study which regions a repository assistant finds and how much text it retrieves. Code MindAI pairs source citations with an interactive dependency map. A benchmark of 50 questions on a pinned FastAPI project supports comparisons of lexical, dense, hybrid and graph-assisted retrieval. On 30 answerable test questions, dense retrieval found 83.9\% of annotated spans at rank five, compared with 57.8\% for BM25. Changing the comparison from five chunks to a fixed character allowance reversed the observed ordering of fixed windows and syntax-based chunks. Graph expansion improved coverage on three questions and reduced it on one. Across 266 archived generation attempts, 34 replies failed to parse. These results motivate reporting evidence coverage, context size and generation failures separately.
+\end{abstract}
+\begin{IEEEkeywords}
+code retrieval, program comprehension, static analysis, question answering
+\end{IEEEkeywords}
+
+\section{Introduction}
+Suppose a maintainer changes the response of an account endpoint. Which service reads that response, and which other requests depend on that service? Searching for a route string may find the handler while missing the client or its caller. Sillito, Murphy and De Volder identified 44 kinds of questions in two observational studies of programmers making changes \cite{sillito}. Their findings include questions about relationships and change impact. We focus on the source evidence needed to investigate such questions.
+
+Code MindAI has two objectives. The first is to compare methods of selecting code for a fixed language model. The second is to help a developer inspect the relationships behind a result, including the call site, handler and route registration. We ask three research questions.
+\begin{enumerate}
+\item How do lexical, dense and fused rankings differ in their coverage of annotated evidence?
+\item Does syntax-based splitting help when the number of chunks or the amount of source text is held constant?
+\item When does adding static graph neighbors help or displace useful evidence?
+\end{enumerate}
+Our measurements concern retrieval and archived responses. Measuring how quickly a developer learns the system would require a separate user study.
+
+\section{Related Work}
+Retrieval-augmented generation conditions a generator on selected external material \cite{rag}. Cherednichenko et al. combined repository ingestion, search and conversational context for a SaaS codebase \cite{saas}. We adapt that workflow to preserve physical source lines and compare several retrievers against shared labels. RepoCoder uses iterative retrieval for repository-level code completion \cite{repo}. Our target is evidence for existing behavior, so rankings can be assessed independently of whether the generator writes a good explanation.
+
+BM25 weights matching terms using corpus statistics and length normalization \cite{bm25}. Sentence-BERT enables independent vector encoding of passages and queries \cite{sbert}. These methods offer different signals when a question uses an exact identifier or describes its purpose in other words. Reciprocal rank fusion (RRF) combines ranked lists without requiring scores on a shared scale \cite{rrf}. We examine whether combining rankings helps on this corpus.
+
+\section{Dataset and Evaluation Design}
+\subsection{Corpus and annotations}
+We use the MIT-licensed FastAPI RealWorld implementation \cite{dataset}, commit \texttt{029eb77}. Its routes, validation models, services and database repositories expose several layers of a single behavior. A public revision lets readers inspect the exact evidence behind a score. The loader retained 70 files. The four-service shop in the interface is a demonstration fixture and contributes no benchmark questions.
+
+The project benchmark contains 50 English questions with answerability labels, expected facts and, when applicable, inclusive source ranges. The development split has ten answerable and two unanswerable questions. The test split has 30 answerable questions with 49 annotated spans and eight questions whose answers the snapshot cannot establish. For example, Q38 asks how a login leads to a user-specific token. It requires evidence from the login route and the token service. Q50 requests a payment webhook retry interval that the source does not establish.
+
+\subsection{Metrics and choice of depth}
+A chunk matches a labeled range when they share a file and at least one line. For question $q$, let $G_q$ be its labeled spans and $C_q$ the subset covered by returned code. We compute
+\begin{equation}
+R_q=|C_q|/|G_q|,\quad H_q=\mathbf{1}[R_q>0].
+\end{equation}
+Mean span recall averages $R_q$ over answerable questions. Hit rate averages $H_q$. Mean reciprocal rank (MRR) averages the reciprocal of the first matching rank, with zero for misses. A one-line overlap can reward incomplete evidence. Each span counts once even when multiple chunks cover it.
+
+We evaluated $K\in\{3,5,10\}$. Mean dense and hybrid development recall was 75.8\%, 85.0\% and 90.0\%, respectively. We selected the smallest depth within five percentage points of the best value, giving $K=5$. The later graph and chunking experiments reuse the test questions and are exploratory.
+
+\section{System Design}
+\subsection{Source representation and retrieval}
+The Python loader filters file types, sensitive content and large inputs before indexing. It reads source without executing repository code. The default Python splitter uses abstract syntax tree (AST) boundaries around functions, classes and methods. Longer regions use windows of up to 24 lines with five lines of overlap. Each chunk preserves its path and range. The search representation adds the path and available symbol name.
+
+We compare normalized TF-IDF using scikit-learn, BM25 using rank-bm25 and dense search with a frozen all-MiniLM-L6-v2 encoder \cite{minilm}. The encoder maps a query and each chunk to 384-dimensional unit vectors. FAISS \texttt{IndexFlatIP} ranks exact inner products, equivalent here to cosine similarity \cite{faiss}. The hybrid method takes the first 30 results of BM25 and dense search. Each chunk $c$ receives
+\begin{equation}
+s(c)=\sum_{m:\,c\in L_m}\frac{1}{60+\mathrm{rank}_{L_m}(c)}.
+\end{equation}
+A missing result contributes zero. The constant and list depth were fixed. Both encoder and generator use pretrained weights.
+
+\subsection{Dependency map and graph-assisted search}
+The FastAPI workspace accepts up to eight public repositories. A parser locates Python imports, direct calls, simple typed methods and named FastAPI dependencies. It composes router prefixes and links a supported HTTP call to a unique route using the configured host, method and path. Ambiguous endpoints remain unresolved. Repository position, path and definition line distinguish functions with identical names.
+
+Breadth-first traversal follows outgoing edges for a walkthrough and incoming edges for change impact. For example, in the shop fixture payments calls the accounts user endpoint, while inventory calls the limits endpoint. Starting from the user route finds payments directly and orders indirectly. The route filter excludes the separate inventory request. Static edges cannot establish execution order or capture all dynamic behavior.
+
+The graph experiment compares two versions of workspace search at $K=8$. Both use the same BM25 preprocessing and repository-qualified paths. Expansion protects the first six available lexical results, considers links at the retrieved spans and can follow a second hop if space remains. Additional lexical matches fill unused positions. The generator can see a relationship when both endpoints fit the supplied evidence. This baseline has its own preprocessing and cutoff and must be compared within the workspace experiment.
+
+\subsection{Answer generation}
+The repository chat sends labeled excerpts and a question to Qwen2.5-Coder 1.5B through Ollama \cite{qwen}. The application maps returned IDs to paths and lines. The archived experiment used temperature zero, seed 42, a 280-token output limit and an 18,000-character evidence budget. Each of 38 test questions started a fresh conversation in seven conditions comprising one control without retrieval and dense or hybrid search at three depths each.
+
+\section{Results}
+\subsection{Retrieval under a shared cutoff}
+Table~\ref{tab:ranking} reports the original retrieval comparison. Dense search found evidence for 29 questions, hybrid for 28 and BM25 for 23. Dense retrieval missed some labeled spans even on questions with a hit. The lexical methods were faster on the recorded CPU run. Times exclude indexing and generation.
+
+\begin{table}[t]
+\caption{Retrieval at $K=5$ on 30 answerable questions}
+\label{tab:ranking}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Method & Hit (\%) & Recall (\%) & MRR & Mean ms\\
+\midrule
+TF-IDF & 73.3 & 54.4 & .434 & 0.20\\
+BM25 & 76.7 & 57.8 & .461 & 0.35\\
+Dense & 96.7 & 83.9 & .850 & 4.19\\
+Hybrid & 93.3 & 78.9 & .779 & 4.72\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We resampled 30 paired question IDs with replacement 50,000 times using seed 2026. The 2.5th and 97.5th percentiles of mean paired differences give individual 95\% bootstrap intervals. Dense recall exceeded BM25 by 26.1 percentage points (interval $[8.3,43.9]$). Dense exceeded hybrid by 5.0 points ($[-5.0,16.7]$). The latter interval includes zero. Fusion can promote a lexically similar snippet that displaces a relevant dense result. The study does not establish a consistent advantage over fusion.
+
+\subsection{Separating boundaries from symbol names}
+We held the encoder, corpus, questions, window size and overlap fixed. Fixed windows yielded 222 chunks. Respecting AST boundaries yielded 353 chunks, tested both with and without adding symbol names to the search text. At five chunks, fixed windows returned 3,350 source characters per question on average, versus 1,985 with AST and names. Fixed windows covered 91.7\% of spans and AST covered 83.9\%. Their MRR values were .811 and .850, respectively.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{chunk_ablation.png}
+\caption{Dense retrieval on the same 30 questions. The left comparison fixes the number of chunks. The right comparison caps the amount of retrieved source per question.}
+\label{fig:budget}
+\end{figure}
+
+After observing that size difference, we capped each ranked prefix at 2,000 source characters, near the observed AST mean. We considered up to 30 chunks and stopped at the last complete line fitting the cap. We counted repeated source text and excluded metadata. Figure~\ref{fig:budget} shows the reversal. AST with names recovered 88.3\% against 77.8\% for fixed windows. Seven questions improved, one regressed and 22 tied. The difference of 10.6 points had an interval of $[-1.7,23.3]$. Omitting symbol names gave identical per-question recall to AST with names in both comparisons. This follow-up uses a post hoc budget. Characters approximate source length, and token costs can differ.
+
+\subsection{Graph expansion}
+The RealWorld graph contained 207 import links, 71 candidate calls and 25 named dependencies. This repository supplied no matched cross-service HTTP edges. Workspace lexical recall was 70.56\%, compared with 71.11\% after expansion. The difference was 0.56 points ($[-8.33,7.78]$). On Q38, coverage rose from one of two spans to both. Expansion also helped Q30 and Q36. On Q22 the only annotated route hit fell out of the list. Overall hit rate fell from 25/30 to 24/30. These outcomes motivate showing the reason for including each neighbor and letting the user inspect its source.
+
+\subsection{Generation and failure analysis}
+Table~\ref{tab:answers} shows the control and two selected-depth conditions. A source-checked AI-assisted rubric scores correctness from zero to two over all 30 answerable attempts per condition. Failed and abstaining attempts receive zero. Times cover parsed replies only. Independent human grading is pending.
+
+\begin{table}[t]
+\caption{Archived Qwen results, 38 attempts per condition}
+\label{tab:answers}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Condition & Parsed & Score / 2 & Mean s & Refusals$^{*}$\\
+\midrule
+No retrieval & 38 & 0.77 & 1.31 & 1/8\\
+Dense, $K=5$ & 33 & 1.33 & 2.54 & 1/8\\
+Hybrid, $K=5$ & 33 & 1.37 & 2.40 & 1/8\\
+\bottomrule
+\end{tabular}\\[3pt]
+\footnotesize $^{*}$System abstentions on the eight unanswerable questions.
+\end{table}
+
+Across all depths and the control, 34 of 266 attempts failed JSON parsing. At $K=10$, dense retrieval covered 90.0\% of spans, yet nine of 38 dense generation attempts failed. On Q50 both selected-depth RAG methods cited real snippets while giving an unsupported payment retry interval. A check for valid IDs cannot catch that error. The current implementation adds diagnostics, checks for admissions of missing evidence and rejects certain unknown code identifiers. The archived run predates those changes, so their effect remains unmeasured.
+
+\section{Limitations and Conclusion}
+The same project informed the questions and implementation. Shared evidence may make questions statistically dependent. The intervals quantify variation across questions conditional on one repository and its labels. Future work should freeze unseen projects, independently grade answers and measure cross-service link precision and recall against reviewed call sites.
+
+The amount of code returned can change which retrieval method appears preferable. Retrieving a relevant span, producing a valid response and supporting each claim are distinct outcomes. Code MindAI makes those distinctions inspectable through source links and route-specific navigation.
+
+\section*{Reproducibility and AI Assistance}
+The project repository includes the benchmark, license, scores, replies and analysis scripts \cite{project}. The accompanying file \texttt{docs/resources.md} references the software releases, model revisions and source materials. The team proposed multi-repository exploration and diagram-linked explanations. OpenAI Codex \cite{codex} assisted with implementation, question drafting, source checks, experiments, rubric scoring, report and slide preparation. Suggestions from Anthropic Claude \cite{claude} informed the uncertainty and chunking analyses. AI-assisted scores are provisional. The team record documents assigned responsibilities pending individual confirmation.
+
+\begin{thebibliography}{99}
+\bibitem{sillito} J. Sillito, G. C. Murphy, and K. De Volder, ``Questions programmers ask during software evolution tasks,'' in \emph{Proc. ACM SIGSOFT FSE}, 2006, pp. 23--34.
+\bibitem{rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{NeurIPS}, 2020.
+\bibitem{saas} O. Cherednichenko et al., ``AI agent for conversational Q\&A over SaaS codebase using large language models,'' \emph{CEUR Workshop Proc.}, vol. 3983, 2025. \url{https://ceur-ws.org/Vol-3983/paper6.pdf}
+\bibitem{repo} F. Zhang et al., ``RepoCoder: Repository-level code completion through iterative retrieval and generation,'' in \emph{EMNLP}, 2023, doi: 10.18653/v1/2023.emnlp-main.151.
+\bibitem{bm25} S. Robertson and H. Zaragoza, ``The probabilistic relevance framework: BM25 and beyond,'' \emph{Foundations and Trends in Information Retrieval}, vol. 3, no. 4, pp. 333--389, 2009.
+\bibitem{sbert} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \emph{EMNLP-IJCNLP}, 2019.
+\bibitem{rrf} G. V. Cormack, C. L. A. Clarke, and S. Buettcher, ``Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,'' in \emph{SIGIR}, 2009, pp. 758--759.
+\bibitem{dataset} N. Sidnev, ``FastAPI RealWorld example app,'' MIT license, Git commit 029eb77. \url{https://github.com/nsidnev/fastapi-realworld-example-app}
+\bibitem{minilm} Sentence Transformers, ``all-MiniLM-L6-v2,'' revision 1110a24. \url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}
+\bibitem{faiss} M. Douze et al., ``The Faiss library,'' arXiv:2401.08281, 2024.
+\bibitem{qwen} Qwen Team, ``Qwen2.5-Coder,'' local model via Ollama. \url{https://ollama.com/library/qwen2.5-coder:1.5b}
+\bibitem{project} Code MindAI team, ``Code MindAI source, data, and experiments,'' 2026. \url{https://github.com/ibra-0/code_mindAI}
+\bibitem{codex} OpenAI, ``Codex,'' AI coding assistant. \url{https://openai.com/codex/}
+\bibitem{claude} Anthropic, ``Claude,'' AI assistant. \url{https://claude.ai/}
+\end{thebibliography}
+\end{document}
