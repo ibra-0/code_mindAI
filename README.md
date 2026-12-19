@@ -8,6 +8,8 @@ Follow a FastAPI request across repositories, see both ends of a call, and find 
 
 **Research question** · Does following static dependencies help find the right source lines? The [paired retrieval experiment](docs/evaluation.md#graph-retrieval-experiment) reports gains and failures on the same 30 questions.
 
+**Answerability Classifier** · [Study and demo](docs/answerability.md) · [Comparison chart](results/answerability/comparison.png) · [Results](results/answerability/summary.csv). We trained classifiers on 200 questions across five Python repositories. Holding out each repository in turn, logistic regression reached 74.8% balanced accuracy predicting whether the top five dense results overlap every annotated span. A cosine threshold reached 63.1%. A question-only control performed best on the separate repository answerability task, highlighting possible wording bias. The original RealWorld retrieval and generation experiments below keep their original sample sizes.
+
 Code MindAI answers natural-language questions about a public GitHub repository or a local source directory. Its Streamlit chat shows the source spans used in an answer, links GitHub citations to the indexed commit, and lets users inspect the ranked snippets. The project addresses onboarding questions that otherwise require searching documentation, API routes, helpers, and data models by hand.
 
 This AI Fundamentals project adapts the ingestion and conversational retrieval approach described by Cherednichenko et al. It studies four retrieval methods using the same corpus and adds a no-retrieval generation control. [Original 2025 paper](https://ceur-ws.org/Vol-3983/paper6.pdf) · [Paper analysis](docs/research_reference.md)
@@ -75,6 +77,8 @@ python -m streamlit run app/streamlit_app.py
 ```
 
 Open the default [Streamlit address](http://127.0.0.1:8501) or [interactive API docs](http://127.0.0.1:8000/docs). Index the prefilled FastAPI RealWorld repository. Try “How does login verify a submitted email and password?” or “Where does the PostgreSQL connection pool live?” Expand the retrieved source and follow a citation to the pinned commit.
+
+With the default dense index, try `POST /repositories/{repo_id}/answerability` with a JSON `question` field in the API docs. It returns two advisory predictions and the top five source ranges. Chat continues to operate independently.
 
 ### Generation and local paths
 

@@ -16,8 +16,11 @@ class IngestRequest(RequestBody):
     revision: str | None = Field(default=None, pattern=r"^[a-f0-9]{40}$")
 
 
-class SearchRequest(RequestBody):
+class AnswerabilityRequest(RequestBody):
     question: Question
+
+
+class SearchRequest(AnswerabilityRequest):
     method: Method = "bm25"
     top_k: int = Field(default=5, ge=1, le=20)
 

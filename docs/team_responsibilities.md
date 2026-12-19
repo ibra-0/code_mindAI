@@ -17,6 +17,8 @@ These are ownership assignments. Add student names and update the record after t
 
 ## AI assistance record
 
+The student requested the five-repository, 200-question expansion and a trained answerability classifier. Codex assisted with the 150 additional annotations, pinned source checks, feature design, model fitting, grouped evaluation, API, tests, figures and interpretation. The [answerability study](answerability.md) documents wording bias and the need for independent human review.
+
 The exam preparation used [OpenAI Codex](https://openai.com/codex/) for the IEEE draft, defense deck, notes, paired bootstrap and chunking experiment. The student supplied [Claude](https://claude.ai/) feedback suggesting uncertainty estimation and an AST comparison. See the [source register](resources.md) for references and the [exam checklist](exam_readiness.md) for individual review tasks.
 
 Codex analyzed the research paper, scaffolded and implemented the repository, inspected the pinned benchmark source, drafted questions and ground truth, authored tests and teaching materials, and ran the reported experiments. Any Codex-assisted rubric scores in the results are labeled as such. The student team should record its own changes, source verification, manual grading, and reproduction steps before submission, in the format required by the course.

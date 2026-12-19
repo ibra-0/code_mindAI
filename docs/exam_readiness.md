@@ -4,6 +4,8 @@
 
 ## Что принести
 
+После аудита добавлен [эксперимент с классификаторами](answerability.md) на пяти проектах и 200 вопросах. [График для защиты](../results/answerability/comparison.png) можно показать отдельно. В текущих PDF и слайдах сохранены результаты исходного эксперимента RealWorld. Размер новой выборки относится только к исследованию классификаторов.
+
 - [Трёхстраничный отчёт IEEE](../output/pdf/Code_MindAI_IEEE.pdf) и [исходник LaTeX](../output/pdf/Code_MindAI_IEEE.tex).
 - [Редактируемые слайды](../output/slides/Code%20MindAI%20Final%20Defense.pptx) и [тайминг выступления](../output/slides/Code%20MindAI%20Speaker%20Notes.md).
 - Локальную копию исходников, [результаты](../results/tables), [графики](../results/figures), [перечень ресурсов](resources.md) и [снимок демо](walkthrough.jpg).

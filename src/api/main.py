@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+import json
 import logging
 from pathlib import Path
 from threading import Lock
@@ -10,12 +11,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.architecture import architecture_api
-from src.api.schemas import AskRequest, IngestRequest, RepositoryStatus, SearchRequest
+from src.api.schemas import AnswerabilityRequest, AskRequest, IngestRequest, RepositoryStatus, SearchRequest
 from src.embeddings.embedding_model import EmbeddingModel
 from src.generation.llm_provider import ProviderError, make_provider
 from src.generation.rag_pipeline import answer_question
 from src.ingestion.repository_loader import GITHUB, load_repository
 from src.models import Answer, Hit, Turn
+from src.retrieval.answerability import DEPTH, features, predict, retrieve
 from src.retrieval.index import RepositoryIndex
 from src.settings import ROOT, Settings, load_settings
 
@@ -152,6 +154,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         _, index = get_index(repo_id, body.method)
         start = perf_counter()
         return SearchResponse(index.methods[body.method].search(body.question, body.top_k), (perf_counter() - start) * 1000)
+
+    @app.post("/repositories/{repo_id}/answerability")
+    def answerability(repo_id: str, body: AnswerabilityRequest):
+        """Estimate repository answerability and dense top-five span coverage. Advisory scores only."""
+        _, index = get_index(repo_id, "dense")
+        path = ROOT / "results" / "answerability" / "classifier.json"
+        if not path.is_file():
+            raise HTTPException(503, "Missing classifier. Run python -m evaluation.train_answerability.")
+        bundle = json.loads(path.read_text())
+        keys = ("chunk_size", "overlap", "embedding_model", "embedding_revision")
+        if (any(bundle[key] != getattr(settings, key) for key in keys)
+                or bundle["depth"] != DEPTH or bundle["features"] != list(features("", [], []))):
+            raise HTTPException(409, "The index settings or features differ from classifier training.")
+        values, hits = retrieve(index, body.question)
+        return {"predictions": predict(bundle, values), "calibrated": False,
+                "dense_hits": [{"path": h.chunk.path, "start_line": h.chunk.start_line,
+                                "end_line": h.chunk.end_line} for h in hits]}
 
     @app.post("/repositories/{repo_id}/ask", response_model=AskResponse)
     def ask(repo_id: str, body: AskRequest):
