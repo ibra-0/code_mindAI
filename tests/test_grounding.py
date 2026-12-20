@@ -70,3 +70,16 @@ def test_grounded_answer_is_kept(setup):
     provider = StubProvider(ModelReply("`reserve_item` checks `self.stock` before reserving.", False, ("S1",)))
     answer = answer_question(index, "How does reserve_item work?", "tfidf", 3, settings, provider)
     assert not answer.abstained
+
+def test_enclosing_symbol_counts_as_evidence():
+    # The prompt shows each chunk's symbol, so a class named only there is not invented.
+    method_body = "    def add(self, row):\n        return self._db.insert(row)\n"
+    hits = [Hit(Chunk("c2", "app/db/comments.py", 10, 11, method_body, "CommentsRepository.add"), 1, 1.0)]
+    assert unsupported_terms("`CommentsRepository.add` inserts the row.", hits) == []
+    assert unsupported_terms("`PostsRepository.add` inserts the row.", hits) == ["PostsRepository"]
+
+
+def test_repository_name_counts_as_evidence():
+    answer = "In `fastapi-realworld-example-app` the stock is kept by `Inventory`."
+    assert unsupported_terms(answer, HITS) == ["app", "example", "fastapi", "realworld"]
+    assert unsupported_terms(answer, HITS, "fastapi-realworld-example-app") == []

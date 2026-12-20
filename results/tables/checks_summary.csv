@@ -1,0 +1,4 @@
+stage,unanswerable_abstained,unanswerable_abstention_rate,wrong_answers_blocked,wrong_blocked_rate,correct_answers_blocked,false_refusal_rate,partly_correct_blocked,answerable_shown
+original,5/46,0.109,1/7,0.143,0/98,0.0,0/43,147/148
++ text/flag check,5/46,0.109,1/7,0.143,0/98,0.0,0/43,147/148
++ grounding check,9/46,0.196,3/7,0.429,1/98,0.01,14/43,130/148

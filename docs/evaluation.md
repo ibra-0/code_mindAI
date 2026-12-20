@@ -47,6 +47,26 @@ python -m evaluation.evaluate_graph --split test
 
 The [development](../results/tables/graph_dev.json) and [test](../results/tables/graph_test.json) files include every ranked span and paired score. Eight unanswerable test questions are excluded because they have no labeled spans. The original benchmark has been used in previous experiments. Use new systems before making a generalization claim.
 
+## Reliability check experiment
+
+Do the answer checks from PR #1 stop unsupported answers, and what do they cost? The archived run was produced before the checks existed. Every trial stores the model's answer and the exact evidence it was shown, so we replayed the checks offline on all 194 parsed RAG trials (Dense and Hybrid, K = 3, 5, 10, Qwen2.5-Coder 1.5B). No model was called. Answer quality comes from the AI-assisted review and is not an independent human grade.
+
+| Stage | Unanswerable declined | Wrong answers blocked | Partly correct blocked | Correct answers blocked |
+| --- | ---: | ---: | ---: | ---: |
+| Original pipeline | 5/46 (11%) | 1/7 | 0/43 | 0/98 |
+| + text/flag agreement | 5/46 (11%) | 1/7 | 0/43 | 0/98 |
+| + grounding check | 9/46 (20%) | 3/7 | 14/43 | 1/98 (1%) |
+
+The grounding check nearly doubles correct abstention on unanswerable questions and blocks Q13's invented `create_app`, while wrongly blocking one fully correct answer (Q29, `app_env`). It also blocks 14 partly correct answers, mostly because they quote words such as `GET` or `Content` that are not in the evidence. Text/flag agreement changed nothing in this run, because no parsed answer combined refusal wording with `abstain=false`. The parse-failure diagnostics (fix 1) cannot be replayed, because the archived run did not keep raw completions.
+
+The replay found a bug. The prompt shows each chunk's enclosing symbol and the repository name, but the first version of the check compared answers only with paths and code. It rejected 11 correct answers that named a class such as `CommentsRepository`, which appeared only in the symbol. The check now includes symbols and the repository name, with tests. The results above use the fixed check. Limits: one repository, one small model, AI-assisted labels, and seven fully wrong answers in total.
+
+```bash
+python -m evaluation.evaluate_checks --source .cache/benchmark-repo
+```
+
+Results: [summary](../results/tables/checks_summary.csv), [per trial](../results/tables/checks_per_trial.csv), [figure](../results/figures/checks_effect.png).
+
 ## Planned architecture comparison
 
 The unit of evaluation is a call site and its receiving route, identified by both repository commits, paths, line numbers, HTTP method and full path. Keep these results separate from the original 50-question retrieval benchmark. No Copilot measurements have been collected.

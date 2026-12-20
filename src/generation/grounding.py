@@ -33,7 +33,12 @@ def code_terms(answer: str) -> set[str]:
     return terms
 
 
-def unsupported_terms(answer: str, hits: list[Hit]) -> list[str]:
-    """Return the code names in the answer that do NOT appear in the evidence (path or code)."""
-    evidence = "\n".join(f"{hit.chunk.path}\n{hit.chunk.text}" for hit in hits)
+def unsupported_terms(answer: str, hits: list[Hit], repository: str = "") -> list[str]:
+    """Return the code names in the answer that do NOT appear in what the model was shown.
+
+    The prompt gives the model each chunk's path, enclosing symbol (e.g. ``CommentsRepository.add``)
+    and code, plus the repository name, so all of these count as evidence.
+    """
+    evidence = "\n".join([repository, *(f"{hit.chunk.path}\n{hit.chunk.symbol or ''}\n{hit.chunk.text}"
+                                         for hit in hits)])
     return sorted(term for term in code_terms(answer) if term not in evidence)
