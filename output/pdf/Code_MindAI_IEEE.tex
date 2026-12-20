@@ -8,27 +8,21 @@
 \urlstyle{same}
 \graphicspath{{../../results/figures/}{./}}
 \begin{document}
-\title{Code MindAI: How Source Boundaries and Static Dependencies Affect Code Retrieval}
+\title{Code MindAI: Retrieving Source Evidence and Deciding When to Answer}
 \author{\IEEEauthorblockN{Code MindAI Project Team}
 \IEEEauthorblockA{School of Information Technology and Engineering, Kazakh-British Technical University\\Almaty, Kazakhstan \quad Fundamentals of Artificial Intelligence, Fall 2026}}
 \maketitle
 \begin{abstract}
-Following a request from a route to a helper often requires several small regions of code. We study which regions a repository assistant finds and how much text it retrieves. Code MindAI pairs source citations with an interactive dependency map. A benchmark of 50 questions on a pinned FastAPI project supports comparisons of lexical, dense, hybrid and graph-assisted retrieval. On 30 answerable test questions, dense retrieval found 83.9\% of annotated spans at rank five, compared with 57.8\% for BM25. Changing the comparison from five chunks to a fixed character allowance reversed the observed ordering of fixed windows and syntax-based chunks. Graph expansion improved coverage on three questions and reduced it on one. Across 266 archived generation attempts, 34 replies failed to parse. These results motivate reporting evidence coverage, context size and generation failures separately.
+A repository assistant may cite a real file yet make claims the file cannot support. Code MindAI combines a navigable dependency map with two classifiers that estimate whether a project contains an answer and whether search has located the required evidence. We first compared retrieval methods on FastAPI RealWorld. We then evaluated the classifiers on 200 questions across five Python repositories, holding out one project at a time. Logistic regression predicted full coverage of annotated ranges with 74.8\% balanced accuracy, compared with 63.1\% for a cosine similarity threshold. In a paired replay of Qwen2.5-Coder responses, requiring both checks reduced the share of displayed answers with unsupported claims from 60.7\% to 48.4\% under AI-assisted review. It also withheld 24 of 53 supported replies. These losses motivate an advisory mode that lets developers inspect the retrieved code.
 \end{abstract}
 \begin{IEEEkeywords}
-code retrieval, program comprehension, static analysis, question answering
+code retrieval, program comprehension, selective question answering, static analysis
 \end{IEEEkeywords}
 
 \section{Introduction}
 Suppose a maintainer changes the response of an account endpoint. Which service reads that response, and which other requests depend on that service? Searching for a route string may find the handler while missing the client or its caller. Sillito, Murphy and De Volder identified 44 kinds of questions in two observational studies of programmers making changes \cite{sillito}. Their findings include questions about relationships and change impact. We focus on the source evidence needed to investigate such questions.
 
-Code MindAI has two objectives. The first is to compare methods of selecting code for a fixed language model. The second is to help a developer inspect the relationships behind a result, including the call site, handler and route registration. We ask three research questions.
-\begin{enumerate}
-\item How do lexical, dense and fused rankings differ in their coverage of annotated evidence?
-\item Does syntax-based splitting help when the number of chunks or the amount of source text is held constant?
-\item When does adding static graph neighbors help or displace useful evidence?
-\end{enumerate}
-Our measurements concern retrieval and archived responses. Measuring how quickly a developer learns the system would require a separate user study.
+We ask how the choice of retriever, chunk boundaries and static dependencies affects the evidence a developer sees. We then ask whether a learned decision to withhold answers reduces unsupported claims enough to justify the useful answers it hides. Measuring onboarding time would require a separate user study.
 
 \section{Related Work}
 Retrieval-augmented generation conditions a generator on selected external material \cite{rag}. Cherednichenko et al. combined repository ingestion, search and conversational context for a SaaS codebase \cite{saas}. We adapt that workflow to preserve physical source lines and compare several retrievers against shared labels. RepoCoder uses iterative retrieval for repository-level code completion \cite{repo}. Our target is evidence for existing behavior, so rankings can be assessed independently of whether the generator writes a good explanation.
@@ -39,7 +33,32 @@ BM25 weights matching terms using corpus statistics and length normalization \ci
 \subsection{Corpus and annotations}
 We use the MIT-licensed FastAPI RealWorld implementation \cite{dataset}, commit \texttt{029eb77}. Its routes, validation models, services and database repositories expose several layers of a single behavior. A public revision lets readers inspect the exact evidence behind a score. The loader retained 70 files. The four-service shop in the interface is a demonstration fixture and contributes no benchmark questions.
 
-The project benchmark contains 50 English questions with answerability labels, expected facts and, when applicable, inclusive source ranges. The development split has ten answerable and two unanswerable questions. The test split has 30 answerable questions with 49 annotated spans and eight questions whose answers the snapshot cannot establish. For example, Q38 asks how a login leads to a user-specific token. It requires evidence from the login route and the token service. Q50 requests a payment webhook retry interval that the source does not establish.
+The original RealWorld benchmark contains 50 English questions with answerability labels, expected facts and, when applicable, inclusive source ranges. The development split has ten answerable and two unanswerable questions. The test split has 30 answerable questions with 49 annotated spans and eight questions whose answers the snapshot cannot establish. For example, Q38 asks how a login leads to a user-specific token. It requires evidence from the login route and the token service. Q50 requests a payment webhook retry interval that the source does not establish.
+
+\subsection{Extension to five repositories}
+We retained all 50 RealWorld questions and added 150 questions on four open-source Python projects (Table~\ref{tab:repos}). Flask and Starlette expose routing and middleware behavior. Requests and Click introduce client-side HTTP and command-line logic. This choice tests how well retrieval signals transfer across domains while keeping the source language fixed.
+
+\begin{table}[t]
+\caption{Pinned repositories and evidence labels}
+\label{tab:repos}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr}
+\toprule
+Repository & Commit & Questions & Answerable & Covered\\
+\midrule
+RealWorld \cite{dataset} & \texttt{029eb77} & 50 & 40 & 29\\
+Flask \cite{flask} & \texttt{2c1b30d} & 38 & 23 & 11\\
+Requests \cite{requests} & \texttt{b25c87d} & 38 & 23 & 11\\
+Click \cite{click} & \texttt{fd183b2} & 37 & 22 & 12\\
+Starlette \cite{starlette} & \texttt{cb8f84f} & 37 & 22 & 15\\
+\midrule
+Total & & 200 & 130 & 78\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A positive \emph{answerability} label means the pinned project contains enough information to establish an answer. For instance, Starlette defines how to register a URL converter, but the library alone cannot identify a converter installed by a particular production application. We checked question uniqueness, file availability and line limits automatically. These checks cannot establish the semantic accuracy of the AI-assisted annotations.
 
 \subsection{Metrics and choice of depth}
 A chunk matches a labeled range when they share a file and at least one line. For question $q$, let $G_q$ be its labeled spans and $C_q$ the subset covered by returned code. We compute
@@ -48,7 +67,7 @@ R_q=|C_q|/|G_q|,\quad H_q=\mathbf{1}[R_q>0].
 \end{equation}
 Mean span recall averages $R_q$ over answerable questions. Hit rate averages $H_q$. Mean reciprocal rank (MRR) averages the reciprocal of the first matching rank, with zero for misses. A one-line overlap can reward incomplete evidence. Each span counts once even when multiple chunks cover it.
 
-We evaluated $K\in\{3,5,10\}$. Mean dense and hybrid development recall was 75.8\%, 85.0\% and 90.0\%, respectively. We selected the smallest depth within five percentage points of the best value, giving $K=5$. The later graph and chunking experiments reuse the test questions and are exploratory.
+On the RealWorld development split we evaluated $K\in\{3,5,10\}$. Mean dense and hybrid development recall was 75.8\%, 85.0\% and 90.0\%, respectively. We selected the smallest depth within five percentage points of the best value, giving $K=5$. The later graph and chunking experiments reuse the test questions and are exploratory.
 
 \section{System Design}
 \subsection{Source representation and retrieval}
@@ -58,7 +77,7 @@ We compare normalized TF-IDF using scikit-learn, BM25 using rank-bm25 and dense 
 \begin{equation}
 s(c)=\sum_{m:\,c\in L_m}\frac{1}{60+\mathrm{rank}_{L_m}(c)}.
 \end{equation}
-A missing result contributes zero. The constant and list depth were fixed. Both encoder and generator use pretrained weights.
+A missing result contributes zero. The constant and list depth were fixed. The encoder and generator remain frozen throughout.
 
 \subsection{Dependency map and graph-assisted search}
 The FastAPI workspace accepts up to eight public repositories. A parser locates Python imports, direct calls, simple typed methods and named FastAPI dependencies. It composes router prefixes and links a supported HTTP call to a unique route using the configured host, method and path. Ambiguous endpoints remain unresolved. Repository position, path and definition line distinguish functions with identical names.
@@ -69,6 +88,22 @@ The graph experiment compares two versions of workspace search at $K=8$. Both us
 
 \subsection{Answer generation}
 The repository chat sends labeled excerpts and a question to Qwen2.5-Coder 1.5B through Ollama \cite{qwen}. The application maps returned IDs to paths and lines. The archived experiment used temperature zero, seed 42, a 280-token output limit and an 18,000-character evidence budget. Each of 38 test questions started a fresh conversation in seven conditions comprising one control without retrieval and dense or hybrid search at three depths each.
+
+\subsection{Learning when to answer}
+The second target, \emph{coverage}, is positive only for answerable questions with $R_q=1$ among the five highest-ranked dense results. Of 130 answerable questions, 52 missed at least one span. They join the 70 unanswerable questions as negative examples for coverage. At inference time, the model has no reference spans.
+
+We extract 16 features. For each of dense and BM25 retrieval, we record the top score, its margin over the runner-up, the mean score, the best single-chunk query term overlap, joint term coverage, symbol overlap and the number of distinct files. Two further features count chunks and files shared by the rankings. The feature set excludes repository IDs, question IDs and reference answers.
+
+We train a separate logistic regression for each target. Training-set means and standard deviations define a standardized feature vector $\mathbf{z}$. A constant feature uses a scale of one. The decision score for target $t$ is
+\begin{equation}
+p_t = \left(1+\exp[-(b_t + \mathbf{w}_t^\top \mathbf{z})]\right)^{-1}.
+\end{equation}
+We balance class weights and use a fixed threshold of 0.5. These scores are uncalibrated. The strict policy permits generation only when both scores reach the threshold. The advisory mode presents the estimates and lets the user inspect the answer even when a check fails. Both modes operate on one repository at a time.
+
+\subsection{Evaluation on unseen repositories}
+Each of five outer folds holds out one entire repository, including all RealWorld questions when it is the test project. Within the other four projects, each takes a turn as validation data while the remaining three supply training examples. We select the regularization parameter $C$ from $\{0.1,1,10\}$ and the minimum leaf size of a 100-tree random forest from $\{2,5\}$ by mean validation balanced accuracy. We fit preprocessing on training data only. We also compare score thresholds fitted on training repositories and logistic regression on question unigrams and bigrams weighted by TF-IDF.
+
+We pool the held-out predictions for the 200 questions. Balanced accuracy averages sensitivity and specificity, giving both classes equal weight. The live application uses logistic models refitted on all five projects after evaluation. The classifier and replay results below use the held-out decisions.
 
 \section{Results}
 \subsection{Retrieval under a shared cutoff}
@@ -128,14 +163,74 @@ Hybrid, $K=5$ & 33 & 1.37 & 2.40 & 1/8\\
 
 Across all depths and the control, 34 of 266 attempts failed JSON parsing. At $K=10$, dense retrieval covered 90.0\% of spans, yet nine of 38 dense generation attempts failed. On Q50 both selected-depth RAG methods cited real snippets while giving an unsupported payment retry interval. A check for valid IDs cannot catch that error. The current implementation adds diagnostics, checks for admissions of missing evidence and rejects certain unknown code identifiers. The archived run predates those changes, so their effect remains unmeasured.
 
-\section{Limitations and Conclusion}
-The same project informed the questions and implementation. Shared evidence may make questions statistically dependent. The intervals quantify variation across questions conditional on one repository and its labels. Future work should freeze unseen projects, independently grade answers and measure cross-service link precision and recall against reviewed call sites.
+\subsection{Answerability and coverage across projects}
+Table~\ref{tab:classify} separates the two prediction tasks. On answerability, question text alone gave the highest balanced accuracy. All 12 questions containing the word ``production'' lacked an answer in the source. Such wording can reveal a label even across projects. This limits what we can conclude about a model's ability to reason over code.
 
-The amount of code returned can change which retrieval method appears preferable. Retrieving a relevant span, producing a valid response and supporting each claim are distinct outcomes. Code MindAI makes those distinctions inspectable through source links and route-specific navigation.
+\begin{table}[t]
+\caption{Balanced accuracy on 200 held-out predictions per task}
+\label{tab:classify}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Method & Answerability (\%) & Coverage (\%)\\
+\midrule
+Always positive & 50.0 & 50.0\\
+BM25 threshold & 63.7 & 60.4\\
+Cosine threshold & 70.8 & 63.1\\
+Question text only & \textbf{79.7} & 58.4\\
+Text and search features & 78.2 & 74.1\\
+Random forest on search & 77.5 & 67.6\\
+Logistic regression on search & 77.4 & \textbf{74.8}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For coverage, logistic regression improved balanced accuracy by 11.7 percentage points over the cosine threshold. False confirmations fell from 62 to 24, while missed positives rose from 18 to 24. Balanced accuracy for coverage varied from 67.0\% on RealWorld to 91.8\% on Requests. We added the combined text and search model as an exploratory control after the initial comparison.
+
+\subsection{Paired comparison of answer policies}
+We ran the current dense pipeline once per question, using the five retrieved excerpts and a fresh context for each query. The local Qwen run used temperature zero, seed 42 and a 280-token output limit. We replayed the held-out decisions against these 200 outcomes. Every policy that permits a given answer displays the same text. This isolates the effect of withholding replies and avoids attributing variation between generations to the filter. The earlier 266 attempts remain a separate experiment.
+
+An AI-assisted review compared each displayed answer with the exact excerpts the generator saw. A reply counted as unsupported if at least one material claim contradicted the code or lacked support in those excerpts. An incomplete reply could still be supported. Ambiguous cases received a separate label. The review interface lets students grade the same excerpts before revealing the reference.
+
+\begin{table}[t]
+\caption{Paired replay on 200 queries. The last column divides unsupported replies by all displayed replies.}
+\label{tab:policies}
+\centering
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Shown & Supported & Unsupported & Unclear & Rate\\
+\midrule
+Dense RAG & 163 & 53 & 99 & 11 & 60.7\%\\
+Answerability & 94 & 38 & 50 & 6 & 53.2\%\\
+Coverage & 63 & 29 & 31 & 3 & 49.2\%\\
+Both checks & 62 & 29 & 30 & 3 & 48.4\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without the classifier, 26 queries produced abstentions and 11 replies were truncated. Requiring both checks blocked 123 queries before generation. Of the 77 remaining attempts, nine abstained and six were truncated. As Table~\ref{tab:policies} shows, the share of displayed replies with unsupported claims fell by 12.3 percentage points. The fraction of questions receiving a reply fell from 81.5\% to 31.0\%. The filter removed 69 unsupported replies, 24 supported replies and eight unclear cases. Adding the answerability check to coverage alone removed just one more unsupported reply.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.97\textwidth]{policy_by_repo.png}
+\caption{Replay on each held-out repository. The left panel uses all questions as its denominator. The right panel uses only displayed replies, including unclear judgments. The segments connect the two policies for the same project.}
+\label{fig:policy}
+\end{figure*}
+
+Figure~\ref{fig:policy} shows why these denominators matter. On RealWorld the strict policy kept nine of 34 displayed replies, including only five of 17 supported replies. On Click it kept 16 of 36 replies, including six of seven supported replies. The share of unsupported replies decreased on all five projects, but on Starlette eight of 14 replies still lacked support. With only nine to 16 displayed replies per project after filtering, even a single judgment can move a project's rate substantially.
+
+Three examples illustrate the cost of this policy. On Q50 the model invented a one-minute Stripe retry interval. The strict policy suppressed it. On Q02 both classifiers rejected a supported answer about the one-week token lifetime and HS256 algorithm. On RQ22 both passed, yet the model incorrectly included response hooks in elapsed time. The source assigns the elapsed time before calling the hooks. Even when retrieval finds the relevant code, the generator can misread execution order.
+
+\section{Limitations and Conclusion}
+The earlier bootstrap intervals describe variation across questions in a single project. The later comparison covers just five Python repositories. Shared code, question wording and AI-assisted annotations limit generalization. A one-line intersection can overstate evidence coverage. An unsupported claim may be true elsewhere in the repository. Independent student judgments are pending, and this study does not measure the accuracy of cross-service edges.
+
+Requiring both classifiers to agree reduced unsupported replies while hiding nearly half of the supported ones. For exploratory use we favor an advisory warning with source links. A useful next test would pair similar questions with opposite labels on new projects and compare policies at equal answer rates.
 
 \section*{Reproducibility and AI Assistance}
-The project repository includes the benchmark, license, scores, replies and analysis scripts \cite{project}. The accompanying file \texttt{docs/resources.md} references the software releases, model revisions and source materials. The team proposed multi-repository exploration and diagram-linked explanations. OpenAI Codex \cite{codex} assisted with implementation, question drafting, source checks, experiments, rubric scoring, report and slide preparation. Suggestions from Anthropic Claude \cite{claude} informed the uncertainty and chunking analyses. AI-assisted scores are provisional. The team record documents assigned responsibilities pending individual confirmation.
+The repository \cite{project} includes pinned revisions, licenses, labels, ranked excerpts, held-out predictions, generation logs and review rationales. The source register in \texttt{docs/resources.md} records software versions. The team proposed the multi-repository workflow and classifier study. OpenAI Codex \cite{codex} assisted with code, annotations, training, evaluation, evidence judgments and preparation of this paper and slides. Feedback from Anthropic Claude \cite{claude} informed the uncertainty and chunking analyses. The team record lists assigned responsibilities pending individual confirmation.
 
+\IEEEtriggeratref{10}
 \begin{thebibliography}{99}
 \bibitem{sillito} J. Sillito, G. C. Murphy, and K. De Volder, ``Questions programmers ask during software evolution tasks,'' in \emph{Proc. ACM SIGSOFT FSE}, 2006, pp. 23--34.
 \bibitem{rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{NeurIPS}, 2020.
@@ -145,6 +240,10 @@ The project repository includes the benchmark, license, scores, replies and anal
 \bibitem{sbert} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \emph{EMNLP-IJCNLP}, 2019.
 \bibitem{rrf} G. V. Cormack, C. L. A. Clarke, and S. Buettcher, ``Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,'' in \emph{SIGIR}, 2009, pp. 758--759.
 \bibitem{dataset} N. Sidnev, ``FastAPI RealWorld example app,'' MIT license, Git commit 029eb77. \url{https://github.com/nsidnev/fastapi-realworld-example-app}
+\bibitem{flask} Pallets, ``Flask,'' commit 2c1b30d. \url{https://github.com/pallets/flask}
+\bibitem{requests} Python Software Foundation, ``Requests,'' commit b25c87d. \url{https://github.com/psf/requests}
+\bibitem{click} Pallets, ``Click,'' commit fd183b2. \url{https://github.com/pallets/click}
+\bibitem{starlette} Encode, ``Starlette,'' commit cb8f84f. \url{https://github.com/encode/starlette}
 \bibitem{minilm} Sentence Transformers, ``all-MiniLM-L6-v2,'' revision 1110a24. \url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}
 \bibitem{faiss} M. Douze et al., ``The Faiss library,'' arXiv:2401.08281, 2024.
 \bibitem{qwen} Qwen Team, ``Qwen2.5-Coder,'' local model via Ollama. \url{https://ollama.com/library/qwen2.5-coder:1.5b}
