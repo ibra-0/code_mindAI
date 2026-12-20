@@ -80,6 +80,8 @@ Open the default [Streamlit address](http://127.0.0.1:8501) or [interactive API 
 
 With a dense index, **Evidence check** in Streamlit shows two estimates and still requests an answer. **Require evidence** skips generation if either estimate is negative or unavailable. Both modes use standalone questions and the top five MiniLM matches. Choose **Standard chat** for follow-up context and other retrieval methods. In the architecture workspace, select **Check evidence** or **Require evidence** next to the question box and choose one service. **Graph** keeps the original multi-service search.
 
+For independent grading, download the [offline review form](output/review/Code_MindAI_Review.html) with **Download raw file** and open it in a browser. All 163 displayed replies and their source excerpts are embedded. Save judgments and export JSON before closing the file. Each reviewer should use a separate browser profile or device.
+
 The [paired RAG experiment](docs/paired_rag.md) compares the outcomes on 200 queries. Open [blind review](http://127.0.0.1:8000/review) on the default API server to inspect the actual snippets, record independent ratings and export JSON. The browser keeps those ratings locally. The [experiment results](results/paired_rag/summary.csv) reflect AI-assisted review.
 
 ### Generation and local paths
