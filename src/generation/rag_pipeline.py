@@ -86,7 +86,7 @@ def answer_from_hits(hits: list[Hit], question: str, repository: str, settings: 
     # Task 2: the flag and the text must agree. If the text admits missing evidence, we abstain.
     text_refuses = provider is not None and says_insufficient(reply.answer)
     # NEW (task 3): every code name in the answer must exist in the evidence the model was shown.
-    invented = provider is not None and not control and bool(unsupported_terms(reply.answer, list(labels.values())))
+    invented = provider is not None and not control and bool(unsupported_terms(reply.answer, list(labels.values()), repository))
     abstained = (reply.abstain or text_refuses or invented or not reply.answer
                  or (not control and (not citations or invalid_labels)))
     return Answer(INSUFFICIENT if abstained else reply.answer, abstained, () if abstained else citations,
