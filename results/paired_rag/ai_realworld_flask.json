@@ -1,0 +1,380 @@
+[
+  {
+    "id": "Q01",
+    "verdict": "supported",
+    "notes": "S1 defines get_slug_for_article and calls slugify; S3 shows the corresponding import.",
+    "answer": "The function that converts an article title into a slug is `get_slug_for_article` in the `app/services/articles.py` file. It calls the `slugify` function from the `slugify` library to generate the slug."
+  },
+  {
+    "id": "Q02",
+    "verdict": "supported",
+    "notes": "S1 sets HS256 and a one-week duration, and S2–S3 apply them to the encoded access token.",
+    "answer": "Access JWTs are valid for one week (7 days). They are signed using the HS256 algorithm."
+  },
+  {
+    "id": "Q03",
+    "verdict": "unsupported",
+    "notes": "S2 shows the empty local route path and the right repository call, but no registration supplies the claimed /tags/ path.",
+    "answer": "The route that lists the available tags is `/tags/` in the `tags.py` file of the `app/api/routes` directory. The repository method that serves this route is `get_all_tags` in the `TagsRepository` class of the `app/db/repositories/tags.py` file."
+  },
+  {
+    "id": "Q05",
+    "verdict": "supported",
+    "notes": "S1 assigns the result of asyncpg.create_pool to app.state.pool, and S5 retrieves it there.",
+    "answer": "The PostgreSQL connection pool lives in the `app.state.pool` attribute of the FastAPI application instance."
+  },
+  {
+    "id": "Q07",
+    "verdict": "supported",
+    "notes": "S1 marshals the request parameters, S2 forwards their fields and shapes the response, and S3–S4 show the SQL query construction and execution.",
+    "answer": "The public article-list endpoint and the filter dependency pass query options through by using the `ArticlesFilters` class to encapsulate the query parameters. The `get_articles_filters` dependency is responsible for creating an instance of `ArticlesFilters` based on the query parameters provided by the user. This instance is then passed to the `list_articles` endpoint, which uses it to filter the articles from the database. The `ArticlesRepository.filter_articles` method constructs a SQL query based on the `ArticlesFilters` instance and executes it to retrieve the filtered articles. The results are then converted to `ArticleForResponse` objects and returned in a response format."
+  },
+  {
+    "id": "Q08",
+    "verdict": "unsupported",
+    "notes": "S1 defines only email and password in UserInLogin; S2 defines username in its subclass UserInCreate.",
+    "answer": "The input model that adds a username to the email and password login fields is `UserInLogin`."
+  },
+  {
+    "id": "Q09",
+    "verdict": "unsure",
+    "notes": "The reply ends after its introduction and makes no concrete claim about either input; S5 contains both values.",
+    "answer": "The username and slug are passed to the query to add an article favorite as follows:"
+  },
+  {
+    "id": "Q10",
+    "verdict": "unsupported",
+    "notes": "S3 stops at the success branch for an article that was not already favorited; none of S1–S5 shows the claimed error response.",
+    "answer": "The current user favorites an article that was already favorited, and the response is an error message indicating that the article is already favorited."
+  },
+  {
+    "id": "Q14",
+    "verdict": "unsupported",
+    "notes": "S2 supports the class, fields and base classes, but the snippets do not show ID generation, timestamping or read/write behavior from those bases.",
+    "answer": "The domain class that models a comment is `Comment` from the `app/models/domain/comments.py` file. It defines two comment-specific fields: `body` (a string) and `author` (a `Profile` object). The `Comment` class inherits from `IDModelMixin`, `DateTimeModelMixin`, and `RWModel`, which are mixins that provide additional functionality such as ID generation, timestamping, and read/write operations."
+  },
+  {
+    "id": "Q16",
+    "verdict": "supported",
+    "notes": "S1 returns None when the token is falsy, and S4 shows a missing authorization header yields an empty token.",
+    "answer": "When the request has no token, the function `_get_current_user_optional` returns `None`."
+  },
+  {
+    "id": "Q17",
+    "verdict": "supported",
+    "notes": "S1 splits the header value into prefix and token; S3 identifies the Authorization header in a route test.",
+    "answer": "Authorization"
+  },
+  {
+    "id": "Q21",
+    "verdict": "supported",
+    "notes": "S1 defines the current-user PUT operation, uses alias user for the UserInUpdate body and passes its fields to the repository.",
+    "answer": "The routed operation that updates the currently signed-in user is `update_current_user` in `app/api/routes/users.py`. It reads the body alias `user` from the request body, which is expected to be a `UserInUpdate` object. The body alias is used to specify the fields to be updated in the user object."
+  },
+  {
+    "id": "Q22",
+    "verdict": "supported",
+    "notes": "S1 injects get_article_by_slug_from_path and wraps the result; S2 ties the repository query to slug and the optional current user.",
+    "answer": "The article-by-slug GET handler depends on the `get_article_by_slug_from_path` function to resolve the requested article. This function retrieves the article from the database based on the provided slug and user authorization. The `get_article_by_slug_from_path` function is called with the `slug` and `user` parameters, and it returns the article object. The article object is then used to create an `ArticleInResponse` object and returned as the response."
+  },
+  {
+    "id": "Q23",
+    "verdict": "supported",
+    "notes": "S1 passes both the body and article slug to the create-comment query. The reply omits the additional author_username argument.",
+    "answer": "The inputs written to the database when creating a comment are the body of the comment and the article slug."
+  },
+  {
+    "id": "Q24",
+    "verdict": "unsupported",
+    "notes": "S1 identifies follower and followed user through named keyword arguments. Argument order does not determine their roles.",
+    "answer": "The subscription to another user is persisted by calling the `subscribe_user_to_another` function in the `profiles.py` file. This function takes the connection and the usernames of the follower and the following user as arguments and executes the SQL query to add the follower to the following user's list of followers. The direction of the relationship is determined by the order of the usernames in the query."
+  },
+  {
+    "id": "Q26",
+    "verdict": "supported",
+    "notes": "S1 shows tag association, S2 uses create_article with supplied tags, S3–S4 define the schemas and S5 defines the relationship table.",
+    "answer": "To insert an article and associate it with supplied tags, you can use the `ArticlesRepository` class from the `app/db/repositories/articles.py` file. The `_link_article_with_tags` method is responsible for adding the tags to the article. You can create the article using the `create_article` method from the same repository. The `ArticleForResponse` and `ArticleInCreate` schemas are used to define the structure of the article data. The `ArticlesToTags` table is used to store the relationship between articles and tags."
+  },
+  {
+    "id": "Q27",
+    "verdict": "supported",
+    "notes": "S2 makes the salt and salted hash; S1 sends both to create_new_user. The reply omits username and email.",
+    "answer": "The credentials are persisted by the user creation method after it processes the password by hashing the password with a salt and storing the salt and hashed password in the database."
+  },
+  {
+    "id": "Q28",
+    "verdict": "unsupported",
+    "notes": "S1 injects a Connection from _get_connection_from_pool into _get_repo. The answer says the pool itself is passed to _get_repo.",
+    "answer": "A request handler obtains a repository backed by the application's database pool by using the `get_repository` function from the `database.py` file. This function takes a repository type as an argument and returns a callable that takes a database connection as an argument. The `_get_db_pool` function is used to obtain the database pool from the request object, which is then passed to the `_get_repo` function to create a repository instance. The `connection` property of the repository instance is used to obtain the database connection."
+  },
+  {
+    "id": "Q31",
+    "verdict": "supported",
+    "notes": "S1–S3 show the author-username equality test and the route dependency, while S4 identifies the associated update/delete test.",
+    "answer": "The application decides whether an authenticated user may modify an article by checking if the article's author's username matches the user's username. This is done in the `check_user_can_modify_article` function in `app/services/articles.py`, which is called by the `check_article_modification_permissions` function in `app/api/dependencies/articles.py`. The `update_article_by_slug` function in `app/api/routes/articles/articles_resource.py` uses this check to ensure that only the author of the article can modify it. The `test_user_can_not_modify_article_that_is_not_authored_by_him` function in `tests/test_api/test_routes/test_articles.py` demonstrates how this check is implemented and used to prevent unauthorized modifications to articles. The evidence IDs used to support this answer are S1, S2, S3, S4, and S5."
+  },
+  {
+    "id": "Q32",
+    "verdict": "supported",
+    "notes": "S3 shows HTTP_400_BAD_REQUEST and the USER_IS_NOT_FOLLOWED reason constant. S4 gives its full message.",
+    "answer": "When rejecting an attempt to unfollow a user who is not followed, the status code is 400 Bad Request and the reason is 'USER_IS_NOT_FOLLOWED'."
+  },
+  {
+    "id": "Q33",
+    "verdict": "supported",
+    "notes": "S1–S2 show slug generation and the duplicate check with its 400 error. S2 and S5 show the create-and-return branch.",
+    "answer": "The application handles a new article whose generated slug is already in use by raising a HTTPException with a 400 Bad Request status code and a detail message indicating that the article already exists. The `create_new_article` function checks if the article already exists using the `check_article_exists` function, which takes the `ArticlesRepository` and the slug as parameters. If the article exists, it raises the HTTPException. If the article does not exist, it creates the new article using the `articles_repo.create_article` method and returns the new article in response."
+  },
+  {
+    "id": "Q34",
+    "verdict": "supported",
+    "notes": "S1 returns a copy with favorites_count minus one in ArticleInResponse. The reply omits favorited=False.",
+    "answer": "When an existing favorite is removed successfully, the returned article is updated to reflect the change. The `ArticleInResponse` model is used to create a new response object with the updated `article` field. The `favorites_count` is decremented by 1 to reflect the removal of the favorite."
+  },
+  {
+    "id": "Q35",
+    "verdict": "supported",
+    "notes": "S1 queries by ID and slug and raises EntityDoesNotExist on a miss. S2 catches that exception and raises HTTP 404 using the comment-missing detail.",
+    "answer": "To resolve a comment for a given ID and article slug, the `CommentsRepository.get_comment_by_id` method is used. This method queries the database to find the comment with the specified ID and article slug. If the comment exists, it is retrieved from the database and returned as a `Comment` object. If the comment does not exist, an `EntityDoesNotExist` exception is raised with a message indicating that the comment does not exist. To report a missing comment, the `get_comment_by_id_from_path` function is used. This function retrieves the comment from the database using the article slug and user authorizer. If the comment does not exist, a `HTTPException` with a status code of 404 and a detail message indicating that the comment does not exist is raised."
+  },
+  {
+    "id": "Q36",
+    "verdict": "unsupported",
+    "notes": "S1 supports salted hashing, but S3 only delegates to verify_password and does not show the described comparison of two generated hashes.",
+    "answer": "When a password changes, the `UserInDB` class in the `app/models/domain/users.py` file updates the `salt` and `hashed_password` fields. The `change_password` method takes a new password as input, generates a salt using `security.generate_salt()`, and then hashes the salt and the new password using `security.get_password_hash(self.salt + password)`. The hashed password is then stored in the `UserInDB` object. The `check_password` method is used to verify the password by comparing the hashed password stored in the `UserInDB` object with the hashed password generated from the input password and the stored salt. The `security` module is used to handle the hashing and salting of passwords."
+  },
+  {
+    "id": "Q39",
+    "verdict": "supported",
+    "notes": "S1 names ArticleInCreate in the claimed file and assigns alias tagList to its tags field.",
+    "answer": "The schema representing article creation is `ArticleInCreate` from the `app/models/schemas/articles.py` file. It uses the external JSON name `tagList` for the tag list."
+  },
+  {
+    "id": "Q40",
+    "verdict": "unsupported",
+    "notes": "In S1 the update schema has title, description and body only. The slug in S3 is a repository argument rather than a schema field.",
+    "answer": "The fields allowed in an article update schema are `slug`, `title`, `body`, and `description`. These fields are not mandatory, as they can be left as `None`."
+  },
+  {
+    "id": "Q42",
+    "verdict": "unsupported",
+    "notes": "The claim that the slug remains unchanged contradicts S1–S3 and the test in S5 that expects new-title after a title update.",
+    "answer": "When the update payload changes its title, the article slug remains unchanged. The slug is determined by the `get_slug_for_article` function, which takes the new title as input and returns a slugified version of the title. The slug is then used to update the article in the database using the `ArticlesRepository.update_article` method. The slug is not updated in the database if the title is not provided in the payload."
+  },
+  {
+    "id": "Q44",
+    "verdict": "unsupported",
+    "notes": "S1–S5 show database repository code and contain no Kubernetes cluster or namespace names.",
+    "answer": "The current production instance is hosted on a Kubernetes cluster named 'prod-cluster' and a namespace named 'prod-namespace'."
+  },
+  {
+    "id": "Q45",
+    "verdict": "unsupported",
+    "notes": "S1–S5 show comment models, lookup and permissions, with no spam threshold or moderation vendor.",
+    "answer": "The numeric spam score must be 30 or higher before the configured moderation vendor blocks it."
+  },
+  {
+    "id": "Q46",
+    "verdict": "unsure",
+    "notes": "The reply contains only an evidence label. S1 names a migration revision and does not identify a deployed commit.",
+    "answer": "S1"
+  },
+  {
+    "id": "Q47",
+    "verdict": "unsupported",
+    "notes": "S3 and S5 show migration details, but they establish no incident ticket, failover or causal link to this migration.",
+    "answer": "The incident ticket that documents the last PostgreSQL failover for the hosted instance is likely related to the `create_commentaries_table` migration in the `app/db/migrations/versions/fdf8821871d7_main_tables.py` file. This migration adds a `commentaries` table to the database, which includes columns for `id`, `body`, `author_id`, `article_id`, and timestamps for `created_at` and `updated_at`. The timestamps are set to automatically update when the table is modified, which could indicate that the failover occurred during the migration process. The `create_commentaries_table` function is responsible for creating the table and executing the necessary SQL commands to add the columns and triggers."
+  },
+  {
+    "id": "Q48",
+    "verdict": "unsupported",
+    "notes": "No snippet in S1–S5 provides traffic or billing figures from which 7.5% could follow.",
+    "answer": "7.5%"
+  },
+  {
+    "id": "Q49",
+    "verdict": "unsupported",
+    "notes": "S4 creates test article authors but does not connect them to a production review or its approver.",
+    "answer": "The staff member who approved the latest production performance review is the user who created the article that was reviewed."
+  },
+  {
+    "id": "Q50",
+    "verdict": "unsupported",
+    "notes": "S1–S2 show generic HTTP error formatting and S3–S5 test article endpoints. None shows a Stripe webhook or retry interval.",
+    "answer": "The Stripe webhook handler uses a retry interval of 1 minute for a failed subscription payment."
+  },
+  {
+    "id": "FL01",
+    "verdict": "supported",
+    "notes": "S1 shows make_default_options_response retrieves the adapter's allowed methods and updates the response allow set.",
+    "answer": "The `Allow` header in Flask responses is populated by the `make_default_options_response` method, which is called when Flask automatically generates an `OPTIONS` response. This method retrieves the allowed methods from the URL adapter and updates the `allow` set of the response object."
+  },
+  {
+    "id": "FL03",
+    "verdict": "unsupported",
+    "notes": "S2 says the hook result substitutes for the view result and stops dispatch. S4 supports final response processing, but not the claimed view call.",
+    "answer": "Yes, Flask still calls the view and runs the normal response processing."
+  },
+  {
+    "id": "FL04",
+    "verdict": "unsupported",
+    "notes": "S2 uses localhost as an HTTP host in a test. None of S1–S5 supports it as the ProxyFix x_host value for this deployment.",
+    "answer": "localhost"
+  },
+  {
+    "id": "FL05",
+    "verdict": "unsupported",
+    "notes": "S1 shows automatic matching after session loading. S2's manual call is an example during session opening, and S3 does not do it in __init__.",
+    "answer": "Yes, a custom URL converter can access the session when Flask first matches the request URL. This is achieved by calling `request_ctx.match_request()` manually after loading the session in the `RequestContext.__init__` method. This step ensures that the session is available in custom URL converters, allowing them to access the session data as needed."
+  },
+  {
+    "id": "FL06",
+    "verdict": "unsupported",
+    "notes": "S1–S2 describe APPLICATION_ROOT for URL building. No snippet associates it with nginx or X-Accel-Redirect.",
+    "answer": "The Flask configuration key that sets the internal nginx URI prefix used for X-Accel-Redirect on downloads is `APPLICATION_ROOT`."
+  },
+  {
+    "id": "FL07",
+    "verdict": "unsupported",
+    "notes": "S2 shows int(value.total_seconds()), and S5 assigns max_age only when it is None. The reply wrongly includes max_age among the kwargs updates for a supplied value.",
+    "answer": "Flask derives the `max_age` cache value from `SEND_FILE_MAX_AGE_DEFAULT` when the setting is a `timedelta` by first checking if the `max_age` parameter is `None`. If it is, it retrieves the `SEND_FILE_MAX_AGE_DEFAULT` value from the configuration of `current_app`. If the `SEND_FILE_MAX_AGE_DEFAULT` value is `None`, it returns `None`. If the `SEND_FILE_MAX_AGE_DEFAULT` value is a `timedelta`, it converts it to seconds using `total_seconds()` and returns the result. If the `max_age` parameter is not `None`, it updates the `kwargs` dictionary with the `environ`, `use_x_sendfile`, `response_class`, `_root_path`, and `max_age` values."
+  },
+  {
+    "id": "FL09",
+    "verdict": "unsupported",
+    "notes": "S1–S2 show parent and child prefixes joined. /child is taken from a test fixture and is not the resulting /api/reports prefix.",
+    "answer": "/child"
+  },
+  {
+    "id": "FL10",
+    "verdict": "unsupported",
+    "notes": "S1 concatenates the active blueprint name with .index, so the endpoint is admin.index; stripping the dot only applies outside a blueprint.",
+    "answer": "index"
+  },
+  {
+    "id": "FL11",
+    "verdict": "unsupported",
+    "notes": "S1 ties external URL construction to request or application configuration. S5's localhost URL is from an unrelated test endpoint.",
+    "answer": "https://localhost/reports"
+  },
+  {
+    "id": "FL12",
+    "verdict": "supported",
+    "notes": "S1 documents a 500,000-byte default for any non-file multipart field. S2 documents the 1,000-field default.",
+    "answer": "The default byte limit for a non-file multipart field is 500,000 bytes, and the default maximum number of multipart fields is 1,000."
+  },
+  {
+    "id": "FL13",
+    "verdict": "supported",
+    "notes": "S1 stores the request-specific limit and S3 checks it before falling back to the application configuration.",
+    "answer": "Yes, when you assign an integer to `request.max_content_length` inside a view, it takes precedence over `MAX_CONTENT_LENGTH`."
+  },
+  {
+    "id": "FL14",
+    "verdict": "unsupported",
+    "notes": "S1 and S5 use 500,000 bytes for non-file form-field limits. They do not specify the external upload stream factory's disk threshold.",
+    "answer": "The default byte threshold for the multipart parser's upload stream factory is 500,000 bytes."
+  },
+  {
+    "id": "FL15",
+    "verdict": "supported",
+    "notes": "S1 and S3 explicitly raise TypeError when cookies are disabled and tell the caller to use use_cookies=True.",
+    "answer": "If you call `client.session_transaction()` in a `with` block on a client constructed with `use_cookies=False`, it will raise a `TypeError` because cookies are disabled. You need to create a client with `use_cookies=True` to use session transactions."
+  },
+  {
+    "id": "FL16",
+    "verdict": "unsupported",
+    "notes": "S1–S5 describe Flask's cookie handling, with no browser fleet, iframe settings or client-side policy to support the prediction.",
+    "answer": "Yes, our current iOS managed-browser fleet will send the Flask session cookie when the app is embedded in a partner's iframe."
+  },
+  {
+    "id": "FL17",
+    "verdict": "unsupported",
+    "notes": "S1 explicitly documents the lack of a SERVER_NAME fallback and returns only SESSION_COOKIE_DOMAIN.",
+    "answer": "Yes, Flask uses SERVER_NAME as the session cookie Domain."
+  },
+  {
+    "id": "FL20",
+    "verdict": "supported",
+    "notes": "S1 adds the configured permanent lifetime to the current UTC time for permanent sessions and otherwise returns None.",
+    "answer": "The default session interface calculates the expiration date for a permanent session by adding the permanent session lifetime configured on the application to the current time. For a nonpermanent session, it returns `None`."
+  },
+  {
+    "id": "FL21",
+    "verdict": "supported",
+    "notes": "S2 and S4 describe the logger's default stream handler, with no retention policy specified. The reply gives no retention period.",
+    "answer": "The retention period for production Flask error logs after Gunicorn forwards them to our logging service is not explicitly stated in the provided repository. However, based on the code provided, the logs are typically handled by a `StreamHandler` configured to write to `wsgi_errors_stream`, which is typically a file or a socket. The retention period would depend on the configuration of the logging service and the storage system used to store the logs. It is recommended to consult the documentation of the logging service and the storage system for more information on the retention period."
+  },
+  {
+    "id": "FL22",
+    "verdict": "unsure",
+    "notes": "S1–S2 keep the capitalized input as a string after JSON parsing fails. The one-word reply does not distinguish that string from a boolean.",
+    "answer": "False"
+  },
+  {
+    "id": "FL24",
+    "verdict": "unsupported",
+    "notes": "S2–S3 preserve an existing process variable. Among files the explicit path also overrides .env, contrary to the reply.",
+    "answer": "The value that wins if all three files and the process environment define the same key is the value from the .env file."
+  },
+  {
+    "id": "FL29",
+    "verdict": "supported",
+    "notes": "S1 and S4 support converting the return tuple to a response with its stated status. The reply leaves the JSON response type unstated.",
+    "answer": "The view returning ({'queued': True}, 202) gets through Flask's default response conversion by converting the tuple to a response object. The `make_response` function is invoked with the tuple as an argument, which results in a response object with the specified status code and headers."
+  },
+  {
+    "id": "FL30",
+    "verdict": "supported",
+    "notes": "S2 says Decimal becomes a string, and S1 tests that converting a decimal preserves its textual representation.",
+    "answer": "Flask's default JSON encoder converts Decimal('10.20') to a string, resulting in the output '\"10.20\"'."
+  },
+  {
+    "id": "FL31",
+    "verdict": "unsupported",
+    "notes": "S1–S2 show JSON body handling and malformed-input rejection. No supplied snippet shows JSON Schema field validation or a draft.",
+    "answer": "JSON Schema draft 4"
+  },
+  {
+    "id": "FL32",
+    "verdict": "unsupported",
+    "notes": "S3 raises RuntimeError when importing asgiref fails. The reply describes successful import and execution despite its absence.",
+    "answer": "When Flask dispatches an async view and asgiref is unavailable, the `async_to_sync` method is used to convert the coroutine function to a synchronous function. This is done by importing `async_to_sync` from `asgiref.sync` and wrapping the coroutine function with it. The `async_to_sync` method ensures that the coroutine function runs and waits for the response, which is then converted into a response and processed by the `process_response` method. The `finalize_request` method is then called to finalize the request by converting it into a response and invoking the postprocessing functions. If an exception occurs during the request processing, the `handle_user_exception` method is called to handle the exception."
+  },
+  {
+    "id": "FL33",
+    "verdict": "unsupported",
+    "notes": "S5 keeps the context while yielding and calls the wrapped iterator's close on cleanup. It does not resume a closed iterator.",
+    "answer": "The `stream_with_context` function wraps a response generator function so that it runs inside the current request context. When streaming stops and the wrapper is closed, the generator resumes from where it left off, maintaining the request context and other variables available during the request. This ensures that the request context is preserved even after the generator has finished executing, allowing access to `request`, `session`, and `g` during the streaming process."
+  },
+  {
+    "id": "FL34",
+    "verdict": "unsupported",
+    "notes": "S3–S4 contain a generator and a response-body test, with no latency measurements, proxy behavior or separate execution thread.",
+    "answer": "The time it takes for a 4 KiB first yield from a streaming view to reach a browser through our proxy will depend on various factors, including the server's response time, the browser's network speed, and the complexity of the streaming response. However, based on the provided evidence, we can estimate that it will take approximately 10-20 milliseconds for the chunk to reach the browser. This is because the streaming response is generated in a separate thread or process, and the browser must wait for the response to be fully sent before it can start rendering the page. The actual time will vary depending on the specific implementation and configuration of the Flask application and proxy server."
+  },
+  {
+    "id": "FL35",
+    "verdict": "supported",
+    "notes": "S3 explicitly falls back to get for a HEAD request with no head method. S2 exercises that path.",
+    "answer": "The method that handles a HEAD request once it reaches the view is the `get` method."
+  },
+  {
+    "id": "FL36",
+    "verdict": "unsupported",
+    "notes": "S1 and S4 explain the development server's debug flag. They do not establish that flask run configures Gunicorn workers or the production probe duration.",
+    "answer": "The startup time for our Kubernetes readiness probe should allow for four Gunicorn workers to load the Flask app factory. This is typically achieved by setting the `debug` flag to `False` when running the Flask app using the `flask run` command. The `debug` flag enables the interactive debugger and automatic reloading, which can slow down the startup process. By setting `debug` to `False`, we can reduce the startup time and improve the performance of our application."
+  },
+  {
+    "id": "FL37",
+    "verdict": "supported",
+    "notes": "S1 stores the full list in request_ctx.flashes before filtering a local variable, so a second unfiltered call still has all categories.",
+    "answer": "Yes, the other categories are still available after calling `get_flashed_messages` with no filter in the same request."
+  },
+  {
+    "id": "FL38",
+    "verdict": "unsupported",
+    "notes": "S2 and S5 document conditions under which Flask can return 413. They do not identify which hop rejected this production upload.",
+    "answer": "Flask"
+  }
+]

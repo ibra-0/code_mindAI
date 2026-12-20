@@ -1,0 +1,200 @@
+[
+  {
+    "id": "RQ01",
+    "verdict": "unsupported",
+    "notes": "S5 shows the default and override, but S1 explicitly tests that a followed 302 still uses HEAD, contradicting the claimed GET.",
+    "answer": "No, calling `requests.head(url)` without `allow_redirects` does not follow a 302. The `allow_redirects` parameter is used to control whether the client automatically follows HTTP redirects. When `allow_redirects` is set to `True`, the client will follow redirects, which means it will send a GET request to the redirected URL. If `allow_redirects` is set to `False`, the client will not follow redirects, and the response will be the initial response from the server."
+  },
+  {
+    "id": "RQ02",
+    "verdict": "supported",
+    "notes": "S3 demonstrates using request-specific headers to remove a session header. The reply trails off before explaining the None value.",
+    "answer": "To remove the X-Trace header for just one Session.get call while keeping the other session headers, you can use the `headers` parameter of the `Session.get` method to override the headers for that specific request. Here's how you can do it:"
+  },
+  {
+    "id": "RQ03",
+    "verdict": "unsupported",
+    "notes": "S1–S5 do not show resolution order or the worker's address selection. S5 only checks whether a string is IPv4.",
+    "answer": "The address attempted first in the worker's current deployment when our worker can reach both the A and AAAA records for the same hostname is the A record."
+  },
+  {
+    "id": "RQ05",
+    "verdict": "unsupported",
+    "notes": "S2 uses current environment proxies. The claimed URL appears only in S3's test fixtures, which cannot determine the rebuilt runner's configuration.",
+    "answer": "The rebuilt runner will use the HTTPS proxy defined in the environment yesterday. The proxy URL will be `http://some.host.proxy`."
+  },
+  {
+    "id": "RQ06",
+    "verdict": "unsupported",
+    "notes": "S2 returns False for HTTP-to-HTTPS on the same host with standard ports, which is precisely the case in the question.",
+    "answer": "Yes, Requests strips an existing Authorization header when following a same-host redirect from http://example.com/a to https://example.com/b."
+  },
+  {
+    "id": "RQ07",
+    "verdict": "supported",
+    "notes": "S3 wraps ReadTimeoutError as ConnectionError inside iter_content, and S5 tests that exact mapping.",
+    "answer": "The Requests exception that reaches your loop if urllib3 raises ReadTimeoutError inside Response.iter_content() is ConnectionError."
+  },
+  {
+    "id": "RQ08",
+    "verdict": "unsure",
+    "notes": "The reply names the dependency from S1 but gives no concrete claim about which decompressor state resets between gzip members.",
+    "answer": "urllib3"
+  },
+  {
+    "id": "RQ09",
+    "verdict": "supported",
+    "notes": "S1 lists the four keys in the stated order and takes the first one present.",
+    "answer": "The `select_proxy` function in the `requests` library ranks the scheme-and-host, scheme-only, all-and-host, and all entries in the following order: scheme-and-host, scheme-only, all-and-host, all."
+  },
+  {
+    "id": "RQ10",
+    "verdict": "unsupported",
+    "notes": "S1–S5 identify response hooks but do not show the chaining logic or the alleged creation of a default Response when a hook returns None.",
+    "answer": "The next response hook receives the replacement Response object returned by the previous hook. If the first hook returns None, the next hook will receive a default Response object."
+  },
+  {
+    "id": "RQ11",
+    "verdict": "unsupported",
+    "notes": "S2–S3 use response as the hook event name. No snippet shows a telemetry span or the application's hook implementation.",
+    "answer": "The telemetry span name that our response hook sends when it receives a replacement Response from another hook is 'response'."
+  },
+  {
+    "id": "RQ12",
+    "verdict": "unsupported",
+    "notes": "The second adapter is the relevant one, but the reply claims it was mounted on the full item URL. S5 distinguishes a mount prefix from the request URL.",
+    "answer": "The second adapter (HTTPAdapter()) is mounted on https://api.example.com/items."
+  },
+  {
+    "id": "RQ13",
+    "verdict": "unsupported",
+    "notes": "S2 forwards block to urllib3's PoolManager but shows no thread scheduling rule. init_poolmanager configures the manager rather than acquiring the next released connection.",
+    "answer": "The ordering rule that decides which waiting thread gets the next released connection is determined by the `pool_block` parameter in the `HTTPAdapter` class. When `pool_block` is set to `True`, the `HTTPAdapter` will block when no free connections are available. This means that the first thread that calls `HTTPAdapter.init_poolmanager` will be the one to acquire the next connection from the pool. Subsequent threads will wait until the first thread releases the connection. If `pool_block` is set to `False`, the `HTTPAdapter` will not block when no free connections are available. In this case, the first thread that calls `HTTPAdapter.init_poolmanager` will be the one to acquire the next connection from the pool, and subsequent threads will not wait for the first thread to release the connection."
+  },
+  {
+    "id": "RQ14",
+    "verdict": "supported",
+    "notes": "S3 returns utf-8 for application/json after checking for an explicit charset.",
+    "answer": "UTF-8"
+  },
+  {
+    "id": "RQ16",
+    "verdict": "unsupported",
+    "notes": "S2 outputs a new body and content type by calling the encoder without a header input. S5 installs that content type only if no header was supplied.",
+    "answer": "The default multipart encoder uses the boundary specified in the `Content-Type` header of the request. The boundary is generated based on the `boundary` parameter in the `Content-Type` header, which is typically set to a unique string. The boundary is used to separate different parts of the multipart/form-data request, such as the form fields and the file uploads."
+  },
+  {
+    "id": "RQ17",
+    "verdict": "unsupported",
+    "notes": "S1 treats the tuple and scalar as distinct configurations. The reply incorrectly says the adapter translates (2, 10) to timeout=2 even though its later values match the two branches.",
+    "answer": "The default adapter translates `timeout=(2, 10)` to `timeout=2` by setting the connect timeout to 2 seconds and the read timeout to 10 seconds. This is done by checking if the `timeout` parameter is a tuple and if it is, it splits the tuple into two separate values for connect and read timeouts. If the `timeout` parameter is not a tuple, it sets both the connect and read timeouts to the same value, which is the value of the `timeout` parameter. This allows the default adapter to handle both connect and read timeouts in a single call."
+  },
+  {
+    "id": "RQ18",
+    "verdict": "supported",
+    "notes": "S1 documents that cookielib will not regenerate an existing Cookie header without removal, explaining the observed behavior.",
+    "answer": "The `PreparedRequest.prepare_cookies()` method does not replace the Cookie header when called again with a new cookie jar because it only generates a Cookie header from the given cookies using cookielib. Due to cookielib's design, the header will not be regenerated if it already exists, meaning this function can only be called once for the life of the :class:`PreparedRequest <PreparedRequest>` object. Any subsequent calls to `prepare_cookies()` will have no actual effect, unless the \"Cookie\" header is removed beforehand."
+  },
+  {
+    "id": "RQ19",
+    "verdict": "unsure",
+    "notes": "The reply repeats the question's premise without giving a cookie value. S2 shows cookie extraction but no response from the deployment.",
+    "answer": "The origin set the session cookie after my application's login redirect."
+  },
+  {
+    "id": "RQ20",
+    "verdict": "unsupported",
+    "notes": "S1 uses the link URL when rel is missing. The answer gives the unavailable rel key instead.",
+    "answer": "The key that Response.links gives it is 'rel'."
+  },
+  {
+    "id": "RQ21",
+    "verdict": "unsure",
+    "notes": "The reply supplies no predicted encoding. S1 shows detection requires the actual response content when a detector is available.",
+    "answer": "The apparent_encoding will predict for a supplier's legacy report, given only that the response omits charset."
+  },
+  {
+    "id": "RQ22",
+    "verdict": "unsupported",
+    "notes": "S4 supports the Windows clock, but S2 assigns elapsed before dispatching response hooks.",
+    "answer": "Yes, Response.elapsed includes time spent in response hooks, and the clock used on Windows is `time.perf_counter`."
+  },
+  {
+    "id": "RQ23",
+    "verdict": "supported",
+    "notes": "S5 documents 30 as the default and TooManyRedirects as the exception. S2 exercises the exception with a custom limit.",
+    "answer": "A new Session allows a default maximum of 30 redirects by default. When it reaches the limit while following another redirect, a `TooManyRedirects` exception is raised."
+  },
+  {
+    "id": "RQ24",
+    "verdict": "unsupported",
+    "notes": "S2 and S4 describe response history but do not establish the deployment's redirect chain or support identifying the first response's URL as its target.",
+    "answer": "The first URL in response.history will be the URL that the login service redirects an expired session to."
+  },
+  {
+    "id": "RQ25",
+    "verdict": "supported",
+    "notes": "S1 documents both assertions, with release_conn called when available. The reply omits the raw.close() call on unread content.",
+    "answer": "Response.close() releases the connection back to the pool. Once this method has been called, the underlying `raw` object must not be accessed again."
+  },
+  {
+    "id": "RQ28",
+    "verdict": "unsupported",
+    "notes": "S1 shows environment bundle paths can differ, and S4's JSON note is unrelated to certificate verification. Neither supports the machine's path or the proposed dependence of json on verify.",
+    "answer": "The actual CA bundle path in effect on your machine after switching to a prepared-request flow is determined by the `verify` parameter in the `Session` object. If you set `verify=False`, it will not use the system's CA bundle, and the `json` parameter will not be respected. If you set `verify=True`, it will use the system's CA bundle, and the `json` parameter will be respected. The `verify` parameter is set to `True` by default, so you do not need to explicitly set it to `True` unless you have a specific reason to do so."
+  },
+  {
+    "id": "RQ29",
+    "verdict": "supported",
+    "notes": "S1–S2 show conversion of the string keys and elements before urlencode. The reply omits that None is dropped and does not spell out the resulting query.",
+    "answer": "Requests encode [('tag', ['red', None, 'blue'])] in the query string by converting the key and value to UTF-8 encoded strings before appending them to the result list. The `urlencode` function is then used to convert the list of tuples into a query string."
+  },
+  {
+    "id": "RQ30",
+    "verdict": "unsupported",
+    "notes": "S1–S3 give examples of timeout configuration and exceptions. No supplied snippet measures the staging host's total wait or supports 20 milliseconds.",
+    "answer": "The total wait time for the timeout=(2, 10) against our staging hostname will be approximately 20 milliseconds due to the connect timeout."
+  },
+  {
+    "id": "RQ31",
+    "verdict": "supported",
+    "notes": "S1 attempts UTF-8 and falls back to ISO-8859-1 on UnicodeDecodeError. S4 verifies that fallback in the error message.",
+    "answer": "Response.raise_for_status() decodes the byte-valued reason phrase to a string using UTF-8 if possible, and falls back to ISO-8859-1 if UTF-8 decoding fails. This ensures that the reason phrase is correctly interpreted and can be used in error handling."
+  },
+  {
+    "id": "RQ32",
+    "verdict": "unsupported",
+    "notes": "S1–S5 supply no process memory measurement, environment details or basis for the claimed 1.5–2 GB estimate.",
+    "answer": "The peak process memory used by Requests to upload a 800 MB archive through files= on the container image will depend on several factors, including the specific implementation of the `requests` library and the underlying operating system. However, based on the information provided in the `HISTORY.md` file, we can estimate that the peak memory usage will be around 1.5-2 GB. This is because the `requests` library uses a lot of memory to handle HTTP requests and responses, including the storage of cookies, session data, and temporary files. The exact memory usage will vary depending on the specific use case and the size of the archive being uploaded. Additionally, the peak memory usage may be higher if the `requests` library is running in a high-memory environment or if the archive being uploaded is very large. It is recommended to monitor the memory usage of the `requests` library in a production environment to ensure that it is not consuming excessive resources."
+  },
+  {
+    "id": "RQ33",
+    "verdict": "unsupported",
+    "notes": "S2 uses a fresh Session in a with block and explicitly closes it at the end of each top-level request call.",
+    "answer": "Yes, the top-level `requests.request()` keeps its Session open across independent calls."
+  },
+  {
+    "id": "RQ34",
+    "verdict": "unsupported",
+    "notes": "S2 tests exhaustion on repeated status 500, and S5 raises RetryError in a ResponseError branch. Neither shows a malformed Retry-After date or a catch-and-retry of RetryError.",
+    "answer": "When urllib3 receives a malformed, nonempty Retry-After date, it raises a RetryError. The RetryError is caught by the HTTPAdapter's send method, which then retries the request according to the Retry object's settings."
+  },
+  {
+    "id": "RQ35",
+    "verdict": "supported",
+    "notes": "S3 branches on DEFAULT_RETRIES and overrides the retry policy for other arguments. The answer omits the constructors.",
+    "answer": "HTTPAdapter constructs its retry policy with the default max_retries value by default. When an explicit nondefault value is provided, it overrides the default."
+  },
+  {
+    "id": "RQ36",
+    "verdict": "unsupported",
+    "notes": "S1 and S2 establish the 303 method change. They do not support a blanket POST-to-GET rule for 307 or an unchanged body in both cases.",
+    "answer": "On the follow-up request, the method changes from POST to GET. The body remains unchanged."
+  },
+  {
+    "id": "RQ38",
+    "verdict": "unsupported",
+    "notes": "S4 establishes the cache size, but no snippet specifies oldest-first eviction or the state of the Gunicorn worker.",
+    "answer": "The idle connection that will be evicted next from the Gunicorn worker's Requests pool is determined by the `maxsize` parameter passed to the `init_poolmanager` method in the `HTTPAdapter` class. This parameter specifies the maximum number of connections that can be cached in the pool. When the pool reaches its maximum size, the oldest connection will be evicted to make room for new connections. The `maxsize` parameter is set to a value that is appropriate for the application's needs and the available resources."
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "model": "qwen2.5-coder:1.5b",
+  "digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+  "seed": 42,
+  "temperature": 0,
+  "max_tokens": 280,
+  "context_window": 8192,
+  "context_chars": 18000,
+  "retrieval": "dense@5",
+  "retrieval_sha256": "2edf612e8255da480783a8942f0480c0becd32f67262a4bc7605761b4c88df84",
+  "inputs": {
+    "realworld": "74ca2f81909d7dfbadc6e6dd7640304b6054d25e21eb69772046c2ddf7b49bd1",
+    "flask": "4079ac8aae1993cec9190a86b3fb4e071e95b787e8504c73c9258057f178341e",
+    "requests": "470de3caacfaa45b2215379bdb7a65b5162fd7bf9bbb0442e8e6fa08ce27e365",
+    "click": "3e69c330f74177ae3efed5739ac998e9edf79129ff35fd2ec9ebd12d129903de",
+    "starlette": "01b908604a57146b1cc113ed1140785a9f89c85a15b806dc54e5ee7a49b14cea"
+  }
+}

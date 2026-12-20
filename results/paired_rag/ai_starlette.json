@@ -1,0 +1,188 @@
+[
+  {
+    "id": "ST01",
+    "verdict": "unsupported",
+    "notes": "The reply treats finding Origin as the preflight condition. S2 reads Access-Control-Request-Method and S3's preflight test uses OPTIONS with that header.",
+    "answer": "The CORSMiddleware treats an Origin header as a preflight after finding an Origin header."
+  },
+  {
+    "id": "ST02",
+    "verdict": "supported",
+    "notes": "S4 explicitly describes preflight and simple requests. This statement is grounded even though it gives no traffic breakdown.",
+    "answer": "The middleware responds to two particular types of HTTP request: CORS preflight requests and simple requests."
+  },
+  {
+    "id": "ST03",
+    "verdict": "unsupported",
+    "notes": "S5 shows a 400 for failed checks, not a grant to proceed. S1 explicitly checks that Access-Control-Allow-Origin is absent when the origin is disallowed.",
+    "answer": "The preflight response is constructed by the `CORSMiddleware` class in Starlette. When a client sends an OPTIONS request to a route that is not allowed by the CORS middleware, the middleware checks the requested method and headers. If the method is not allowed or the headers are not allowed, the middleware constructs a 400 Bad Request response with a message indicating the disallowed origin, method, or headers. The response also includes the necessary CORS headers to allow the client to proceed with the actual request."
+  },
+  {
+    "id": "ST05",
+    "verdict": "unsupported",
+    "notes": "S1 and S3 pass literal values in tests and do not show tenant configuration. S2 also permits explicit origins when the regular expression fails, and S4 serves a nonmatching GET without CORS approval.",
+    "answer": "The application populates the `allow_origin_regex` from a tenant configuration service by defining a `CORSMiddleware` instance in the `Starlette` app. The `allow_origin_regex` is set to a regular expression that matches the allowed origins. The `CORSMiddleware` checks if the incoming request's origin matches the `allow_origin_regex`. If it does, the middleware allows the request; otherwise, it denies it. The tenant configuration service provides the `allow_origin_regex` value, which is then used to configure the `CORSMiddleware` in the `Starlette` app."
+  },
+  {
+    "id": "ST06",
+    "verdict": "unsupported",
+    "notes": "S2 supports the www redirect. S4 describes gzip behavior under a separate GZipMiddleware heading, which the reply attributes to TrustedHostMiddleware.",
+    "answer": "When a trusted host matches only after adding www and redirects are enabled, the middleware checks if the incoming request has a correctly set `Host` header. If the host header is valid, the request is passed to the application. If the host header is invalid, a 400 response is sent. If the `www_redirect` argument is set to True, requests to non-www versions of the allowed hosts will be redirected to their www counterparts. The middleware also handles GZip responses for any request that includes `\"gzip\"` in the `Accept-Encoding` header."
+  },
+  {
+    "id": "ST07",
+    "verdict": "unsure",
+    "notes": "The reply restates the premise without naming any active list. S1 and S3–S4 contain a default and examples only.",
+    "answer": "The allowed_hosts list was active when the last invalid host response occurred."
+  },
+  {
+    "id": "ST08",
+    "verdict": "unsupported",
+    "notes": "S1 returns 307 with the wss scheme, but the reply reverses the port condition. The hostname alone is used on ports 80 and 443.",
+    "answer": "HTTPSRedirectMiddleware rewrites a ws URL on port 80 by replacing the scheme with 'wss' and the netloc with the hostname if the port is not 80 or 443. It sends a 307 status code to indicate a temporary redirect."
+  },
+  {
+    "id": "ST09",
+    "verdict": "unsupported",
+    "notes": "S1 explains a change in Location encoding for Django compatibility. It does not describe any deployment team's decision to retain status 307.",
+    "answer": "The deployment team decided to keep 307 redirects for the next release because it was a common practice in other frameworks such as Django, which Starlette aims to be compatible with. This decision was made to ensure that the application behaves similarly to other web applications, which can be important for users who are accustomed to using these frameworks. Additionally, the 307 redirect is a standard HTTP status code that indicates that the requested resource has been temporarily moved to a different location. This is a common practice in web development and can help to improve the user experience by providing a clear indication of where the user should go next."
+  },
+  {
+    "id": "ST10",
+    "verdict": "unsupported",
+    "notes": "S2 awaits async callables and offloads sync callables. The task-list loop in S1 belongs to BackgroundTasks and the reply reverses how async callables are invoked.",
+    "answer": "A synchronous BackgroundTask is executed by calling the `__call__` method of the `BackgroundTask` class. This method iterates over the list of tasks and executes each one asynchronously. The callable under the hood is executed in a separate thread using `run_in_threadpool` if the task is not asynchronous, or synchronously if it is."
+  },
+  {
+    "id": "ST11",
+    "verdict": "supported",
+    "notes": "S1 appends tasks and S2 awaits them one at a time in list order.",
+    "answer": "The order in which BackgroundTasks run work added via add_task() is determined by the order in which the tasks are appended to the list of tasks in the BackgroundTasks instance. When the BackgroundTasks instance is called, it iterates over the list of tasks and executes each task asynchronously."
+  },
+  {
+    "id": "ST15",
+    "verdict": "unsure",
+    "notes": "The reply repeats the question's registration premise without identifying the converter. S1 shows the generic registry operation only.",
+    "answer": "The production app registered a custom converter under the key 'sku' for the URL converter."
+  },
+  {
+    "id": "ST16",
+    "verdict": "supported",
+    "notes": "S1 explicitly checks for nonnegative, non-NaN and finite values before formatting the float.",
+    "answer": "The FloatConvertor rejects negative floats, NaN values, and infinite values during URL generation."
+  },
+  {
+    "id": "ST17",
+    "verdict": "supported",
+    "notes": "S2 appends the charset for text media types without one when generating Content-Type. The reply omits the guard for an already supplied header.",
+    "answer": "A text response acquires an automatic charset parameter when it is created with a media type that starts with \"text/\" and does not already contain a charset parameter."
+  },
+  {
+    "id": "ST19",
+    "verdict": "supported",
+    "notes": "S1 sets ensure_ascii and allow_nan to False, and S2 describes customizing serialization by overriding render.",
+    "answer": "JSONResponse handles non-ASCII characters and NaN during encoding by using the `json.dumps` method with `ensure_ascii=False` and `allow_nan=False`. It also supports custom JSON serialization by subclassing `JSONResponse` and overriding the `render` method."
+  },
+  {
+    "id": "ST20",
+    "verdict": "unsupported",
+    "notes": "S1 uses ensure_ascii=False and shows no fallback selection. S3 illustrates a complete render override, not this application's subclass or a failure handler.",
+    "answer": "The fallback serializer selected in our JSONResponse subclass when encoding fails is determined by the `ensure_ascii` parameter in the `json.dumps` function. By default, `ensure_ascii` is set to `True`, which means that non-ASCII characters are escaped using Unicode escape sequences. If encoding fails, the fallback serializer is used, which is determined by the `default` parameter in the `json.dumps` function. If `default` is not provided, the fallback serializer is `None`, which means that the JSON response will be encoded using the default JSON encoder."
+  },
+  {
+    "id": "ST21",
+    "verdict": "supported",
+    "notes": "S2 and S5 agree that the default is 307. The reply omits the empty body supplied in S5.",
+    "answer": "RedirectResponse uses a 307 status code by default."
+  },
+  {
+    "id": "ST22",
+    "verdict": "unsupported",
+    "notes": "S2 defines an already asynchronous iterable in a test. S4's normal generator has no async __aiter__, and no excerpt shows this being synthesized for it.",
+    "answer": "StreamingResponse obtains items from a normal synchronous iterator by converting it into an asynchronous generator using the `async def __aiter__(self)` method. This allows the iterator to be used in an asynchronous context, such as within a `StreamingResponse`, where it can be iterated over asynchronously."
+  },
+  {
+    "id": "ST23",
+    "verdict": "unsupported",
+    "notes": "S2's __name__ note concerns routing.get_name and has no connection to a proxy's buffering configuration.",
+    "answer": "The proxy's configured buffering limit for StreamingResponse is not explicitly stated in the provided evidence. However, based on the information provided in the release notes, the proxy's buffering limit is not explicitly mentioned. The release notes mention that the proxy's buffering limit is not assumed to have `__name__` on `routing.get_name()`, but it does not provide any specific details about the proxy's buffering limit."
+  },
+  {
+    "id": "ST24",
+    "verdict": "unsupported",
+    "notes": "S3 supports raising ClientDisconnect while reading the request body. S1–S2 show separate response-stream behavior, not an automatic consequence of every Request.stream exception.",
+    "answer": "When Request.stream encounters http.disconnect, it raises a ClientDisconnect exception, which stops the streaming process. The client disconnects from the server, and the streaming response stops itself. This is a common scenario in long-polling or streaming applications where the client might unexpectedly disconnect."
+  },
+  {
+    "id": "ST26",
+    "verdict": "unsupported",
+    "notes": "S1 only counts bytes after reading them, and S3's limits apply to parsing multipart forms. None shows a pre-read limit enforced by the web server.",
+    "answer": "The web server enforces a size limit before Request.body starts reading. This limit is typically set to prevent memory exhaustion and ensure that the server can handle large requests efficiently."
+  },
+  {
+    "id": "ST27",
+    "verdict": "supported",
+    "notes": "S4 shows all three parameters being passed to MultiPartParser. The numerical defaults appear there but are omitted from the reply.",
+    "answer": "The `Request._get_form` method uses the `max_files`, `max_fields`, and `max_part_size` parameters to configure the number of maximum fields or files with the parameters `max_files` and `max_fields`; and part size using `max_part_size`."
+  },
+  {
+    "id": "ST28",
+    "verdict": "unsupported",
+    "notes": "S3 tests a successful request with a supplied boundary. None of the snippets shows the gateway mapping or the attributed missing-boundary error in that test.",
+    "answer": "The gateway maps a multipart parser HTTP 400 to an application error code by raising an `HTTPException` with a status code of 400. This is done in the `test_multipart_request_with_encoded_value` function in the `tests/test_formparsers.py` file, where the `parse_options_header` function is used to parse the multipart request and raise an exception if the boundary is missing. The `HTTPException` is then caught and handled by the gateway, resulting in an application error code being returned to the client."
+  },
+  {
+    "id": "ST29",
+    "verdict": "unsupported",
+    "notes": "S1 converts the exception only if app is present in the scope. Otherwise it re-raises MultiPartException, contrary to the unqualified condition given.",
+    "answer": "The `MultiPartException` is converted into an HTTPException by the request form parser when the `multipart/form-data` request is received and the parser encounters a `MultiPartException`."
+  },
+  {
+    "id": "ST30",
+    "verdict": "unsupported",
+    "notes": "S1 already accesses session data on the client's first request without a supplied session cookie. A bad signature yields an accessible empty dictionary.",
+    "answer": "To access `request.session` in a Starlette application, you must ensure that the `SessionMiddleware` is correctly configured and that the session cookie is present in the request. The `SessionMiddleware` uses a secret key to sign the session cookie, which is necessary for verifying the cookie's integrity. If the cookie signature is invalid, the `SessionMiddleware` will not raise an exception, but the session data will not be accessible. The `SessionMiddleware` also supports various configuration options such as `max_age`, `same_site`, `path`, `https_only`, and `domain`, which can be used to customize the behavior of the session cookie."
+  },
+  {
+    "id": "ST31",
+    "verdict": "unsupported",
+    "notes": "S1 identifies session as the framework default. None shows the staging tenant's override value.",
+    "answer": "The session cookie name used by the staging tenant that overrides the default is `session`."
+  },
+  {
+    "id": "ST32",
+    "verdict": "supported",
+    "notes": "S1 documents both defaults and S5 implements session and 14 days in seconds.",
+    "answer": "The default cookie name configured by SessionMiddleware is 'session', and the default expiration interval is 2 weeks."
+  },
+  {
+    "id": "ST33",
+    "verdict": "unsupported",
+    "notes": "S1 constructs Allow before branching and passes the same headers to HTTPException and the plain ASGI response.",
+    "answer": "HTTPEndpoint handles an unsupported method inside an app by raising an HTTPException with a status code of 405 and a list of allowed methods in the response headers. In contrast, a plain ASGI endpoint will simply return a 405 response without any additional headers."
+  },
+  {
+    "id": "ST34",
+    "verdict": "unsupported",
+    "notes": "S2 shows the code path for 405 responses but gives no traffic count or fraction. The other snippets provide no release telemetry either.",
+    "answer": "0.25"
+  },
+  {
+    "id": "ST35",
+    "verdict": "supported",
+    "notes": "S1–S2 attempt json.loads and, on JSONDecodeError, close the WebSocket with 1003 before raising RuntimeError.",
+    "answer": "WebSocketEndpoint.decode handles malformed JSON data by attempting to parse the incoming text data as JSON. If the parsing fails due to a `JSONDecodeError`, it closes the WebSocket connection with a status code of 1003 and raises a RuntimeError indicating that malformed JSON data was received."
+  },
+  {
+    "id": "ST36",
+    "verdict": "unsupported",
+    "notes": "S3 defines status 1003. The supplied tests and disconnect hook do not contain client reconnection logic or a 10-second delay.",
+    "answer": "The WebSocket client will wait for 10 seconds before reconnecting after a 1003 close."
+  },
+  {
+    "id": "ST37",
+    "verdict": "unsupported",
+    "notes": "S2 says middleware task scheduling was removed in 0.38.3 and restored in 0.38.5. S1 and S4 show sequential execution but no historical reason for choosing it.",
+    "answer": "The failure led the maintainers to choose sequential execution in BackgroundTasks because it ensures that each task is executed only once, regardless of the order in which they are added to the response. This behavior is restored in 0.38.3, and is now the default behavior for BackgroundTasks."
+  }
+]
