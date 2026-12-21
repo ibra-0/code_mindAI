@@ -9,11 +9,11 @@
 \graphicspath{{../../results/figures/}{./}}
 \begin{document}
 \title{Code MindAI: Retrieving Source Evidence and Deciding When to Answer}
-\author{\IEEEauthorblockN{Code MindAI Project Team}
+\author{\IEEEauthorblockN{Ibrakhim Razyyev, Mukhitdin Yerbolat, and Narikbay Azamat}
 \IEEEauthorblockA{School of Information Technology and Engineering, Kazakh-British Technical University\\Almaty, Kazakhstan \quad Fundamentals of Artificial Intelligence, Fall 2026}}
 \maketitle
 \begin{abstract}
-A repository assistant may cite a real file yet make claims the file cannot support. Code MindAI combines a navigable dependency map with two classifiers that estimate whether a project contains an answer and whether search has located the required evidence. We first compared retrieval methods on FastAPI RealWorld. We then evaluated the classifiers on 200 questions across five Python repositories, holding out one project at a time. Logistic regression predicted full coverage of annotated ranges with 74.8\% balanced accuracy, compared with 63.1\% for a cosine similarity threshold. In a paired replay of Qwen2.5-Coder responses, requiring both checks reduced the share of displayed answers with unsupported claims from 60.7\% to 48.4\% under AI-assisted review. It also withheld 24 of 53 supported replies. These losses motivate an advisory mode that lets developers inspect the retrieved code.
+A repository assistant may cite a real file yet make claims the file cannot support. Code MindAI combines a navigable dependency map with two classifiers that estimate whether a project contains an answer and whether search has located the required evidence. We first compared retrieval methods on FastAPI RealWorld. We then evaluated the classifiers on 200 questions across five Python repositories, holding out one project at a time. Logistic regression predicted full coverage of annotated ranges with 74.8\% balanced accuracy, compared with 63.1\% for a cosine similarity threshold. In a paired replay of Qwen2.5-Coder responses, requiring both checks reduced the share of displayed answers with unsupported claims from 60.7\% to 48.4\% under AI-assisted review and withheld 24 of 53 supported replies. A student review of 50 displayed baseline replies agreed with the AI-assisted labels on 44. These results motivate an advisory mode that lets developers inspect the retrieved code.
 \end{abstract}
 \begin{IEEEkeywords}
 code retrieval, program comprehension, selective question answering, static analysis
@@ -143,7 +143,7 @@ After observing that size difference, we capped each ranked prefix at 2,000 sour
 The RealWorld graph contained 207 import links, 71 candidate calls and 25 named dependencies. This repository supplied no matched cross-service HTTP edges. Workspace lexical recall was 70.56\%, compared with 71.11\% after expansion. The difference was 0.56 points ($[-8.33,7.78]$). On Q38, coverage rose from one of two spans to both. Expansion also helped Q30 and Q36. On Q22 the only annotated route hit fell out of the list. Overall hit rate fell from 25/30 to 24/30. These outcomes motivate showing the reason for including each neighbor and letting the user inspect its source.
 
 \subsection{Generation and failure analysis}
-Table~\ref{tab:answers} shows the control and two selected-depth conditions. A source-checked AI-assisted rubric scores correctness from zero to two over all 30 answerable attempts per condition. Failed and abstaining attempts receive zero. Times cover parsed replies only. Independent human grading is pending.
+Table~\ref{tab:answers} shows the control and two selected-depth conditions. A source-checked AI-assisted rubric scores correctness from zero to two over all 30 answerable attempts per condition. Failed and abstaining attempts receive zero. Times cover parsed replies only.
 
 \begin{table}[t]
 \caption{Archived Qwen results, 38 attempts per condition}
@@ -161,7 +161,7 @@ Hybrid, $K=5$ & 33 & 1.37 & 2.40 & 1/8\\
 \footnotesize $^{*}$System abstentions on the eight unanswerable questions.
 \end{table}
 
-Across all depths and the control, 34 of 266 attempts failed JSON parsing. At $K=10$, dense retrieval covered 90.0\% of spans, yet nine of 38 dense generation attempts failed. On Q50 both selected-depth RAG methods cited real snippets while giving an unsupported payment retry interval. A check for valid IDs cannot catch that error. The current implementation adds diagnostics, checks for admissions of missing evidence and rejects certain unknown code identifiers. The archived run predates those changes, so their effect remains unmeasured.
+The 266 archived attempts include 34 JSON parse failures. At $K=10$, dense retrieval covered 90.0\% of spans and nine of 38 generation attempts failed. On Q50 both selected-depth RAG methods cited real snippets for an unsupported payment retry interval. The current pipeline logs parse failures and checks refusal wording and code identifiers. In a separate offline replay of 194 parsed RealWorld RAG trials, the grounding check increased abstentions from 5 to 9 out of 46 unanswerable trials and blocked one fully correct reply under AI-assisted review.
 
 \subsection{Answerability and coverage across projects}
 Table~\ref{tab:classify} separates the two prediction tasks. On answerability, question text alone gave the highest balanced accuracy. All 12 questions containing the word ``production'' lacked an answer in the source. Such wording can reveal a label even across projects. This limits what we can conclude about a model's ability to reason over code.
@@ -193,7 +193,7 @@ We ran the current dense pipeline once per question, using the five retrieved ex
 An AI-assisted review compared each displayed answer with the exact excerpts the generator saw. A reply counted as unsupported if at least one material claim contradicted the code or lacked support in those excerpts. An incomplete reply could still be supported. Ambiguous cases received a separate label. The review interface lets students grade the same excerpts before revealing the reference.
 
 \begin{table}[t]
-\caption{Paired replay on 200 queries. The last column divides unsupported replies by all displayed replies.}
+\caption{Paired replay on 200 queries with AI-assisted grades. The last column divides unsupported replies by all displayed replies.}
 \label{tab:policies}
 \centering
 \setlength{\tabcolsep}{3.4pt}
@@ -222,15 +222,20 @@ Figure~\ref{fig:policy} shows why these denominators matter. On RealWorld the st
 
 Three examples illustrate the cost of this policy. On Q50 the model invented a one-minute Stripe retry interval. The strict policy suppressed it. On Q02 both classifiers rejected a supported answer about the one-week token lifetime and HS256 algorithm. On RQ22 both passed, yet the model incorrectly included response hooks in elapsed time. The source assigns the elapsed time before calling the hooks. Even when retrieval finds the relevant code, the generator can misread execution order.
 
+\subsection{Manual review of displayed replies}
+Mukhitdin Yerbolat rated the first 50 displayed Dense RAG replies in evaluation order, comprising 34 from RealWorld and 16 from Flask. He marked 23 supported, 25 unsupported and two unclear. His grades matched the existing AI-assisted grades on 44 of 50 replies (88\% exact agreement).
+
+Replaying both checks on these same 50 replies retained 16, of which nine were supported and seven unsupported by the manual grades. The share of displayed replies with unsupported claims went from 25/50 (50.0\%) to 7/16 (43.8\%). The policy suppressed 18 unsupported, 14 supported and two unclear replies. This audit covers only the first displayed replies from two repositories and estimates neither full-benchmark performance nor agreement among student reviewers.
+
 \section{Limitations and Conclusion}
-The earlier bootstrap intervals describe variation across questions in a single project. The later comparison covers just five Python repositories. Shared code, question wording and AI-assisted annotations limit generalization. A one-line intersection can overstate evidence coverage. An unsupported claim may be true elsewhere in the repository. Independent student judgments are pending, and this study does not measure the accuracy of cross-service edges.
+The earlier bootstrap intervals describe variation across questions in a single project. The later comparison covers just five Python repositories. Shared code, question wording and AI-assisted annotations limit generalization. A one-line intersection can overstate evidence coverage. An unsupported claim may be true elsewhere in the repository. The full comparison uses AI-assisted grades, and the manual audit has one reviewer. The accuracy of cross-service edges remains an open question.
 
 Requiring both classifiers to agree reduced unsupported replies while hiding nearly half of the supported ones. For exploratory use we favor an advisory warning with source links. A useful next test would pair similar questions with opposite labels on new projects and compare policies at equal answer rates.
 
 \section*{Reproducibility and AI Assistance}
-The repository \cite{project} includes pinned revisions, licenses, labels, ranked excerpts, held-out predictions, generation logs and review rationales. The source register in \texttt{docs/resources.md} records software versions. The team proposed the multi-repository workflow and classifier study. OpenAI Codex \cite{codex} assisted with code, annotations, training, evaluation, evidence judgments and preparation of this paper and slides. Feedback from Anthropic Claude \cite{claude} informed the uncertainty and chunking analyses. The team record lists assigned responsibilities pending individual confirmation.
+The repository \cite{project} includes pinned revisions, licenses, labels, ranked excerpts, held-out predictions, generation logs and review rationales. The source register in \texttt{docs/resources.md} records software versions. The team proposed the multi-repository workflow and classifier study. OpenAI Codex \cite{codex} assisted with code, annotations, training, evaluation, evidence judgments and preparation of this paper and slides. Feedback from Anthropic Claude \cite{claude} informed the uncertainty and chunking analyses. Mukhitdin Yerbolat performed the manual grading. The team record distinguishes confirmed work from proposed presentation topics.
 
-\IEEEtriggeratref{10}
+\IEEEtriggeratref{6}
 \begin{thebibliography}{99}
 \bibitem{sillito} J. Sillito, G. C. Murphy, and K. De Volder, ``Questions programmers ask during software evolution tasks,'' in \emph{Proc. ACM SIGSOFT FSE}, 2006, pp. 23--34.
 \bibitem{rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{NeurIPS}, 2020.

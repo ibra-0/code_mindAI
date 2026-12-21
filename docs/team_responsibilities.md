@@ -1,23 +1,25 @@
 # Team responsibilities
 
-Before submission, each student should confirm their work with a concrete decision, file and result. Record AI assistance separately. The following rows are intentionally unconfirmed.
+Before submission, each student should confirm their work with a concrete decision, file and result. Record AI assistance separately.
 
 | Name | Personal work and decision | File or result verified personally | Assistance used |
 | --- | --- | --- | --- |
-| Student 1 — pending | | | |
-| Student 2 — pending | | | |
+| Ibrakhim Razyyev | Pending confirmation | | |
+| Mukhitdin Yerbolat | Manually graded the first 50 displayed Dense RAG replies in evaluation order | The review export covers 34 RealWorld and 16 Flask replies. It records 23 supported, 25 unsupported and 2 unsure. The grades agree with the AI-assisted labels on 44 of 50 replies. | Human judgments recorded in the review interface. Codex assisted with the interface and computed the comparison. |
+| Narikbay Azamat | Pending confirmation | | |
 
-| Owner | Implementation ownership | Defense and validation |
+| Presenter | Proposed defense topic | Defense and validation |
 | --- | --- | --- |
-| Student 1 | AST parsing, chunking, encoding and cache, FAISS, four retrieval methods, benchmark, metrics, and figures | Explain span recall, retrieval tradeoffs, development-only K selection, and the held-out charts |
-| Student 2 | Safe ingestion, prompts and providers, citation validation, memory, FastAPI, Streamlit, and integration tests | Run the live demo, trace one request, explain evidence validation, and demonstrate failure handling |
-| Both | Shared interfaces, release review, benchmark and rubric review | Independently grade outputs, resolve disagreements, and reproduce results from a fresh setup |
+| Ibrakhim Razyyev | Motivation, workspace architecture, static dependency analysis and walkthrough | Trace an orders request to the payments handler and explain which links the parser can resolve |
+| Mukhitdin Yerbolat | RAG, prompts, generation, citations, response checks and manual review | Explain how the 50 replies were judged and distinguish the RealWorld response checks from the pre-generation classifier |
+| Narikbay Azamat | Benchmark, retrieval metrics and classifier evaluation | Explain repository-level folds, balanced accuracy and the trade-off between fewer unsupported replies and fewer answers overall |
+| All three | Independent review and reproducibility | Grade outputs independently, discuss disagreements and reproduce results from a fresh setup |
 
-These are ownership assignments. Add student names and update the record after the students have personally reviewed and validated their parts.
+These topics are for rehearsal. Complete the contribution record after each student reviews and validates their part.
 
 ## AI assistance record
 
-For the [paired RAG study](paired_rag.md), Codex implemented the classifier controls, blind review page and replay scripts, ran the local model, and assisted with evidence judgments for the displayed replies. Human review exports remain separate. Record student checks only after actually completing them.
+For the [paired RAG study](paired_rag.md), Codex implemented the classifier controls, blind review page and replay scripts, ran the local model, and assisted with evidence judgments for the displayed replies. Mukhitdin's export contains one human grade per reply. Exact agreement with the AI-assisted labels applies to this subset. Agreement among student reviewers has yet to be measured.
 
 The student requested the five-repository, 200-question expansion and a trained answerability classifier. Codex assisted with the 150 additional annotations, pinned source checks, feature design, model fitting, grouped evaluation, API, tests, figures and interpretation. The [answerability study](answerability.md) documents wording bias and the need for independent human review.
 
