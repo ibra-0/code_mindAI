@@ -56,11 +56,18 @@ function notice(message){
 }
 async function load(items,example){
   const token=++generation;
+  lastPull=null;
+  $('files').classList.remove('open');
   resetGuide();
   links=[];
   inputs=items; isDemo=example;
+  const initialReview=token===1 && location.hash.startsWith('#impact/') && location.hash.slice(8);
+  $('prImpact').hidden=true;
   $('restore').hidden=example;
-  $('project').textContent=example?'Shop demo':'My workspace';
+  setView('loading');
+  $('sourceView').hidden=true;
+  $('reader').replaceChildren();
+  $('overview').disabled=true;
   $('query').value='';
   $('issues').hidden=true;
   $('focus').innerHTML='';
@@ -83,7 +90,13 @@ async function load(items,example){
   loaded.forEach((r,i)=>{if(r.status==='rejected')errors.push(items[i].source+' — '+r.reason.message);});
   repos.sort((a,b)=>items.findIndex(i=>i.source===a.source)-items.findIndex(i=>i.source===b.source));
   renderTree();
-  if(!repos.length){$('loading').hidden=true;notice(errors.join(' · '));return;}
+  if(!repos.length){
+    $('loading').hidden=true;
+    notice(errors.join(' · '));
+    $('restore').hidden=false;
+    $('tree').innerHTML='<p class="empty">Check the URL or open the demo to try a local project.</p>';
+    return;
+  }
   try{
     const result=await request('map',{services:repos.map(({id,host})=>({id,host}))});
     if(token!==generation)return;
@@ -96,9 +109,15 @@ async function load(items,example){
   $('issues').innerHTML=icon('alert')+count(issues,'note');
   notice(errors.join(' · '));
   $('loading').hidden=true;
-  $('services').disabled=$('modules').disabled=false;
+  $('overview').disabled=false;
+  $('services').disabled=$('modules').disabled=!repos.some(r=>r.files.some(p=>p.endsWith('.py')));
   if(repos.length===1 && !edges.length)mode='modules';
-  showMap();
+  $('prImpact').hidden=!example;
+  if(!$('backWorkspace').hidden){$('prImpact').hidden=false;return;}
+  const initialPull=token===1 && pullFromHash();
+  if(initialPull)openPull(initialPull);
+  else if(example && initialReview)openReview(initialReview);
+  else showOverview();
 }
 
 function renderTree(){
@@ -123,7 +142,7 @@ function renderTree(){
       const key=prefix+'/'+name;
       return branch(key,icon('folder')+esc(name),directory(children,depth+1,i,key),
         query || (depth<1&&!closed.has(key)));
-    }).join('')+leaves.map(path=>`<button class="file" data-repo="${i}" data-path="${esc(path)}">${icon('file',15)}${esc(path.split('/').pop())}</button>`).join('');
+    }).join('')+leaves.map(path=>`<button class="file" title="${esc(path)}" data-repo="${i}" data-path="${esc(path)}">${icon('file',15)}<span class="ellipsis">${esc(path.split('/').pop())}</span></button>`).join('');
   }
   tree.innerHTML=repos.map((r,i)=>{
     const files=r.files.filter(p=>p.toLowerCase().includes(query));
@@ -140,7 +159,7 @@ function markFile(){
 }
 $('tree').onclick=e=>{
   const file=e.target.closest('.file');
-  if(file){$('files').classList.remove('open');openFile(+file.dataset.repo,{path:file.dataset.path});}
+  if(file){$('files').classList.remove('open');showSource(+file.dataset.repo,{path:file.dataset.path});}
 };
 $('query').oninput=renderTree;
 $('collapse').onclick=()=>{
@@ -151,6 +170,7 @@ $('collapse').onclick=()=>{
   $('collapse').setAttribute('aria-label',$('collapse').title);
 };
 $('filesToggle').onclick=()=>$('files').classList.toggle('open');
+$('reader').addEventListener('click',()=>$('files').classList.remove('open'));
 $('canvas').addEventListener('click',()=>$('files').classList.remove('open'));
 $('services').onclick=()=>{mode='services';focusRepo=-1;showMap();};
 $('modules').onclick=()=>{mode='modules';showMap();};
@@ -158,11 +178,13 @@ $('focus').onchange=()=>{focusRepo=+$('focus').value;showMap();};
 
 function showMap(file,preferred){
   if(!repos.length)return;
+  setView(mode);
   const modules=mode==='modules';
   if(modules&&focusRepo<0)focusRepo=0;
   $('focus').innerHTML=(modules?'':'<option value="-1">All services</option>')+
     repos.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join('');
   $('focus').value=focusRepo;
+  $('focus').hidden=repos.length===1;
   $('services').classList.toggle('active',!modules);
   $('modules').classList.toggle('active',modules);
   const nodes=[], groups=[];
@@ -254,6 +276,7 @@ function details(html){
   selectedFile=null;markFile();
 }
 function openFile(i,site){
+  if(!$('reader').hidden){showSource(i,site);return;}
   if(mode==='modules' && graph && (!graph.nodes.some(n=>n.id===site.path)||i!==focusRepo)){
     focusRepo=i;
     showMap(site.path);
@@ -262,6 +285,7 @@ function openFile(i,site){
   details(`<div class="inspectHead"><h2>Source file</h2>
     <button id="relate">${icon('layers')}Modules</button><button id="fileImpact">${icon('impact')}Change impact</button></div><div class="panes"><div class="pane"></div></div>`);
   selectedFile={repo:i,path:site.path};markFile();
+  $('relate').hidden=$('fileImpact').hidden=!site.path.endsWith('.py');
   $('relate').onclick=()=>{mode='modules';focusRepo=i;showMap(site.path);};
   $('fileImpact').onclick=()=>runTrail({repo:i,path:site.path},true);
   pane($('details').querySelector('.pane'),i,site,'File');

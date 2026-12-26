@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Code MindAI · Architecture</title>
+  <title>Code MindAI · Repository explorer</title>
   <link rel="stylesheet" href="/workspace/styles.css">
   <link rel="stylesheet" href="/workspace/guide.css">
   <script src="/workspace/map.js" defer></script>
   <script src="/workspace/workspace.js" defer></script>
+  <link rel="stylesheet" href="/workspace/overview.css">
+  <script src="/workspace/overview.js" defer></script>
+  <link rel="stylesheet" href="/workspace/impact.css">
+  <script src="/workspace/impact.js" defer></script>
+  <link rel="stylesheet" href="/workspace/pull.css">
+  <script src="/workspace/pull.js" defer></script>
   <script src="/workspace/guide.js" defer></script>
 </head>
 <body>
@@ -18,10 +24,14 @@
         <path d="M11 10 5 16l6 6m10-12 6 6-6 6m-3-16-4 20" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
       </svg>Code MindAI</a>
     <button id="filesToggle" data-icon="folder" aria-label="Toggle files"></button>
-    <div class="crumb"><span id="project">Shop demo</span><span class="slash">/</span>Architecture</div>
+    <form id="quickOpen">
+      <span data-icon="repo"></span>
+      <input id="repoUrl" aria-label="Public GitHub repository or pull request" placeholder="GitHub repository or pull request URL" required maxlength="1024" autocomplete="off" spellcheck="false">
+      <button class="primary">Open</button>
+    </form>
     <button id="restore" hidden>Open demo</button>
     <button id="toggleGuide" data-icon="guide" aria-label="Toggle code guide" aria-controls="guide" aria-expanded="true">Guide</button>
-    <button class="primary" id="add" data-icon="plus" aria-label="Repositories"><span>Repositories</span></button>
+    <button id="add" data-icon="plus" aria-label="Repositories"><span>Repositories</span></button>
   </header>
   <div id="layout">
     <aside id="files">
@@ -32,14 +42,30 @@
     </aside>
     <main>
       <section class="toolbar">
-        <nav aria-label="Map view">
-          <button class="active" id="services" data-icon="network">Services</button>
+        <nav aria-label="Workspace view">
+          <button id="backWorkspace" data-icon="back" hidden>Workspace</button>
+          <button id="overview" data-icon="guide" class="active">Overview</button>
+          <button id="prImpact" data-icon="impact" hidden>PR Impact</button>
+          <button id="services" data-icon="network">Services</button>
           <button id="modules" data-icon="layers">Modules</button>
+          <button id="sourceView" data-icon="file" hidden>Source</button>
         </nav>
+        <button id="tryPull" data-icon="link" hidden>Try a real PR</button>
         <select id="focus" aria-label="Focus on a repository"></select>
         <button id="issues" data-icon="alert" hidden></button>
       </section>
       <div id="notice" role="status" hidden></div>
+      <article id="reader" hidden aria-label="Repository overview"></article>
+      <section id="reviewShop" hidden aria-label="PR impact">
+        <div class="scenarios">
+          <h2>Shop demo</h2>
+          <label for="chooseEdit">Simulated change</label>
+          <select id="chooseEdit"></select>
+          <div id="editList"></div>
+        </div>
+        <div id="prFiles" hidden></div>
+        <div id="reviewResult" aria-live="polite"></div>
+      </section>
       <section id="canvas" aria-label="Interactive dependency map">
         <div id="loading" role="status" hidden><div class="scanLine"></div><span></span></div>
         <div id="viewport"><div id="scene"></div></div>
@@ -65,6 +91,7 @@
           <label for="question" id="askLabel">Ask the graph</label>
           <select id="askMode" aria-label="Question mode" disabled>
             <option value="graph">Graph</option>
+            <option value="ranked">Code search</option>
             <option value="advisory">Check evidence</option>
             <option value="strict">Require evidence</option>
           </select>
@@ -89,7 +116,7 @@
       <textarea rows="4" required id="urls" aria-label="GitHub URLs" placeholder="https://github.com/owner/orders&#10;https://github.com/owner/payments"></textarea>
       <div id="hosts"></div>
       <div id="formError" role="alert"></div>
-      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Build map</button></div>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Open workspace</button></div>
     </form>
   </dialog>
   <dialog id="warnings"><div class="row"><h2>Analysis notes</h2><button data-close data-icon="close" aria-label="Close"></button></div><div id="notes"></div></dialog>

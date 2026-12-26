@@ -8,9 +8,9 @@ const aiEnabled=()=>provider!=='extractive';
 function toggleGuide(open){
   $('guide').hidden=!open;
   $('toggleGuide').setAttribute('aria-expanded',String(open));
-  if(open && window.innerWidth<=780)$('guide').scrollIntoView({block:'nearest'});
+  if(open && window.innerWidth<=780)$('guide').scrollIntoView({block:'start'});
 }
-$('toggleGuide').onclick=()=>toggleGuide($('guide').hidden);
+$('toggleGuide').onclick=()=>toggleGuide($('guide').hidden||window.innerWidth<=780);
 $('closeGuide').onclick=()=>toggleGuide(false);
 
 function resetGuide(){
@@ -36,6 +36,7 @@ function startGuide(name){
     const name=duplicate?repo.source.replace('https://github.com/',''):repo.name;
     $('askService').add(new Option(name+(repo.host!==repo.name?' · '+repo.host:''),String(i)));
   });
+  if(repos.length===1)$('askService').value='0';
   updateAskMode();
   guideHome();
 }
@@ -47,7 +48,8 @@ function updateAskMode(){
   service.disabled=graph;
   service.required=!graph;
   $('send').disabled=$('question').disabled||(!graph&&service.value==='');
-  $('scopeHint').textContent=selected==='strict'?
+  $('scopeHint').textContent=selected==='ranked'?
+    'Ranks by meaning, keywords and code names. No classifier filter.':selected==='strict'?
     'Checks up to five snippets. Answers only if both checks pass.':
     'Checks up to five snippets from the selected service.';
   if($('prompts'))$('prompts').hidden=!graph;
@@ -101,13 +103,18 @@ function guideHome(anchor=startAt){
     const topic=site?.function||startAt.path;
     const questions=[`How does ${topic} work?`, `What does ${topic} depend on?`];
     if(site)questions[1]=`What does ${topic} return?`;
+    if(repos.length===1&&repos[0].workflows?.length)questions.push('Which workflows run on a push?');
     $('prompts').innerHTML='<h3>Try a question</h3>'+questions.map(q=>
       `<button>${esc(q)}${icon('arrow',15)}</button>`).join('');
     $('prompts').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>ask(questions[i]));
   }
   suggest();
   $('prompts').hidden=$('askMode').value!=='graph';
-  $('entry').onchange=()=>{startAt=entries[+$('entry').value];suggest();};
+  function supported(){
+    $('walk').hidden=$('impact').hidden=!startAt.path.endsWith('.py');
+  }
+  supported();
+  $('entry').onchange=()=>{startAt=entries[+$('entry').value];supported();suggest();};
   $('walk').onclick=()=>runTrail(startAt,false);
   $('impact').onclick=()=>runTrail(startAt,true);
   body.scrollTop=0;
@@ -263,7 +270,7 @@ function renderSources(el,sources,title){
     const button=document.createElement('button');
     button.className='evidence';
     button.innerHTML=`<b>${s.label?esc(s.label):icon('file')}</b><span>${esc(repos[s.repo].name)} / ${esc(s.path)} · L${s.line}–${s.end}<small>${esc(s.reason)}</small></span>`;
-    button.onclick=()=>revealFile(s.repo,s);
+    button.onclick=()=>showSource(s.repo,s);
     el.append(button);
   }
 }
@@ -293,16 +300,31 @@ function renderCheckedAnswer(el,data,repo,strict){
     <div class="reply">${answered?'<strong>AI explanation</strong>':''}<p>${answer}</p></div>`;
   renderSources(el,data.sources.map(source=>({...source,repo})),'Ranked source');
 }
-async function askWithEvidence(question,repo,strict){
+async function askWithEvidence(question,repo,strict,expand=false){
+  const ranked=expand||$('askMode').value==='ranked';
   const token=heading(question);
   $('question').value='';
   const result=$('result');
   result.setAttribute('aria-live','polite');
-  result.innerHTML=busy('Preparing the search index and checking source evidence…');
+  result.innerHTML=busy(expand?'Reading short files in full…':ranked?'Ranking source matches…':'Preparing the search index and checking source evidence…');
   try{
-    const data=await request('checked-ask',{id:repos[repo].id,question,strict});
+    const id=repos[repo].id;
+    const data=ranked?await request('ranked-ask',{id,question,expand}):await request('checked-ask',{id,question,strict});
     if(token!==guideVersion)return;
-    renderCheckedAnswer(result,data,repo,strict);
+    if(ranked){
+      renderAnswer(result,{...data,edges:[],sources:data.sources.map(s=>({...s,repo}))});
+      if(data.sources.length){
+        const first=data.sources.find(s=>s.label)||data.sources[0];
+        showSource(repo,first);
+        if(expand){
+          result.insertAdjacentHTML('afterbegin','<p>Second attempt with more context. Check the highlighted code before using the answer.</p>');
+        }else if(data.status==='insufficient'){
+          result.querySelector('.reply').insertAdjacentHTML('afterend',
+            '<div class="assessment"><p>Retry with files up to 100 lines and 4,000 characters. More context can still lead to an incorrect answer.</p><button class="primary" id="widen">Retry with full short files</button></div>');
+          $('widen').onclick=()=>askWithEvidence(question,repo,false,true);
+        }
+      }
+    }else renderCheckedAnswer(result,data,repo,strict);
   }catch(error){if(token===guideVersion)fail(result,error);}
 }
 async function ask(question){
@@ -314,7 +336,7 @@ async function ask(question){
     if(token!==guideVersion)return;
     renderAnswer($('result'),data);
     if(data.edges.length)revealEdge(links[data.edges[0]]);
-    else if(data.sources.length)revealFile(data.sources[0].repo,data.sources[0]);
+    else if(data.sources.length)showSource(data.sources[0].repo,data.sources[0]);
   }catch(error){if(token===guideVersion)fail($('result'),error);}
 }
 $('askForm').onsubmit=e=>{

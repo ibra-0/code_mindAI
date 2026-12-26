@@ -91,7 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with worker:
             update(job, state="indexing", stage="reading source")
             try:
-                snapshot = load_repository(source, revision)
+                snapshot = load_repository(source, revision, expanded=True)
                 update(job, commit=snapshot.commit, files=len(snapshot.files), skipped=snapshot.skipped,
                        source_bytes=snapshot.source_bytes)
                 index = RepositoryIndex(snapshot, settings, embeddings, lambda stage: update(job, stage=stage))

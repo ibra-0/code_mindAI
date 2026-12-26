@@ -1,0 +1,97 @@
+/* A review has its own versioned sources. Keep the live workspace panels intact. */
+#layout:has(#reviewShop:not([hidden])){grid-template-columns:minmax(0,1fr)}
+body:has(#reviewShop:not([hidden])) :is(#guide,#files,#filesToggle,#toggleGuide,#issues){display:none!important}
+.toolbar nav{max-width:100%;overflow:auto;scrollbar-width:thin}
+#reviewShop{--red:#b32b43;--green:#08735e;display:grid;grid-template-columns:var(--side) minmax(0,1fr);flex:1;min-height:0}
+.scenarios{background:#f8f9fd;border-right:1px solid var(--line);padding:24px 12px}
+.scenarios h2,.scenarios label{display:block;padding:0 10px}
+.scenarios label{font-size:13px;color:var(--muted);margin:7px 0 19px}
+#editList button{width:100%;justify-content:flex-start;gap:10px;color:#49536b;min-height:40px;font-size:13px;margin-bottom:4px}
+#editList button[aria-pressed=true]{background:#eae7ff;color:#4636bf;font-weight:650}
+#chooseEdit{display:none}
+#reviewResult{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);min-height:0;overflow:auto}
+.reviewMain,.reviewNotes{min-width:0;overflow:auto;scrollbar-width:thin}
+.reviewMain{padding:clamp(20px,2.3vw,38px) clamp(18px,3vw,54px);width:100%;max-width:970px;margin:0 auto}
+.reviewNotes{border-left:1px solid var(--line);padding:25px 20px}
+#reviewShop h2{font:650 17px/1.35 var(--head);letter-spacing:-.45px}
+.reviewMain h1{font:700 clamp(23px,2.2vw,34px)/1.2 var(--head);letter-spacing:-1px;margin:8px 0 5px}
+#reviewResult p{color:var(--muted);line-height:1.55}
+.verdict,.mapHeading,.revision,.changeBlock>div,.evidenceTitle,.graphKey{display:flex;align-items:center;gap:8px}
+.verdict{font-size:13px;font-weight:650}
+.verdict.risk,.graphKey strong{color:var(--red)}
+.verdict.ok,.reviewNotes .added{color:var(--green)}
+.verdict.uncertain,.reviewNotes .caution{color:#89530f}
+.changeBlock,#shopGraph,#shopEvidence{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.changeBlock,.same{margin-top:18px}
+.changeBlock>div,.evidenceTitle{padding:10px 14px;font:12px var(--mono);color:#485775;background:#fafbfe}
+.changeBlock button{width:100%;border-radius:0;justify-content:flex-start;gap:12px;font:13px/1.55 var(--mono);padding:5px 14px;white-space:pre-wrap;text-align:left}
+.changeBlock button span{width:20px;text-align:right;opacity:.72}
+.changeBlock code{overflow-wrap:anywhere;font:inherit}
+.changeBlock .before{background:#fff0f1;color:#98223a}
+.changeBlock .after{background:#e6f8ee;color:#096048}
+.changeBlock button:is(:hover,.picked){box-shadow:inset 3px 0 currentColor}
+.mapHeading{margin:22px 0 10px;justify-content:space-between}
+.revision{padding:3px;background:#f0f2f8;border-radius:9px;gap:0}
+.revision button{font-size:12px;min-height:28px;color:var(--muted);padding:5px 14px}
+.revision [aria-pressed=true]{color:#483ac1;background:white;box-shadow:0 1px 4px #24345723;font-weight:650}
+#shopGraph{background:radial-gradient(#d3dbef .85px,transparent 1px) 0 0/15px 15px,#f7f9ff}
+.shopCanvas{position:relative;margin:5px auto;width:100%;max-width:690px}
+.shopCanvas>svg{width:100%;height:auto}
+.shopCanvas g path{fill:none;stroke:#7788ae;stroke-width:1.8}
+.shopCanvas rect{fill:white;stroke:#c6cfe3}
+.shopCanvas text{fill:#495b84;font:600 12px var(--mono)}
+.shopCanvas .lost path{stroke:#c03249;stroke-dasharray:5 4;stroke-width:2.3}
+.shopCanvas .lost rect{stroke:#cd3951;fill:#fff0f1}
+.shopCanvas .lost text{fill:#b82240;font-size:18px}
+.shopCanvas button{position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:6px;font-weight:630;letter-spacing:-.2px;border-radius:11px;width:18%;height:35%;background:white;border:1px solid #cfd7ec;box-shadow:0 2px 4px #23355f0b;color:var(--ink)}
+.shopCanvas button span{color:var(--accent);background:var(--tint);padding:6px;border-radius:8px}
+.shopCanvas button:is(:hover,.picked){border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+.graphKey{padding:0 16px 11px;color:var(--muted);font-size:12px;gap:15px}
+#shopEvidence{margin-top:16px}
+.evidenceTitle{background:white;flex-wrap:wrap}
+.evidenceTitle small{margin-left:auto;color:var(--muted);font:12px system-ui}
+#shopEvidence .code{height:clamp(160px,20vh,250px)}
+@media(max-width:1000px),(min-width:1161px) and (max-width:1250px){
+  #shopEvidence .code>div{white-space:pre-wrap;overflow-wrap:anywhere;width:100%;padding:0 8px 0 40px}
+  #shopEvidence .code b{width:40px;margin-left:-40px}
+}
+.reviewNotes h3{font-size:14px;margin:24px 0 8px;letter-spacing:-.15px}
+.reviewNotes p{font-size:13px}
+.reviewNotes button{width:100%;text-align:left;justify-content:flex-start;white-space:normal;padding:7px 5px;font:12px/1.55 var(--mono);overflow-wrap:anywhere}
+.reviewNotes button.picked{background:#f2f2fc}
+.reviewNotes .removed{color:var(--red)}
+.reviewNotes .finding{border-bottom:1px solid var(--line);border-radius:0;justify-content:space-between;font:600 14px/1.5 system-ui;padding:11px 4px}
+.finding small{color:var(--muted);font:12px system-ui;margin-left:4px}
+.finding code{display:block;color:var(--purple);font:12px/1.6 var(--mono);margin-top:3px}
+.scope{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.55}
+#reviewShop button:focus-visible{outline-offset:-2px}
+@media(max-width:1160px){
+  #reviewShop{display:flex;flex-direction:column}
+  .scenarios{display:flex;align-items:center;gap:10px;padding:8px 18px;border-bottom:1px solid var(--line);border-right:none}
+  .scenarios h2,.scenarios label{padding:0;margin:0}
+  #editList{display:none}
+  #chooseEdit{display:block;max-width:65%;min-width:0}
+}
+@media(max-width:860px){
+  #reviewResult{display:block}
+  .reviewMain,.reviewNotes{overflow:visible}
+  .reviewNotes{border-top:1px solid var(--line);border-left:none}
+  .scenarios label{position:absolute;clip-path:inset(50%)}
+  .scenarios{justify-content:space-between}
+}
+@media(max-width:780px){
+  #reviewResult{overflow:visible}
+  .toolbar nav{scrollbar-width:none}
+}
+@media(max-width:600px){
+  .reviewMain{padding:18px 13px}
+  .reviewNotes{padding:18px 15px}
+  .shopCanvas{margin:10px auto}
+  .shopCanvas button{font-size:11px;gap:3px;width:21%;height:43%;padding:3px;border-radius:8px}
+  .shopCanvas button span{padding:3px;border-radius:5px}
+  .shopCanvas button svg{width:15px;height:15px}
+  .shopCanvas text{font-size:16px}
+  .shopCanvas rect{transform-box:fill-box;transform-origin:center;transform:scale(1.2)}
+  .changeBlock button{font-size:12px;gap:7px;padding-inline:7px}
+  .evidenceTitle{font-size:11px;gap:4px;padding:9px}
+}

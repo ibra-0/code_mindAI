@@ -55,10 +55,24 @@ python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ### Explore multiple services
 
 1. Visit [the map](http://127.0.0.1:8000/). The four small [shop services](examples/shop) are source examples parsed on demand. Click the POST arrow from orders to payments to inspect both files. **Route prefixes** opens the lines where the router was registered. Select a service to see its routes and incoming callers.
-2. Choose **Repositories** and paste up to eight public GitHub repository URLs, one per line. Treat each repository as one service. If a client calls `http://payments:8000/v1/charges`, set the receiving repository's host to `payments` or `payments:8000`. An explicit port takes priority. Click **Build map**.
+2. Choose **Repositories** and paste up to eight public GitHub repository URLs, one per line. Treat each repository as one service. If a client calls `http://payments:8000/v1/charges`, set the receiving repository's host to `payments` or `payments:8000`. An explicit port takes priority. Click **Open workspace**.
 3. Choose **Modules** to see Python imports, direct calls, typed methods and FastAPI dependencies around a file. Use the file tree and **Modules** to change the center. On narrow screens the folder button opens the tree. The explorer contains files accepted by the ingestion filters. GitHub links refer to the exact scanned commit.
 
 The [analyzer](src/architecture/analyze.py) reads syntax without running the source. It matches common requests and httpx calls to reachable FastAPI decorators by configured host, HTTP method and path, including nested router prefixes and simple path parameters. A match is a static candidate. Runtime configuration, proxies, indirect clients, conditional branches, duplicate names and test code can cause missing or extra links. Notes show unresolved calls and parsing limitations. A `{?}` prefix marks a partially known route excluded from matching. The module view shows up to eight files at a time. Each tab starts on the example. The server keeps the last 24 map snapshots in memory.
+
+### Review a public GitHub pull request
+
+Paste a URL like `https://github.com/fastapi/full-stack-fastapi-template/pull/1179` into the top bar and choose **Open**, or [open the real example](http://127.0.0.1:8000/#pr/fastapi/full-stack-fastapi-template/1179). The app fetches public metadata, finds the merge base and compares two pinned source archives without executing code. Select a file to switch between **Diff**, **Before** and **After**. Open a route or its registration in **Review notes** to inspect the exact code. A `{?}` prefix means only the suffix is known. These partial routes cannot establish a caller match.
+
+To check other services, open the target repository and its clients together under **Repositories**, set their HTTP hosts, then paste the PR URL. The other snapshots stay pinned while the target changes. A fresh link reloads the PR from GitHub without the previous workspace. This feature uses public access only. The repository size limits and ingestion filters apply to both snapshots. The preview can omit files or truncate large diffs. Follow **Full diff** for GitHub's view. No LLM or embedding model is required.
+
+### Review a simulated Shop PR
+
+Open [PR Impact](http://127.0.0.1:8000/#impact/rename) to compare two versions of the four Shop services. The demo edits a copy in memory. It works offline without an LLM. The public repository field still opens the regular explorer.
+
+1. Switch between **Before** and **After**. Renaming the accounts route leaves a request from payments without a matching handler. Select **orders** in Review notes to see the upstream call. Select a diff line to inspect the corresponding version.
+2. Choose **Keep both routes** to restore compatibility or **Change API prefix** to see two affected clients. **Unknown host** shows where the analysis cannot resolve a request. **Shift line numbers** and **No changes** are controls.
+3. Return to **Services** for the original map. The comparison covers statically matched HTTP methods and paths. It does not verify payloads or execute requests. The suggested checks are written for these examples.
 
 ### A first change in the shop
 
@@ -108,6 +122,9 @@ Existing `CODELENS_*` settings remain available. The corresponding `CODE_MIND_AI
 | --- | --- |
 | `POST /architecture/scan` | Read a public source URL and optional commit in `revision`, or a built-in source such as `example:orders` |
 | `POST /architecture/map` | Resolve one to eight `services` with snapshot `id` and `host` |
+| `GET /architecture/impact/shop/{scenario}` | Compare Shop sources for `rename`, `alias`, `prefix`, `unknown`, `shift` or `baseline` |
+| `POST /architecture/impact/github` | Submit a public PR `url` and optional scanned `services` with hosts, including the PR repository |
+| `GET /architecture/impact/diff` | Preview one indexed `path` using the returned `before` and `after` snapshot IDs |
 | `POST /architecture/trail` | Follow a route or file `anchor` with the same `services`. Set `impact` to true for incoming links |
 | `POST /architecture/explain` | Explain a map `edge` ID or a file `anchor` in the workspace |
 | `POST /architecture/ask` | Retrieve code and links for a `question` about these `services` |
@@ -169,7 +186,7 @@ The Student 1 audit validated all 50 benchmark items and reproduced all 480 non-
 
 MiniLM is an English text encoder. Its context limit can truncate long code chunks, and embeddings alone do not represent syntax, types, execution, or call graphs. Lexical tokenization preserves full identifiers and splits common casing conventions, though exact names can still be obscured by noisy matches. Evidence-ID validation establishes that a cited snippet was available. A reviewer still needs to check whether it supports the answer.
 
-The application indexes Python, JavaScript, TypeScript, and Markdown. GitHub archives are bounded and inspected in memory without running code or unpacking files to disk. The filename and content filters are heuristic. Indexing does not traverse submodules or follow repository symlinks. The local demo uses one API process and places limits on repository slots and sessions. Its small benchmark and single repository limit generalization.
+The application [indexes additional languages and configuration files](docs/languages.md). Only Python and FastAPI support the static call map. GitHub archives are bounded and inspected in memory without running code or unpacking files to disk. The filename and content filters are heuristic. Indexing does not traverse submodules or follow repository symlinks. The local demo uses one API process and places limits on repository slots and sessions. The early retrieval experiment covers one project. The classifier and reranking studies cover five Python projects.
 
 Future work includes a code-trained encoder, symbol-aware multi-hop retrieval, a second repository, and independently scored answers from both students.
 

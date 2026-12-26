@@ -82,10 +82,12 @@ def bind_imports(tree, path, modules, analysis):
             binding = item.asname or item.name.split(".")[0]
             if node in top_level:
                 names[binding] = full if item.asname or base else binding
-                # Absolute imports can start below a repository's src/ directory.
+                # A service can use an application root below the repository root.
                 package_path = modules.get(full) or modules.get(base)
-                if package_path and package_path.startswith("src/") and not full.startswith("src."):
-                    names[binding] = "src." + names[binding]
+                if package_path:
+                    root = package_path.partition("/")[0]
+                    if root in {"src", "backend"} and not full.startswith(root + "."):
+                        names[binding] = root + "." + names[binding]
             target = modules.get(full) or modules.get(base)
             if target and target != path and (target, node.lineno) not in seen:
                 analysis.imports.append({"source": location(path, node), "target": target})
@@ -219,9 +221,14 @@ def analyze(snapshot: Snapshot) -> Analysis:
     routers, mounts, handlers = {}, defaultdict(list), defaultdict(list)
     definitions, references = defaultdict(list), []
     modules = {module_name(f.path): f.path for f in snapshot.files if f.path.lower().endswith(".py")}
-    for key, path in list(modules.items()):
-        if key.startswith("src."):
-            modules.setdefault(key[4:], path)
+    aliases = defaultdict(list)
+    for key, path in modules.items():
+        root, _, suffix = key.partition(".")
+        if root in {"src", "backend"} and suffix:
+            aliases[suffix].append(path)
+    for key, candidates in aliases.items():
+        if len(candidates) == 1:
+            modules.setdefault(key, candidates[0])
     for file in snapshot.files:
         if not file.path.lower().endswith(".py"):
             continue

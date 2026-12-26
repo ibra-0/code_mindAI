@@ -1,0 +1,59 @@
+#tryPull,.commits a,.pullCrumb a,#reviewResult .pullLimit a,.github .reviewNotes a{color:var(--purple)}
+#tryPull{font-size:13px}
+.pullHighlights{display:none}
+.pullHighlights button{color:var(--purple);font:12px/1.45 var(--mono);padding:5px 0;white-space:normal;text-align:left}
+.pullHighlights button:hover{text-decoration:underline;background:none}
+#reviewShop.github .scenarios,nav:has(#backWorkspace:not([hidden])) button:not(#backWorkspace,#prImpact){display:none}
+#prFiles{background:#f8f9fd;border-right:1px solid var(--line);overflow:auto;padding:23px 10px}
+#prFiles h2{display:flex;align-items:center;padding:0 7px 17px;gap:10px}
+#prFiles h2 small{color:var(--muted);font-size:13px}
+#prFiles button{align-items:baseline;justify-content:start;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:10px 7px;gap:9px;margin-bottom:3px}
+#prFiles [aria-pressed=true]{background:var(--pale);color:#4736b8}
+#prFiles button b{font:600 12px var(--mono);color:#896108}
+#prFiles b.added,.pullCrumb span{color:var(--green)}
+#prFiles b.removed,.pullCrumb b{color:var(--red)}
+#prFiles button small{font:11px/1.45 var(--mono);display:block;color:var(--muted);margin-top:4px}
+.github .reviewMain{max-width:1150px;overflow-wrap:anywhere;padding-inline:clamp(15px,2.2vw,34px)}
+.github .reviewMain h1{font-size:clamp(21px,1.9vw,30px);letter-spacing:-.65px;margin:12px 0}
+.github .reviewNotes{overflow-wrap:anywhere}
+.github .reviewNotes p+p{margin-top:8px}
+.github .reviewNotes details{margin:4px 0 11px}
+.github .reviewNotes summary{font-size:12px;color:var(--muted);min-width:0}
+.github .reviewNotes .registration{font-size:11px;color:var(--purple)}
+.github .reviewNotes a{display:flex;margin:8px 0;font-size:13px}
+.github .verdict{margin:21px 0 0;border-top:1px solid var(--line);padding-top:18px;font-size:14px}
+.github a{display:inline-flex;gap:5px;align-items:center;overflow-wrap:anywhere;min-width:0}
+.github a:hover{text-decoration:underline}
+.commits,.pullCrumb{display:flex;align-items:center;gap:9px;font-size:13px;flex-wrap:wrap}
+.pullCrumb span,.pullCrumb b{font:600 12px var(--mono)}
+.pullCrumb span{margin-left:auto}
+.commits{color:var(--muted);font:12px var(--mono)}
+#pullCode{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#pullCode .code{max-height:clamp(310px,46vh,670px);background:white;font-size:12px}
+#pullCode .code>div{padding:1px 12px;min-height:21px}
+#pullCode .code .insert{background:#e5f8ec;color:#085f46}
+#pullCode .code .delete{background:#ffecef;color:#96263e}
+#pullCode .code .hunk{background:#eef1fc;color:#4357a3}
+#reviewResult .pullLimit{margin-top:13px;font-size:12px}
+#reviewShop.github:has(#prFiles[hidden]){display:block}
+.pullStatus{grid-column:1/-1;max-width:590px;margin:8vh auto;padding:25px;overflow-wrap:anywhere}
+.pullStatus p{margin:12px 0 20px}
+@media(max-width:1160px){
+  #prFiles{display:flex;gap:6px;align-items:center;flex:none;padding:6px 12px;border-bottom:1px solid var(--line);overflow:auto}
+  #prFiles h2{flex:none;font-size:13px;padding:0 6px}
+  #prFiles button{flex:none;width:auto;font-size:13px;padding:6px;margin:0}
+  #prFiles button small{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:860px){
+  .pullHighlights{display:block}
+  .github .mapHeading{margin-top:13px}
+}
+@media(max-width:780px){
+  #reviewShop.github{min-width:0}
+  #prFiles h2{display:none}
+  .github .revision button{padding-inline:8px}
+  .github .mapHeading{flex-wrap:wrap}
+  #tryPull{font-size:12px;padding:5px}
+  .toolbar:has(#tryPull:not([hidden])){justify-content:space-between}
+  .toolbar:has(#tryPull:not([hidden])) nav{margin-right:0}
+}
