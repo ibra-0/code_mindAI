@@ -57,3 +57,20 @@
   .toolbar:has(#tryPull:not([hidden])){justify-content:space-between}
   .toolbar:has(#tryPull:not([hidden])) nav{margin-right:0}
 }
+
+#agentReview{margin:18px 0;border:1px solid #dcdaf5;border-radius:12px;padding:15px 17px;background:linear-gradient(120deg,#f6f5ff,#fcfcff 65%)}
+.agentHeading,.agentHeading h2,.agentSources{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agentHeading{justify-content:space-between}
+.agentHeading h2 svg{color:var(--purple)}
+.agentHeading button{font-size:13px;padding:8px 13px}
+#agentReview p[role=status]{font-size:12px;margin-top:6px}
+#agentReview[aria-busy] p[role=status]{color:var(--purple)}
+.agentFindings section{border-top:1px solid #e3e2f5;padding-top:13px;margin-top:13px}
+.agentFindings h3{font-size:14px;letter-spacing:-.2px;margin:0}
+#agentReview .agentItem p{font-size:13px;color:var(--ink);margin:9px 0 4px}
+.agentItem small{font:600 10px var(--head);padding:2px 5px;background:#e8ecf5;color:#455373;border-radius:4px;margin-right:6px}
+.agentItem small.ai{color:#513ac3;background:#e9e4ff}
+.agentSources{gap:2px 9px}
+.agentSources .agentRef{min-width:0;color:var(--purple);padding:4px 3px;min-height:26px;font:11px/1.5 var(--mono);white-space:normal;text-align:left}
+.agentRef.picked,.agentRef:hover{background:#e9e5ff}
+@media(max-width:600px){#agentReview{padding:12px}.agentHeading button{padding:6px 9px}}

@@ -105,6 +105,12 @@ function renderPull(report){
     <div class="commits">${version('Merge base',before)}${icon('arrow',15)}${version('Head',after)}</div>
     <div class="verdict ${tone}">${icon(tone?'alert':'impact',17)}${headline}</div>
     <div class="pullHighlights">${highlights}</div>
+    <section id="agentReview" aria-labelledby="agentTitle">
+      <div class="agentHeading"><h2 id="agentTitle">${icon('layers',17)} AI Review</h2>
+        <button class="primary" type="button"></button></div>
+      <p role="status"></p>
+      <div class="agentFindings"></div>
+    </section>
     <div class="mapHeading"><h2>Source changes</h2><div class="revision">
       <button data-rev="diff">Diff</button><button data-rev="before">Before</button><button data-rev="after">After</button>
     </div></div>
@@ -124,6 +130,67 @@ function renderPull(report){
     ${warningList}
     <div class="scope">Static comparison of Python and FastAPI sources. No code or tests were run.</div>
   </div>`;
+  const fixedRefs=refs.length;
+  const panel=$('agentReview');
+  const run=panel.querySelector('button');
+  const note=panel.querySelector('[role=status]');
+  const body=panel.querySelector('.agentFindings');
+  const offline=report.review_provider==='extractive';
+  const source=offline?'Static checks only. Configure a model to enable AI.':
+    report.review_provider==='ollama'?'Ollama will read selected code and test changes.':
+    'Selected code and test changes will be sent to the configured model API.';
+  note.textContent=files.length?source:'No indexed changes to review.';
+  run.disabled=!files.length;
+  run.textContent=offline?'Run checks':'Run AI review';
+  function renderAgent(result){
+    refs.length=fixedRefs;
+    const {status,sampled,total,partial,evidence}=result;
+    const messages={
+      ready:'Review complete. Verify AI claims against the source.',partial:'Some AI findings could not be verified.',
+      offline:'Model disabled. Showing static checks.',
+      unavailable:'Model unavailable. Only static checks are shown.',
+      insufficient:'No supported AI findings. Check the diff manually.'
+    };
+    note.textContent=messages[status]+' '+sampled+' of '+total+' indexed paths sampled'+
+      (partial?' · limited excerpts.':'.')+' Tests were not run.';
+    run.textContent=['unavailable','insufficient','partial'].includes(status)?'Retry':'Run again';
+    body.innerHTML=[['changes','What changed'],['risks','Potential risks'],['tests','Suggested tests']].map(([key,title])=>{
+      const entries=result[key].map(item=>{
+        const citations=item.citations.map(label=>{
+          const site=evidence[label];
+          const version=site.service!==host?site.service:site.side==='before'?'Base':'Head';
+          const lines='L'+site.line+(site.end!==site.line?'–'+site.end:'');
+          return ref(site,site.side,icon('file',13)+esc(version+' · '+site.path.split('/').pop()+' '+lines),'agentRef');
+        }).join('');
+        return `<div class="agentItem"><p><small class="${item.origin==='ai'?'ai':''}">${item.origin==='ai'?'AI':'Static'}</small>${esc(item.text)}</p>
+          <div class="agentSources">${citations}</div></div>`;
+      }).join('');
+      return entries?`<section><h3>${title}</h3>${entries}</section>`:'';
+    }).join('');
+  }
+  if(report.agentResult)renderAgent(report.agentResult);
+  run.onclick=async()=>{
+    if(run.disabled)return;
+    if(run.dataset.reload)return openPull(pr.url);
+    run.disabled=true;
+    run.textContent='Reviewing…';
+    panel.setAttribute('aria-busy','true');
+    note.textContent='Reviewing the pinned changes and checking citations…';
+    try{
+      const result=await request('impact/review',{review_id:report.review_id});
+      if(!panel.isConnected)return;
+      report.agentResult=result;
+      renderAgent(result);
+    }catch(error){
+      if(!panel.isConnected)return;
+      note.textContent=error.message+(body.children.length?' Showing the previous review.':'');
+      if(/expired/i.test(error.message))run.dataset.reload='true';
+      run.textContent=run.dataset.reload?'Reload PR':'Retry';
+    }finally{
+      panel.removeAttribute('aria-busy');
+      run.disabled=false;
+    }
+  };
   let current, requestId=0;
   async function show(site,side,scroll=false){
     current=site;

@@ -149,6 +149,11 @@ def test_static_route_reports_lost_pinned_peer_call(client, monkeypatch):
     pinned = read_source(client, review["peers"]["payments"]["id"], CALL_PATH)
     assert pinned == CALL_SOURCE
     assert "http://accounts:8000/v1/users/42" in pinned.splitlines()[caller["line"] - 1]
+    review_data = client.post("/architecture/impact/review", json={"review_id": review["review_id"]}).json()
+    risk = review_data["risks"][0]
+    lost, consumer = (review_data["evidence"][label] for label in risk["citations"])
+    assert lost["commit"] == MERGE_BASE and consumer["commit"] == PEER_SHA
+    assert consumer["path"] == CALL_PATH and consumer["service"] == "payments"
     assert loader.call_count == 2
     reader.assert_called_once_with(PULL_URL)
 
@@ -165,3 +170,24 @@ def test_expired_workspace_fails_before_github_fetch(client, monkeypatch):
     assert response.status_code == 404
     assert "Snapshot expired" in response.json()["detail"]
     reader.assert_not_called()
+
+
+def test_agent_uses_only_issued_ids_and_pinned_sources(client, monkeypatch):
+    reader = mock_pull(monkeypatch, accounts(MERGE_BASE, '"/api"', "users"), accounts(HEAD, '"/api"', "members"))
+    report = client.post(REVIEW, json={"url": PULL_URL}).json()
+    endpoint = "/architecture/impact/review"
+    body = {"review_id": report["review_id"]}
+    assert client.post(endpoint, json={**body, "text": "invented"}).status_code == 422
+    assert client.post(endpoint, json={"review_id": "0"*32}).status_code == 404
+    assert client.post(endpoint, json={"review_id": "bad"}).status_code == 422
+    result = client.post(endpoint, json=body).json()
+    assert result["status"] == "offline"
+    assert result["sampled"] == result["total"] == 1
+    for item, side in zip(result["changes"], ["before", "after"], strict=True):
+        site = result["evidence"][item["citations"][0]]
+        assert site["side"] == side and site["commit"] == report[side]["commit"]
+        assert site["path"] == ROUTE_PATH and site["line"] == 5 and "text" not in site
+    reader.assert_called_once()
+    for _ in range(12):
+        client.post(REVIEW, json={"url": PULL_URL})
+    assert client.post(endpoint, json=body).status_code == 404

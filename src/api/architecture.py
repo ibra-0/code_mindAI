@@ -13,9 +13,11 @@ from src.architecture.analyze import Analysis, analyze
 from src.architecture.graph import Anchor, Graph
 from src.architecture.overview import workflows
 from src.architecture.pr_review import changed_paths, file_diff, review_routes
+from src.architecture.review_evidence import collect_evidence
 from src.architecture.retrieval import GraphIndex
 from src.architecture.shop_impact import EDITS, SHOP, shop_report
 from src.generation.llm_provider import ProviderError
+from src.generation.pr_agent import generate_review
 from src.generation.rag_pipeline import answer_from_hits
 from src.ingestion.github_pr import parse_pull_url, read_pull_request
 from src.ingestion.repository_loader import GITHUB, load_repository
@@ -43,6 +45,10 @@ class Workspace(RequestBody):
 class PullReview(RequestBody):
     url: str = Field(min_length=1, max_length=1024)
     services: list[Member] = Field(default_factory=list, max_length=8)
+
+
+class AgentReview(RequestBody):
+    review_id: str = Field(pattern=r"^[a-f0-9]{32}$")
 
 
 class Location(RequestBody):
@@ -88,6 +94,7 @@ class Entry:
 def architecture_api(settings, provider, embeddings):
     router = APIRouter(prefix="/architecture")
     entries: OrderedDict[str, Entry] = OrderedDict()
+    pulls: OrderedDict[str, dict] = OrderedDict()
     lock = Lock()
     capacity = BoundedSemaphore(3)
     indexes: OrderedDict[tuple, GraphIndex] = OrderedDict()
@@ -185,9 +192,32 @@ def architecture_api(settings, provider, embeddings):
                 pinned = {h: dict(source=e.snapshot.source, commit=e.snapshot.commit,
                                   id=next(m.id for m in body.services if m.host.lower() == h))
                           for h, e in peers.items()}
-                return dict(report, pr=pr, host=host, peers=pinned, files=files)
+                key = uuid4().hex
+                report.update(pr=pr, host=host, peers=pinned, files=files,
+                              review_id=key, review_provider=settings.provider)
+                with lock:
+                    pulls[key] = report
+                    while len(pulls) > 12:
+                        pulls.popitem(last=False)
+                return report
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
+
+    @router.post("/impact/review")
+    def agent_review(body: AgentReview):
+        """Only accept a server-issued PR reference. Never accept client-supplied evidence."""
+        with lock:
+            report = pulls.get(body.review_id)
+        if not report:
+            raise HTTPException(404, "Review expired. Reopen the pull request.")
+        with capacity:
+            before, after = (get_entry(report[side]["id"]).snapshot for side in ("before", "after"))
+            peers = {name: get_entry(peer["id"]).snapshot for name, peer in report["peers"].items()}
+            sample = collect_evidence(before, after, report["host"], report, peers, settings.context_chars)
+        spans = sample.pop("spans")
+        with generation:
+            review = generate_review(spans, provider)
+        return dict(review, **sample)
 
     @router.get("/impact/diff")
     def review_diff(before: str, after: str, path: str):
