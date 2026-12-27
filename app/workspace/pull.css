@@ -65,6 +65,13 @@
 .agentHeading button{font-size:13px;padding:8px 13px}
 #agentReview p[role=status]{font-size:12px;margin-top:6px}
 #agentReview[aria-busy] p[role=status]{color:var(--purple)}
+.agentDetails{margin-top:10px;font-size:13px;line-height:1.5}
+.agentDetails summary{color:var(--purple);font-weight:600;min-width:0}
+.agentDetails dl{display:grid;grid-template-columns:fit-content(55%) minmax(0,1fr);gap:6px 16px;margin:8px 7px}
+.agentDetails dt{font-weight:600}
+.agentDetails dd{margin:0}
+.agentDetails ul{margin:0;padding-left:16px}
+#agentReview .agentDetails p{margin:8px 7px 0;font-size:12px;color:var(--muted)}
 .agentFindings section{border-top:1px solid #e3e2f5;padding-top:13px;margin-top:13px}
 .agentFindings h3{font-size:14px;letter-spacing:-.2px;margin:0}
 #agentReview .agentItem p{font-size:13px;color:var(--ink);margin:9px 0 4px}
