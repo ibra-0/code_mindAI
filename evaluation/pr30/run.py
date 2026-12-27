@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import sys
 from tempfile import NamedTemporaryFile
 from time import perf_counter
@@ -17,6 +18,29 @@ GROUPS = ("breaking", "compatible", "ambiguous")
 OLLAMA_URL = "http://127.0.0.1:11439"
 MODEL = "qwen2.5-coder:1.5b"
 DIRECT = ("method", "route", "service")
+CLAIM_PATTERNS = {
+    "method": r"^[A-Z]{1,16}$",
+    "route": r"^/[a-zA-Z0-9_./~%:{}+-]{0,255}$",
+    "service": r"^[a-z0-9][a-z0-9_.-]{0,62}$",
+}
+
+
+def strict_object(**properties):
+    return {"type": "object", "properties": properties,
+            "required": list(properties), "additionalProperties": False}
+
+
+DIFF_SCHEMA = strict_object(
+    answer=strict_object(direct={
+        "type": "array", "maxItems": 20,
+        "items": strict_object(**{
+            name: {"type": "string", "pattern": pattern}
+            for name, pattern in CLAIM_PATTERNS.items()
+        }),
+    }),
+    abstain={"type": "boolean"},
+    citations={"type": "array", "maxItems": 0, "items": {"type": "string"}},
+)
 
 
 def load_cases(path, digest):
@@ -62,6 +86,60 @@ def local_provider():
     provider.client.close()
     provider.client = httpx.Client(timeout=120, trust_env=False)
     return provider
+
+
+def diff_reply(content):
+    from src.generation.llm_provider import ModelReply
+
+    value = json.loads(content)
+    if (not isinstance(value, dict) or value.keys() != {"answer", "abstain", "citations"}
+            or type(value["abstain"]) is not bool or value["citations"] != []):
+        raise ValueError("Invalid diff envelope")
+    answer = value["answer"]
+    if not isinstance(answer, dict) or answer.keys() != {"direct"}:
+        raise ValueError("Invalid diff answer")
+    claims = answer["direct"]
+    if not isinstance(claims, list) or len(claims) > 20:
+        raise ValueError("Invalid diff claims")
+    for claim in claims:
+        if (not isinstance(claim, dict) or claim.keys() != CLAIM_PATTERNS.keys()
+                or not all(isinstance(claim[k], str) and re.fullmatch(pattern, claim[k])
+                           for k, pattern in CLAIM_PATTERNS.items())):
+            raise ValueError("Invalid diff claim")
+    # Leave contradictions and duplicates intact for the mode to adjudicate.
+    return ModelReply(json.dumps(answer, separators=(",", ":")), value["abstain"], ())
+
+
+class NativeDiffProvider:
+    def __init__(self, provider):
+        self.client = provider.client
+        self.settings = provider.settings
+
+    def generate(self, messages):
+        import httpx
+        from src.generation.llm_provider import ProviderError
+
+        system, user = messages
+        old = "a string containing JSON of the form"
+        if system["role"] != "system" or user["role"] != "user" or old not in system["content"]:
+            raise ProviderError("Unexpected diff prompt.")
+        prompt = system["content"].replace(old, "an object of the form")
+        settings = self.settings
+        payload = {
+            "model": MODEL, "stream": False, "format": DIFF_SCHEMA,
+            "messages": [dict(system, content=prompt), user],
+            "options": {"temperature": settings.temperature, "seed": settings.seed,
+                        "num_predict": settings.max_tokens, "num_ctx": settings.context_window},
+        }
+        try:
+            response = self.client.post(OLLAMA_URL + "/api/chat", json=payload)
+            response.raise_for_status()
+            body = response.json()
+            if not isinstance(body, dict) or "error" in body or body.get("done", True) is not True:
+                raise ValueError
+            return diff_reply(body["message"]["content"])
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, RecursionError):
+            raise ProviderError("Invalid local diff response.") from None
 
 
 def unavailable():
@@ -171,6 +249,8 @@ def predict_case(data, mode, provider):
 
 def evaluate(args, cases, predict):
     report = {"sha256": args.sha256, "rows": [], "summary": {}}
+    if "diff" in args.modes:
+        report["metadata"] = {"diff_transport": args.diff_transport}
     for mode in args.modes:
         provider = None
         rows = []
@@ -181,6 +261,8 @@ def evaluate(args, cases, predict):
                 try:
                     if mode in AI_MODES and provider is None:
                         provider = local_provider()
+                        if mode == "diff" and args.diff_transport == "v1.1":
+                            provider = NativeDiffProvider(provider)
                     result = predict(data, mode, provider)
                     elapsed = perf_counter() - start
                     prediction = normalize(result)
@@ -208,6 +290,7 @@ def main(argv=None, *, predict=predict_case):
     parser.add_argument("--modes", required=True, choices=MODES, nargs="+")
     parser.add_argument("--ollama-url")
     parser.add_argument("--model")
+    parser.add_argument("--diff-transport", choices=("v1", "v1.1"), default="v1.1")
     args = parser.parse_args(argv)
     args.sha256 = args.sha256.lower()
     if len(set(args.modes)) != len(args.modes):
