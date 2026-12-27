@@ -170,7 +170,7 @@ class _Provider:
     def __init__(self, provider):
         self.provider = provider
         self.calls = 0
-        self.failed = self.abstained = False
+        self.failed = self.risk_abstained = False
 
     def generate(self, messages):
         self.calls += 1
@@ -178,7 +178,8 @@ class _Provider:
             reply = self.provider.generate(messages)
             if type(reply.abstain) is not bool or not isinstance(reply.answer, str):
                 raise ValueError
-            self.abstained |= reply.abstain
+            if reply.abstain and messages[-1]["content"].endswith("\n" + QUESTIONS["risks"]):
+                self.risk_abstained = True
             return reply
         except Exception:
             self.failed = True
@@ -204,6 +205,6 @@ def predict(data: dict, mode: str, provider: LLMProvider | None) -> dict:
         raise
     if model and model.failed:
         result.update(status="unavailable", abstain=False)
-    elif model and model.abstained and not result["direct"]:
+    elif model and model.risk_abstained and not result["direct"] and not result["indirect"]:
         result["abstain"] = True
     return result
