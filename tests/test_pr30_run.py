@@ -155,8 +155,10 @@ def test_provider_is_local_and_inputs_isolated(tmp_path, cases, monkeypatch, mod
             assert provider is None
             return prediction()
         providers.append(provider)
-        assert provider.base == "http://127.0.0.1:11439"
-        assert provider.ollama and provider.model == "qwen2.5-coder:1.5b"
+        assert provider.settings.llm_url == "http://127.0.0.1:11439"
+        assert provider.settings.llm_model == "qwen2.5-coder:1.5b"
+        assert provider.settings.provider == "ollama"
+        assert isinstance(provider, run.NativeDiffProvider) == (mode == "diff")
         assert provider.settings.api_key == ""
         return prediction(model_calls=1, tokens=5, cost_usd=None)
 
@@ -165,6 +167,7 @@ def test_provider_is_local_and_inputs_isolated(tmp_path, cases, monkeypatch, mod
     assert run.main(args, predict=predict) == 0
     report = json.loads((tmp_path / "out.json").read_text())
     assert len(report["rows"]) == 30 * len(modes)
+    assert report["metadata"]["diff_transport"] == "v1.1"
     assert all(provider.client.is_closed for provider in providers)
     for mode in modes:
         m = report["summary"][mode]
@@ -214,3 +217,137 @@ def test_exact_targets_and_sanitized_fields():
     assert result["findings"] == [finding]
     assert "PRIVATE" not in str(result)
     assert run.targets(result)[0].isdisjoint(run.targets(prediction(direct=[TARGET]))[0])
+
+
+MESSAGES = [
+    {"role": "system", "content": "Return JSON with answer (a string containing JSON of the form\n"
+                                  '{"direct":[]}), abstain (boolean), citations (empty array).'},
+    {"role": "user", "content": "untrusted diff: a string containing JSON of the form"},
+]
+
+
+@pytest.fixture
+def mock_ollama(monkeypatch):
+    import httpx
+
+    local = run.local_provider
+    requests = []
+
+    def install(response):
+        def handle(request):
+            requests.append(request)
+            return response()
+
+        def provider():
+            instance = local()
+            instance.client.close()
+            instance.client = httpx.Client(transport=httpx.MockTransport(handle), trust_env=False)
+            return instance
+
+        monkeypatch.setattr(run, "local_provider", provider)
+        return requests
+
+    return install
+
+
+def test_native_diff_wire_contract(mock_ollama):
+    import httpx
+    from src.generation.llm_provider import ModelReply
+
+    answer = {"direct": [TARGET, TARGET]}
+    content = json.dumps(dict(answer=answer, abstain=True, citations=[]))
+    requests = mock_ollama(lambda: httpx.Response(200, json={"message": {"content": content}}))
+    provider = run.NativeDiffProvider(run.local_provider())
+    with provider.client:
+        reply = provider.generate(MESSAGES)
+    assert isinstance(reply, ModelReply)
+    assert reply.abstain is True and reply.citations == ()
+    assert json.loads(reply.answer) == answer
+    request, = requests
+    assert request.method == "POST" and str(request.url) == "http://127.0.0.1:11439/api/chat"
+    assert "authorization" not in request.headers
+    body = json.loads(request.content)
+    assert body["model"] == "qwen2.5-coder:1.5b" and body["stream"] is False
+    assert body["options"] == {"temperature": 0, "seed": 42, "num_predict": 280, "num_ctx": 8192}
+    system, user = body["messages"]
+    assert user == MESSAGES[1] and system["role"] == "system"
+    assert "answer (an object" in system["content"] and "string" not in system["content"]
+    assert "a string containing JSON" in MESSAGES[0]["content"]
+
+    schema = body["format"]
+    fields = schema["properties"]
+    assert set(fields) == {"answer", "abstain", "citations"}
+    assert fields["abstain"]["type"] == "boolean"
+    assert fields["citations"]["type"] == "array" and fields["citations"]["maxItems"] == 0
+    assert set(fields["answer"]["properties"]) == {"direct"}
+    direct = fields["answer"]["properties"]["direct"]
+    assert direct["type"] == "array" and direct["maxItems"] == 20
+    for obj in (schema, fields["answer"], direct["items"]):
+        assert obj["type"] == "object" and obj["additionalProperties"] is False
+        assert set(obj["required"]) == set(obj["properties"])
+    props = direct["items"]["properties"]
+    assert set(props) == set(TARGET)
+    assert all(p["type"] == "string" and p["pattern"] for p in props.values())
+
+
+@pytest.mark.parametrize("version", ["v1", "v1.1"])
+def test_versioned_diff_and_standard_graph(tmp_path, cases, mock_ollama, version):
+    import httpx
+    from src.generation.llm_provider import REPLY_SCHEMA
+
+    def respond():
+        native = version == "v1.1" and len(requests) <= 30
+        answer = {"direct": []} if native else '{"direct":[]}'
+        content = json.dumps(dict(answer=answer, abstain=False, citations=[]))
+        return httpx.Response(200, json={"message": {"content": content}})
+
+    def predict(data, mode, provider):
+        reply = provider.generate(MESSAGES)
+        assert json.loads(reply.answer) == {"direct": []}
+        assert not reply.abstain
+        return prediction(model_calls=1)
+
+    requests = mock_ollama(respond)
+    args = arguments(tmp_path, cases, "diff", "graph_ai")
+    args += ["--ollama-url", run.OLLAMA_URL, "--model", run.MODEL, "--diff-transport", version]
+    assert run.main(args, predict=predict) == 0
+    report = json.loads((tmp_path / "out.json").read_text())
+    assert report["metadata"]["diff_transport"] == version
+    assert len(requests) == 60
+    for i, request in enumerate(requests):
+        body = json.loads(request.content)
+        if i >= 30 or version == "v1":
+            assert body["format"] == REPLY_SCHEMA and body["messages"] == MESSAGES
+        else:
+            assert body["format"] == run.DIFF_SCHEMA
+
+
+@pytest.mark.parametrize("bad", [
+    None, "not JSON", {}, {"answer": "{}"}, {"abstain": 1}, {"citations": ["x"]},
+    {"extra": 1}, {"answer": {"direct": [], "extra": 1}},
+    {"answer": {"direct": [TARGET] * 21}},
+    {"answer": {"direct": [dict(TARGET, method="get")]}},
+    {"answer": {"direct": [dict(TARGET, route="items")]}},
+    {"answer": {"direct": [dict(TARGET, service="Cart")]}},
+    {"answer": {"direct": [dict(TARGET, extra=True)]}},
+    {"answer": {"direct": [{"method": "GET"}]}},
+])
+def test_invalid_native_reply_never_retries_or_falls_back(mock_ollama, bad):
+    import httpx
+    from src.generation.llm_provider import ProviderError
+
+    def respond():
+        if bad is None:
+            return httpx.Response(503, text="PRIVATE")
+        if isinstance(bad, dict) and bad:
+            value = {"answer": {"direct": []}, "abstain": False, "citations": [], **bad}
+            content = json.dumps(value)
+        else:
+            content = bad
+        return httpx.Response(200, json={"message": {"content": content}})
+
+    requests = mock_ollama(respond)
+    provider = run.NativeDiffProvider(run.local_provider())
+    with provider.client, pytest.raises(ProviderError, match="Invalid local diff response"):
+        provider.generate(MESSAGES)
+    assert len(requests) == 1

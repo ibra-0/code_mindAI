@@ -12,7 +12,7 @@ python -m evaluation.pr30.run --modes static \
   --sha256 "$FROZEN_SHA256" --output static.json
 
 python -m evaluation.pr30.run --modes diff static graph_ai \
-  --sha256 "$FROZEN_SHA256" --output comparison.json \
+  --sha256 "$FROZEN_SHA256" --diff-transport v1.1 --output comparison-v1.1.json \
   --ollama-url http://127.0.0.1:11439 --model qwen2.5-coder:1.5b
 ```
 
@@ -23,6 +23,24 @@ disabled. Both explicit values above are required. Start the local server
 with the model already installed separately; this CLI never pulls models.
 Record the repository revision, model digest and machine alongside the
 report when comparing runs.
+
+## Diff transport versions
+
+Keep the original v1 report. Use a **different output path** for v1.1;
+the runner replaces its destination after each attempt. Reports containing
+diff record `metadata.diff_transport`. Original unversioned diff reports
+used v1. To reproduce that transport, use `--diff-transport v1` with a new
+path: the standard provider expects a JSON string inside `answer`.
+
+The default `v1.1` requests an object instead, using Ollama's native
+`format` schema at the same loopback endpoint. Only the diff system
+instruction about the answer type changes; user messages and generation
+options are unchanged. All fields are required, with no extra keys, at most
+20 direct claims and empty citations. The adapter serializes the returned
+answer object once for the existing mode parser. It does not repair claims,
+resolve contradictions, retry, or fall back to another transport. Invalid
+responses fail the attempt. Graph AI still uses the standard HTTPProvider.
+Compare versions separately; this is a transport change, not a scoring change.
 
 ## Report and scoring
 
