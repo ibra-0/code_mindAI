@@ -5,6 +5,7 @@ import pytest
 
 from evaluation.pr30.modes import predict
 from src.generation.llm_provider import ModelReply, ProviderError
+from src.generation.pr_agent import QUESTIONS
 
 
 APP = "from fastapi import FastAPI\napp = FastAPI()\n"
@@ -75,6 +76,27 @@ def test_graph_ai_keeps_verified_static_risk_and_accounts_for_rejections():
     valid = predict(sample(), "graph_ai", fake("A route changed.", citations=("E1",)))
     assert valid["findings"][0]["origin"] == "ai"
     assert valid["status"] == "ready"
+
+
+@pytest.mark.parametrize("refused", ["changes", "risks", "tests"])
+def test_graph_ai_only_risk_refusal_counts_as_abstention(refused):
+    data = sample()
+    data["peers"] = {}
+    asked = []
+
+    def generate(messages):
+        question = messages[-1]["content"].splitlines()[-1]
+        asked.append(question)
+        if question == QUESTIONS[refused]:
+            return ModelReply("", True, ())
+        return ModelReply("Review the route removal.", False, ("E1",))
+
+    provider = Mock()
+    provider.generate.side_effect = generate
+    result = predict(data, "graph_ai", provider)
+    assert asked == list(QUESTIONS.values())
+    assert result["direct"] == result["indirect"] == []
+    assert result["abstain"] is (refused == "risks")
 
 
 def test_diff_only_sees_changed_target_and_keeps_false_claims():
