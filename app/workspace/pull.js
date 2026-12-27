@@ -186,7 +186,7 @@ function renderPull(report){
       }).join('');
       return entries?`<section><h3>${title}</h3>${entries}</section>`:'';
     }).join('');
-    body.innerHTML=reviewDetails(result.trace)+findings;
+    body.innerHTML=reviewDetails(result.trace)+(findings||(result.trace?'<p class="agentEmpty">No findings.</p>':''));
   }
   if(report.agentResult)renderAgent(report.agentResult);
   run.onclick=async()=>{
