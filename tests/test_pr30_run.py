@@ -127,19 +127,21 @@ def test_reject_before_prediction(tmp_path, cases, bad):
     assert not (tmp_path / "out.json").exists()
 
 
+@pytest.mark.parametrize("mode", ["diff", "graph_ai"])
 @pytest.mark.parametrize("flags", [
     [], ["--ollama-url", run.OLLAMA_URL], ["--model", run.MODEL],
     ["--ollama-url", "http://localhost:9999", "--model", run.MODEL],
     ["--ollama-url", run.OLLAMA_URL, "--model", "other"],
 ])
-def test_require_explicit_local_ai(tmp_path, cases, flags):
+def test_require_explicit_local_ai(tmp_path, cases, mode, flags):
     with pytest.raises(SystemExit) as error:
-        run.main(arguments(tmp_path, cases, "graph_ai") + flags)
+        run.main(arguments(tmp_path, cases, mode) + flags)
     assert error.value.code == 2
     assert not (tmp_path / "out.json").exists()
 
 
-def test_provider_is_local_and_inputs_isolated(tmp_path, cases, monkeypatch):
+@pytest.mark.parametrize("modes", [("diff",), ("diff", "static", "graph_ai")])
+def test_provider_is_local_and_inputs_isolated(tmp_path, cases, monkeypatch, modes):
     import httpx
     from src import settings
 
@@ -149,7 +151,7 @@ def test_provider_is_local_and_inputs_isolated(tmp_path, cases, monkeypatch):
 
     def predict(data, mode, provider):
         assert data.pop("host") == "inventory"
-        if mode != "graph_ai":
+        if mode == "static":
             assert provider is None
             return prediction()
         providers.append(provider)
@@ -158,14 +160,29 @@ def test_provider_is_local_and_inputs_isolated(tmp_path, cases, monkeypatch):
         assert provider.settings.api_key == ""
         return prediction(model_calls=1, tokens=5, cost_usd=None)
 
-    args = arguments(tmp_path, cases, "diff", "static", "graph_ai")
+    args = arguments(tmp_path, cases, *modes)
     args += ["--ollama-url", run.OLLAMA_URL, "--model", run.MODEL]
     assert run.main(args, predict=predict) == 0
     report = json.loads((tmp_path / "out.json").read_text())
-    assert len(report["rows"]) == 90
-    assert len(set(providers)) == 1 and providers[0].client.is_closed
-    m = report["summary"]["graph_ai"]
-    assert m["tokens"] == 150 and m["model_calls"] == 30 and m["cost_usd"] is None
+    assert len(report["rows"]) == 30 * len(modes)
+    assert all(provider.client.is_closed for provider in providers)
+    for mode in modes:
+        m = report["summary"][mode]
+        if mode == "static":
+            assert m["model_calls"] == 0
+        else:
+            assert m["tokens"] == 150 and m["model_calls"] == 30 and m["cost_usd"] is None
+
+
+def test_abstention_requires_no_claims(tmp_path, cases):
+    answers = iter([prediction()] * 20 + [
+        prediction(abstain=True, direct=[TARGET]),
+        prediction(abstain=True, indirect=["orders"]),
+    ] + [prediction(abstain=True)] * 8)
+    args = arguments(tmp_path, cases, "static")
+    assert run.main(args, predict=lambda *_: next(answers)) == 0
+    report = json.loads((tmp_path / "out.json").read_text())
+    assert report["summary"]["static"]["ambiguous_abstention"] == 0.8
 
 
 def test_checkpoint_survives_interrupted_write(tmp_path, cases, monkeypatch):

@@ -16,7 +16,8 @@ python -m evaluation.pr30.run --modes diff static graph_ai \
   --ollama-url http://127.0.0.1:11439 --model qwen2.5-coder:1.5b
 ```
 
-Static and diff run offline with no provider. Only graph_ai uses the existing
+Static runs offline with no provider, even in mixed runs. Both diff and
+graph_ai (including either mode alone) require the existing
 HTTPProvider with fresh Ollama settings, no API key, and environment proxies
 disabled. Both explicit values above are required. Start the local server
 with the model already installed separately; this CLI never pulls models.
@@ -38,7 +39,8 @@ expected) and `summary` keyed by mode. Each mode reports:
   service) triples and separately indirect services. Evidence coordinates
   are not scoring keys. Undefined ratios are null.
 - Compatible cases with any direct or indirect alert, counted once per case.
-  Ambiguous abstention is the fraction of **all** ambiguous cases abstained.
+  Ambiguous abstention is the fraction of **all** ambiguous cases with
+  `abstain: true` and neither direct nor indirect claims.
   Exceptions, malformed predictions and unavailable results count as failed
   calls, not abstentions: empty predictions still incur missed targets.
 - First observation as cold_ms (including lazy setup), then nearest-rank

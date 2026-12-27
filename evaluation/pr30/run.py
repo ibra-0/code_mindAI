@@ -12,6 +12,7 @@ from tempfile import NamedTemporaryFile
 from time import perf_counter
 
 MODES = ("diff", "static", "graph_ai")
+AI_MODES = {"diff", "graph_ai"}
 GROUPS = ("breaking", "compatible", "ambiguous")
 OLLAMA_URL = "http://127.0.0.1:11439"
 MODEL = "qwen2.5-coder:1.5b"
@@ -134,7 +135,10 @@ def summarize(rows):
         "direct": micro((p[0], e[0]) for p, e in pairs),
         "indirect": micro((p[1], e[1]) for p, e in pairs),
         "compatible_false_alarms": sum(bool(p["direct"] or p["indirect"]) for p in compatible),
-        "ambiguous_abstention": ratio(sum(p["abstain"] for p in ambiguous), len(ambiguous)),
+        "ambiguous_abstention": ratio(
+            sum(p["abstain"] is True and not p["direct"] and not p["indirect"] for p in ambiguous),
+            len(ambiguous),
+        ),
         "cold_ms": rows[0]["elapsed_ms"],
         "p50_ms": percentile(0.50),
         "p95_ms": percentile(0.95),
@@ -175,7 +179,7 @@ def evaluate(args, cases, predict):
                 data = deepcopy(case["input"])
                 start = perf_counter()
                 try:
-                    if mode == "graph_ai" and provider is None:
+                    if mode in AI_MODES and provider is None:
                         provider = local_provider()
                     result = predict(data, mode, provider)
                     elapsed = perf_counter() - start
@@ -208,8 +212,8 @@ def main(argv=None, *, predict=predict_case):
     args.sha256 = args.sha256.lower()
     if len(set(args.modes)) != len(args.modes):
         parser.error("Duplicate mode")
-    if "graph_ai" in args.modes and (args.ollama_url, args.model) != (OLLAMA_URL, MODEL):
-        parser.error(f"graph_ai requires --ollama-url {OLLAMA_URL} --model {MODEL}")
+    if AI_MODES.intersection(args.modes) and (args.ollama_url, args.model) != (OLLAMA_URL, MODEL):
+        parser.error(f"diff and graph_ai require --ollama-url {OLLAMA_URL} --model {MODEL}")
     try:
         if args.output.resolve() == args.cases.resolve():
             parser.error("Output must not replace cases")
