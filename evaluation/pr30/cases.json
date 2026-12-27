@@ -1,0 +1,874 @@
+[
+  {
+    "id": "R01",
+    "group": "compatible",
+    "reason": "The tide display omits units. The new optional parameter defaults to metres, retaining both its request and value.",
+    "input": {
+      "host": "harbor",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/tide\")\ndef level():\n    return 2.4\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/tide\")\ndef level(units: str = \"m\"):\n    return 240 if units == \"cm\" else 2.4\n"
+      },
+      "peers": {
+        "pier": {
+          "client.py": "import requests\ndef height():\n    return requests.get(\"http://harbor/tide\").json()\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R02",
+    "group": "breaking",
+    "reason": "The telescope drops its exposure action in favor of a queue. Both controllers still submit to the old path; the status monitor uses a surviving route.",
+    "input": {
+      "host": "telescope",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/status\")\ndef status():\n    return \"idle\"\n\n@app.post(\"/expose\")\ndef expose():\n    return \"started\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/status\")\ndef status():\n    return \"idle\"\n\n@app.post(\"/queue\")\ndef enqueue():\n    return \"pending\"\n"
+      },
+      "peers": {
+        "dome": {
+          "client.py": "import requests\ndef capture():\n    return requests.post(\"http://telescope/expose\")\n"
+        },
+        "scheduler": {
+          "night.py": "import httpx\n\nasync def start():\n    async with httpx.AsyncClient() as client:\n        return await client.post(\"http://telescope/expose\")\n"
+        },
+        "monitor": {
+          "client.py": "import requests\nrequests.get(\"http://telescope/status\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "POST",
+          "route": "/expose",
+          "service": "dome",
+          "route_path": "main.py",
+          "route_line": 7,
+          "caller_path": "client.py",
+          "caller_line": 3
+        },
+        {
+          "method": "POST",
+          "route": "/expose",
+          "service": "scheduler",
+          "route_path": "main.py",
+          "route_line": 7,
+          "caller_path": "night.py",
+          "caller_line": 5
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R03",
+    "group": "ambiguous",
+    "reason": "The wetlands feed retires its census path. The notebook uses that path on a configurable host, which could be a different survey server.",
+    "input": {
+      "host": "wetlands",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/census\")\ndef birds():\n    return {\"egrets\": 4}\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/birds/count\")\ndef birds():\n    return {\"egrets\": 4}\n"
+      },
+      "peers": {
+        "notebook": {
+          "client.py": "import requests\nimport os\ndef counts():\n    host = os.environ[\"SURVEY_SERVER\"]\n    return requests.get(f\"http://{host}/census\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R04",
+    "group": "ambiguous",
+    "reason": "Only the rewind command disappears. The transport panel supplies its command at runtime, so it could equally be issuing pause.",
+    "input": {
+      "host": "tape",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/deck/pause\")\ndef pause():\n    return \"paused\"\n\n@app.post(\"/deck/rewind\")\ndef rewind():\n    return 0\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/deck/pause\")\ndef pause():\n    return \"paused\"\n"
+      },
+      "peers": {
+        "panel": {
+          "client.py": "import requests\ndef press(command):\n    return requests.post(f\"http://tape/deck/{command}\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R05",
+    "group": "breaking",
+    "reason": "The router still declares the same valve template, but the registration moves from north to south. Irrigation writes the old north URL.",
+    "input": {
+      "host": "pumps",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nfrom valves import router\napp.include_router(router, prefix=\"/north\")\n",
+        "valves.py": "from fastapi import APIRouter\nrouter = APIRouter(prefix=\"/valves\")\n\n@router.put(\"/{number}\")\ndef open_valve(number: int):\n    return number\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nfrom valves import router\napp.include_router(router, prefix=\"/south\")\n",
+        "valves.py": "from fastapi import APIRouter\nrouter = APIRouter(prefix=\"/valves\")\n\n@router.put(\"/{number}\")\ndef open_valve(number: int):\n    return number\n"
+      },
+      "peers": {
+        "irrigation": {
+          "client.py": "import requests\ndef start(number: int):\n    return requests.put(f\"http://pumps/north/valves/{number}\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "PUT",
+          "route": "/north/valves/{number}",
+          "service": "irrigation",
+          "route_path": "valves.py",
+          "route_line": 4,
+          "caller_path": "client.py",
+          "caller_line": 3
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R06",
+    "group": "compatible",
+    "reason": "Publishing a second address does not remove the stacked legacy decorator used by the crossword widget.",
+    "input": {
+      "host": "gazette",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/puzzle\")\ndef daily():\n    return \"cryptic\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/games/daily\")\n@app.get(\"/puzzle\")\ndef daily():\n    return \"cryptic\"\n"
+      },
+      "peers": {
+        "widget": {
+          "client.py": "import requests\nrequests.get(\"http://gazette/puzzle\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R07",
+    "group": "breaking",
+    "reason": "Only DELETE is withdrawn from the locker resource. The cleaner still invokes it; the kiosk only reads the locker.",
+    "input": {
+      "host": "luggage",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/lockers/{slot}\")\ndef read(slot: int):\n    return slot\n\n@app.delete(\"/lockers/{slot}\")\ndef release(slot: int):\n    return True\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/lockers/{slot}\")\ndef read(slot: int):\n    return slot\n"
+      },
+      "peers": {
+        "cleaner": {
+          "client.py": "import requests\ndef expire():\n    return requests.delete(\"http://luggage/lockers/42\")\n"
+        },
+        "kiosk": {
+          "client.py": "import requests\nrequests.get(\"http://luggage/lockers/42\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "DELETE",
+          "route": "/lockers/{slot}",
+          "service": "cleaner",
+          "route_path": "main.py",
+          "route_line": 7,
+          "caller_path": "client.py",
+          "caller_line": 3
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R08",
+    "group": "compatible",
+    "reason": "The path variable and handler argument change together. Station 17 still binds as an integer and yields the same payload.",
+    "input": {
+      "host": "rail",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/stations/{code}/board\")\ndef board(code: int):\n    return {\"station\": code}\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/stations/{station_id}/board\")\ndef board(station_id: int):\n    return {\"station\": station_id}\n"
+      },
+      "peers": {
+        "concourse": {
+          "client.py": "import requests\ndef departures():\n    return requests.get(\"http://rail/stations/17/board\").json()\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R09",
+    "group": "compatible",
+    "reason": "The removed archive search has no remaining caller here. The librarian already uses the replacement and the legacy lookup goes to a different host.",
+    "input": {
+      "host": "archive",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/search\")\ndef search(q: str):\n    return [q]\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/index\")\ndef index(q: str):\n    return [q]\n"
+      },
+      "peers": {
+        "librarian": {
+          "client.py": "import requests\ndef books(term):\n    return requests.get(\"http://archive/index\", params={\"q\": term})\n"
+        },
+        "maps": {
+          "client.py": "import requests\nrequests.get(\"http://atlas/search?q=bay\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R10",
+    "group": "ambiguous",
+    "reason": "The lab keeps GET but drops PATCH. The instrument passes in its verb and there is no invocation fixing which operation it needs.",
+    "input": {
+      "host": "assays",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/sample\")\ndef inspect():\n    return \"ready\"\n\n@app.patch(\"/sample\")\ndef flag():\n    return \"flagged\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/sample\")\ndef inspect():\n    return \"ready\"\n"
+      },
+      "peers": {
+        "instrument": {
+          "client.py": "import requests\ndef sync(verb):\n    return requests.request(verb, \"http://assays/sample\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R11",
+    "group": "breaking",
+    "reason": "The ferry manifest is now POST-only. The terminal still fetches it with GET and raises on failure; arrivals depends on that terminal response.",
+    "input": {
+      "host": "ferry",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/manifest\")\ndef manifest():\n    return [\"deck\"]\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/manifest\")\ndef manifest():\n    return [\"deck\"]\n"
+      },
+      "peers": {
+        "terminal": {
+          "main.py": "from fastapi import FastAPI\napp = FastAPI()\nimport requests\n\n@app.get(\"/boarding\")\ndef board():\n    result = requests.get(\"http://ferry/manifest\")\n    result.raise_for_status()\n    return result.json()\n"
+        },
+        "arrivals": {
+          "client.py": "import requests\nrequests.get(\"http://terminal/boarding\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "GET",
+          "route": "/manifest",
+          "service": "terminal",
+          "route_path": "main.py",
+          "route_line": 3,
+          "caller_path": "main.py",
+          "caller_line": 7
+        }
+      ],
+      "indirect": [
+        "arrivals"
+      ],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R12",
+    "group": "ambiguous",
+    "reason": "The kiln controller has an explicit old caller, but only registers its heat route when a deployment switch is on. The deployed setting is absent.",
+    "input": {
+      "host": "kiln",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.put(\"/heat\")\ndef fire():\n    return \"hot\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nimport os\nif os.getenv(\"ENABLE_HEAT\") == \"yes\":\n    @app.put(\"/heat\")\n    def fire():\n        return \"hot\"\n"
+      },
+      "peers": {
+        "pottery": {
+          "client.py": "import requests\nrequests.put(\"http://kiln/heat\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R13",
+    "group": "compatible",
+    "reason": "Factoring the clinic prefix into a router preserves the effective POST path and the booking reply.",
+    "input": {
+      "host": "clinic",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/clinic/visits\")\ndef book():\n    return \"reserved\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nfrom fastapi import APIRouter\nvisits = APIRouter(prefix=\"/clinic\")\n\n@visits.post(\"/visits\")\ndef book():\n    return \"reserved\"\n\napp.include_router(visits)\n"
+      },
+      "peers": {
+        "reception": {
+          "client.py": "import requests\ndef reserve():\n    return requests.post(\"http://clinic/visits\").json()\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R14",
+    "group": "breaking",
+    "reason": "The editor still patches an individual caption inside a reel. The new bulk endpoint lacks the trailing cue segment; the language query is not part of the path.",
+    "input": {
+      "host": "subtitles",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.patch(\"/reels/{film}/captions/{cue}\")\ndef revise(film: str, cue: int, lang: str):\n    return [film, cue, lang]\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.patch(\"/reels/{film}/captions\")\ndef revise_all(film: str, lang: str):\n    return [film, lang]\n"
+      },
+      "peers": {
+        "editor": {
+          "sync.py": "import httpx\n\ndef correct():\n    return httpx.patch(\"http://subtitles/reels/dawn/captions/9?lang=fr\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "PATCH",
+          "route": "/reels/{film}/captions/{cue}",
+          "service": "editor",
+          "route_path": "main.py",
+          "route_line": 3,
+          "caller_path": "sync.py",
+          "caller_line": 4
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R15",
+    "group": "ambiguous",
+    "reason": "The choir service moves to a configurable prefix. It may still resolve to /spring, which the rehearsal client requires.",
+    "input": {
+      "host": "choir",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nfrom fastapi import APIRouter\nr = APIRouter()\n@r.get(\"/score\")\ndef score():\n    return \"alto\"\napp.include_router(r, prefix=\"/spring\")\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nfrom fastapi import APIRouter\nimport os\nr = APIRouter()\n@r.get(\"/score\")\ndef score():\n    return \"alto\"\napp.include_router(r, prefix=os.environ[\"SEASON_PATH\"])\n"
+      },
+      "peers": {
+        "rehearsal": {
+          "client.py": "import requests\nrequests.get(\"http://choir/spring/score\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R16",
+    "group": "breaking",
+    "reason": "Two independent maintenance actions vanish in one consolidation. Calibration and drainage each still use their own retired method and path.",
+    "input": {
+      "host": "aquarium",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/tank/test\")\ndef sample():\n    return 7\n\n@app.put(\"/tank/flush\")\ndef flush():\n    return \"empty\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/tank/service\")\ndef maintain():\n    return \"done\"\n"
+      },
+      "peers": {
+        "calibration": {
+          "client.py": "import requests\nrequests.post(\"http://aquarium/tank/test\")\n"
+        },
+        "drainage": {
+          "client.py": "import requests\ndef drain():\n    requests.put(\"http://aquarium/tank/flush\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "POST",
+          "route": "/tank/test",
+          "service": "calibration",
+          "route_path": "main.py",
+          "route_line": 3,
+          "caller_path": "client.py",
+          "caller_line": 2
+        },
+        {
+          "method": "PUT",
+          "route": "/tank/flush",
+          "service": "drainage",
+          "route_path": "main.py",
+          "route_line": 7,
+          "caller_path": "client.py",
+          "caller_line": 3
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R17",
+    "group": "ambiguous",
+    "reason": "The weather reader now requires a scale. The buoy forwards an unknown parameter map, so a missing scale cannot be established.",
+    "input": {
+      "host": "weather",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/wind\")\ndef wind(scale: str = \"knots\"):\n    return scale\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/wind\")\ndef wind(scale: str):\n    return scale\n"
+      },
+      "peers": {
+        "buoy": {
+          "client.py": "import requests\ndef report(options):\n    return requests.get(\"http://weather/wind\", params=options)\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R18",
+    "group": "compatible",
+    "reason": "The museum now requires an integer gallery. The tour already sends 12, which parses and still returns the same string.",
+    "input": {
+      "host": "museum",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/gallery/{room}\")\ndef label(room: str):\n    return room\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/gallery/{room}\")\ndef label(room: int):\n    return str(room)\n"
+      },
+      "peers": {
+        "tour": {
+          "client.py": "import requests\nrequests.get(\"http://museum/gallery/12\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R19",
+    "group": "ambiguous",
+    "reason": "The broadcast stream stops returning bitrate. A consumer selects a field at runtime, so it might read the retained title instead.",
+    "input": {
+      "host": "radio",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/now\")\ndef playing():\n    return {\"title\": \"Clouds\", \"bitrate\": 128}\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/now\")\ndef playing():\n    return {\"title\": \"Clouds\"}\n"
+      },
+      "peers": {
+        "dial": {
+          "client.py": "import requests\ndef display(field):\n    return requests.get(\"http://radio/now\").json()[field]\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R20",
+    "group": "compatible",
+    "reason": "The seed library adds a DELETE operation alongside GET. The planter continues to fetch the same list.",
+    "input": {
+      "host": "seedbank",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/lots\")\ndef lots():\n    return [\"rye\"]\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/lots\")\ndef lots():\n    return [\"rye\"]\n\n@app.delete(\"/lots\")\ndef clear():\n    return \"requested\"\n"
+      },
+      "peers": {
+        "planter": {
+          "client.py": "import requests\ndef seed():\n    return requests.get(\"http://seedbank/lots\").json()[0]\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R21",
+    "group": "compatible",
+    "reason": "The wildfire alert adds a timestamp. Dispatch reads only the severity key, which remains present and unchanged.",
+    "input": {
+      "host": "wildfire",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/alert\")\ndef alert():\n    return {\"severity\": 3}\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/alert\")\ndef alert():\n    return {\"severity\": 3, \"minute\": 42}\n"
+      },
+      "peers": {
+        "dispatch": {
+          "client.py": "import requests\ndef priority():\n    payload = requests.get(\"http://wildfire/alert\").json()\n    return payload[\"severity\"]\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R22",
+    "group": "breaking",
+    "reason": "The rover still omits the newly mandatory grid query. FastAPI will reject its coordinates before the handler runs.",
+    "input": {
+      "host": "terrain",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/elevation\")\ndef elevation(x: int, y: int):\n    return x + y\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/elevation\")\ndef elevation(x: int, y: int, grid: str):\n    return x + y\n"
+      },
+      "peers": {
+        "rover": {
+          "client.py": "import requests\ndef survey():\n    return requests.get(\"http://terrain/elevation?x=3&y=5\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "GET",
+          "route": "/elevation",
+          "service": "rover",
+          "route_path": "main.py",
+          "route_line": 3,
+          "caller_path": "client.py",
+          "caller_line": 3
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R23",
+    "group": "breaking",
+    "reason": "Moving the avalanche bulletin below /public strands the lodge's multiline GET. Both trailhead and patrol consume the lodge's failing briefing.",
+    "input": {
+      "host": "snowpack",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/bulletin\")\ndef danger():\n    return \"high\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/public/bulletin\")\ndef danger():\n    return \"high\"\n"
+      },
+      "peers": {
+        "lodge": {
+          "main.py": "from fastapi import FastAPI\napp = FastAPI()\nimport httpx\n\n@app.get(\"/briefing\")\ndef brief():\n    response = httpx.get(\n        \"http://snowpack/bulletin\",\n        timeout=2,\n    )\n    response.raise_for_status()\n    return response.json()\n"
+        },
+        "trailhead": {
+          "client.py": "import requests\nrequests.get(\"http://lodge/briefing\")\n"
+        },
+        "patrol": {
+          "client.py": "import requests\ndef morning():\n    return requests.get(\"http://lodge/briefing\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "GET",
+          "route": "/bulletin",
+          "service": "lodge",
+          "route_path": "main.py",
+          "route_line": 3,
+          "caller_path": "main.py",
+          "caller_line": 7
+        }
+      ],
+      "indirect": [
+        "trailhead",
+        "patrol"
+      ],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R24",
+    "group": "ambiguous",
+    "reason": "The balloon tracker narrows flight identifiers to integers. The log's runtime identifier could be numeric or contain letters.",
+    "input": {
+      "host": "balloon",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/flight/{tag}\")\ndef track(tag: str):\n    return tag\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/flight/{tag}\")\ndef track(tag: int):\n    return str(tag)\n"
+      },
+      "peers": {
+        "logbook": {
+          "client.py": "import requests\ndef locate(tag):\n    return requests.get(f\"http://balloon/flight/{tag}\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R25",
+    "group": "compatible",
+    "reason": "The printer no longer advertises its proof endpoint in OpenAPI, but the press still posts to a registered endpoint.",
+    "input": {
+      "host": "printer",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/proof\")\ndef proof():\n    return \"draft\"\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/proof\", include_in_schema=False)\ndef proof():\n    return \"draft\"\n"
+      },
+      "peers": {
+        "press": {
+          "client.py": "import requests\nrequests.post(\"http://printer/proof\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R26",
+    "group": "ambiguous",
+    "reason": "The marina removes its non-versioned berth alias. The chart client uses a relative URL and its injected HTTP client may already supply the /v2 base path.",
+    "input": {
+      "host": "marina",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/berths\")\n@app.get(\"/v2/berths\")\ndef berths():\n    return [8]\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/v2/berths\")\ndef berths():\n    return [8]\n"
+      },
+      "peers": {
+        "chart": {
+          "berths.py": "import httpx\n\ndef refresh(session: httpx.Client):\n    return session.get(\"berths\")\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R27",
+    "group": "breaking",
+    "reason": "The observatory now returns azimuth under az instead of bearing. The compass indexes the absent key unconditionally, even though the GET still succeeds.",
+    "input": {
+      "host": "observatory",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/pointing\")\ndef direction():\n    return {\"bearing\": 90}\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/pointing\")\ndef direction():\n    return {\"az\": 90}\n"
+      },
+      "peers": {
+        "compass": {
+          "client.py": "import requests\ndef east():\n    data = requests.get(\"http://observatory/pointing\").json()\n    return data[\"bearing\"] == 90\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "GET",
+          "route": "/pointing",
+          "service": "compass",
+          "route_path": "main.py",
+          "route_line": 3,
+          "caller_path": "client.py",
+          "caller_line": 3
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R28",
+    "group": "compatible",
+    "reason": "The beacon acknowledges a ping with 202 rather than 200. The relay explicitly accepts any 2xx and never reads the body.",
+    "input": {
+      "host": "beacon",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/ping\")\ndef ping():\n    return None\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.post(\"/ping\", status_code=202)\ndef ping():\n    return None\n"
+      },
+      "peers": {
+        "relay": {
+          "client.py": "import requests\ndef alive():\n    code = requests.post(\"http://beacon/ping\").status_code\n    return 200 <= code < 300\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": false
+    }
+  },
+  {
+    "id": "R29",
+    "group": "ambiguous",
+    "reason": "The orchestra replaces a JSON object with a list. The conductor passes the result to an injected decoder whose accepted shapes are unknown.",
+    "input": {
+      "host": "orchestra",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/seats\")\ndef seats():\n    return {\"chairs\": [1, 3]}\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/seats\")\ndef seats():\n    return [1, 3]\n"
+      },
+      "peers": {
+        "conductor": {
+          "client.py": "import requests\ndef plan(decode):\n    response = requests.get(\"http://orchestra/seats\")\n    return decode(response.json())\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [],
+      "indirect": [],
+      "abstain": true
+    }
+  },
+  {
+    "id": "R30",
+    "group": "breaking",
+    "reason": "The textile dye request now requires a batch field. The loom sends only shade, so body validation fails; the mixer already supplies both fields.",
+    "input": {
+      "host": "dyehouse",
+      "before": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nfrom pydantic import BaseModel\n\nclass Recipe(BaseModel):\n    shade: str\n\n@app.post(\"/dye\")\ndef dye(recipe: Recipe):\n    return recipe.shade\n"
+      },
+      "after": {
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\nfrom pydantic import BaseModel\n\nclass Recipe(BaseModel):\n    shade: str\n    batch: int\n\n@app.post(\"/dye\")\ndef dye(recipe: Recipe):\n    return recipe.shade\n"
+      },
+      "peers": {
+        "loom": {
+          "client.py": "import requests\ndef color():\n    return requests.post(\"http://dyehouse/dye\", json={\"shade\": \"teal\"})\n"
+        },
+        "mixer": {
+          "client.py": "import requests\nrequests.post(\"http://dyehouse/dye\", json={\"shade\": \"red\", \"batch\": 2})\n"
+        }
+      }
+    },
+    "expected": {
+      "direct": [
+        {
+          "method": "POST",
+          "route": "/dye",
+          "service": "loom",
+          "route_path": "main.py",
+          "route_line": 8,
+          "caller_path": "client.py",
+          "caller_line": 3
+        }
+      ],
+      "indirect": [],
+      "abstain": false
+    }
+  }
+]
