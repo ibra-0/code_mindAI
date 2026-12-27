@@ -57,6 +57,25 @@ async function openPull(url,cached=null){
   }
 }
 
+function reviewDetails(trace){
+  if(!trace)return '';
+  const list=items=>items.length?`<ul>${items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:'None reported';
+  const cost=trace.cost_usd==null?'Unknown':'$'+esc(trace.cost_usd);
+  return `<details class="agentDetails">
+    <summary>${icon('down',14)}Review details</summary>
+    <dl>
+      <dt>Checks planned</dt><dd>${list(trace.plan)}</dd>
+      <dt>Findings linked to source</dt><dd>${esc(trace.checked)}</dd>
+      <dt>Candidates discarded</dt><dd>${esc(trace.rejected)}</dd>
+      <dt>Limitations</dt><dd>${list(trace.limitations)}</dd>
+      <dt>Duration</dt><dd>${esc(trace.elapsed_ms)} ms</dd>
+      <dt>Model calls</dt><dd>${esc(trace.model_calls)}</dd>
+      <dt>Cost</dt><dd>${cost}</dd>
+    </dl>
+    <p>Review each claim against its source.</p>
+  </details>`;
+}
+
 function renderPull(report){
   const {pr,before,after,host,files,peers,removed,added,partial_removed,partial_added,warnings}=report;
   const routes=[...removed,...added,...partial_removed,...partial_added];
@@ -154,7 +173,7 @@ function renderPull(report){
     note.textContent=messages[status]+' '+sampled+' of '+total+' indexed paths sampled'+
       (partial?' · limited excerpts.':'.')+' Tests were not run.';
     run.textContent=['unavailable','insufficient','partial'].includes(status)?'Retry':'Run again';
-    body.innerHTML=[['changes','What changed'],['risks','Potential risks'],['tests','Suggested tests']].map(([key,title])=>{
+    const findings=[['changes','What changed'],['risks','Potential risks'],['tests','Suggested tests']].map(([key,title])=>{
       const entries=result[key].map(item=>{
         const citations=item.citations.map(label=>{
           const site=evidence[label];
@@ -167,6 +186,7 @@ function renderPull(report){
       }).join('');
       return entries?`<section><h3>${title}</h3>${entries}</section>`:'';
     }).join('');
+    body.innerHTML=reviewDetails(result.trace)+(findings||(result.trace?'<p class="agentEmpty">No findings.</p>':''));
   }
   if(report.agentResult)renderAgent(report.agentResult);
   run.onclick=async()=>{
