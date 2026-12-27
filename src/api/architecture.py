@@ -13,11 +13,10 @@ from src.architecture.analyze import Analysis, analyze
 from src.architecture.graph import Anchor, Graph
 from src.architecture.overview import workflows
 from src.architecture.pr_review import changed_paths, file_diff, review_routes
-from src.architecture.review_evidence import collect_evidence
+from src.architecture.review_pipeline import run_review
 from src.architecture.retrieval import GraphIndex
 from src.architecture.shop_impact import EDITS, SHOP, shop_report
 from src.generation.llm_provider import ProviderError
-from src.generation.pr_agent import generate_review
 from src.generation.rag_pipeline import answer_from_hits
 from src.ingestion.github_pr import parse_pull_url, read_pull_request
 from src.ingestion.repository_loader import GITHUB, load_repository
@@ -213,11 +212,8 @@ def architecture_api(settings, provider, embeddings):
         with capacity:
             before, after = (get_entry(report[side]["id"]).snapshot for side in ("before", "after"))
             peers = {name: get_entry(peer["id"]).snapshot for name, peer in report["peers"].items()}
-            sample = collect_evidence(before, after, report["host"], report, peers, settings.context_chars)
-        spans = sample.pop("spans")
         with generation:
-            review = generate_review(spans, provider)
-        return dict(review, **sample)
+            return run_review(before, after, report, peers, settings.context_chars, provider)
 
     @router.get("/impact/diff")
     def review_diff(before: str, after: str, path: str):
