@@ -2,6 +2,7 @@
 from difflib import SequenceMatcher
 import re
 
+from src.architecture.impact import service_rounds
 from src.models import Snapshot
 
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__)/|(^|/)test_|[._](test|spec)\.", re.I)
@@ -17,9 +18,9 @@ def collect_evidence(before: Snapshot, after: Snapshot, host: str, report: dict,
     index = {(host, side): {f.path: f.text for f in snap.files} for side, snap in versions.items()}
     for name, snap in peers.items():
         index[name, "after"] = {f.path: f.text for f in snap.files}
-    spans, seen, covered = [], set(), set()
+    spans, seen, covered = [], {}, set()
     remaining = min(12000, budget)
-    partial = False
+    partial = any(w.endswith("caller list truncated.") for w in report.get("warnings", []))
     lines_cache = {}
 
     def include(service, side, path, start, end, reason):
@@ -35,15 +36,19 @@ def collect_evidence(before: Snapshot, after: Snapshot, host: str, report: dict,
         if end - start + 1 > MAX_LINES:
             end = start + MAX_LINES - 1
             partial = True
-        if reason.startswith(("added ", "removed ", "partial_")):
+        if reason.startswith(("added ", "removed ", "partial_", "unresolved prefix")):
             for n in range(start, end):
                 if lines[n].startswith(("@", "class ", "def ", "async def ")) and n > start:
                     end = n
                     break
         while end >= start and not lines[end - 1].strip():
             end -= 1
-        if end < start or (key, start, end) in seen:
+        if end < start:
+            partial = True
             return
+        site = key, start, end, reason
+        if site in seen:
+            return seen[site]
         if len(spans) >= MAX_SPANS or remaining < 120:
             partial = True
             return
@@ -53,29 +58,48 @@ def collect_evidence(before: Snapshot, after: Snapshot, host: str, report: dict,
             partial = True
             text = text[:cap]
             end = start + text.count("\n")
-        seen.add((key, start, end))
         remaining -= len(text)
         snap = versions[side] if service == host else peers[service]
         spans.append(dict(id=f"E{len(spans)+1}", service=service, side=side, path=path,
                           line=start, end=end, commit=snap.commit, reason=reason[:240], text=text))
         if service == host:
             covered.add(path)
+        seen[site] = spans[-1]
+        return spans[-1]
 
-    routes = 0
-    for group in ("removed", "added", "partial_removed", "partial_added"):
-        for route in report[group]:
-            side = "before" if group.endswith("removed") else "after"
-            routes += 1
-            if routes > 4:
+    routes = []
+    for group in ("removed", "added", "partial_removed", "partial_added", "uncertain_removed"):
+        for route in report.get(group, []):
+            if len(routes) == 4:
                 partial = True
                 break
-            include(host, side, route["path"], route["line"], route["end"] + 14,
-                    f"{group} {route['method']} {route['route']}")
-            if len(route.get("callers", [])) > 3:
-                partial = True
-            for call in route.get("callers", [])[:3]:
-                include(call["service"], "after", call["path"], call["line"], call["end"],
-                        "direct caller" if call["depth"] == 1 else "upstream caller")
+            routes.append((group, route))
+
+    def anchor(group, route):
+        side = "before" if group.endswith("removed") else "after"
+        label = "unresolved prefix; route may remain" if group == "uncertain_removed" else group
+        return include(host, side, route["path"], route["line"], route["end"] + 14,
+                       f"{label} {route['method']} {route['route']}")
+
+    direct, upstream = [], []
+    for group, route in routes:
+        if group == "removed":
+            for call in route.get("callers", []):
+                if call["depth"] == 1:
+                    direct.append((route, call))
+                else:
+                    upstream.append(call)
+    for route, call in service_rounds(direct, lambda pair: pair[1]["service"]):
+        old = anchor("removed", route)
+        if old:
+            caller = include(call["service"], "after", call["path"], call["line"], call["end"],
+                             "direct caller")
+            if caller and old["id"] not in caller.setdefault("route_ids", []):
+                caller["route_ids"].append(old["id"])
+    for group, route in routes:
+        anchor(group, route)
+    for call in upstream:
+        include(call["service"], "after", call["path"], call["line"], call["end"], "upstream caller")
     files = report["files"]
     ordered = sorted(files, key=lambda f: (not TEST_PATH.search(f["path"]), f["path"] in covered,
                                            not f["path"].endswith(".py"), f["path"]))

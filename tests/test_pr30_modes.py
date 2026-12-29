@@ -34,18 +34,19 @@ def fake(answer, abstain=False, citations=()):
     return provider
 
 
-def test_static_only_uses_reported_risk_and_its_upstream():
+def test_static_reports_both_direct_callers_and_their_upstream():
     data = sample()
-    # Both call the retired route, but only the first gets a production risk.
     data["peers"]["smelter"] = {"x.py": consumer("melt")}
     data["peers"]["warehouse"] = {"y.py": 'import requests\nrequests.post("http://smelter/melt")'}
     provider = Mock()
     result = predict(data, "static", provider)
     provider.generate.assert_not_called()
     assert result["status"] == "offline" and result["model_calls"] == 0
-    assert result["direct"] == [CLAIM] and result["indirect"] == ["shop"]
+    assert result["direct"] == [CLAIM, dict(CLAIM, service="smelter")]
+    assert result["indirect"] == ["shop", "warehouse"]
     assert not result["abstain"] and not result["invalid_evidence"]
-    risk, = [f for f in result["findings"] if f["section"] == "risks"]
+    risk, second = [f for f in result["findings"] if f["section"] == "risks"]
+    assert second["sources"][1]["service"] == "smelter"
     old, peer = risk["sources"]
     assert (old["side"], old["service"], old["line"]) == ("before", "mine", 3)
     assert (peer["side"], peer["service"], peer["line"]) == ("after", "kiln", 6)

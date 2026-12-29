@@ -3,7 +3,7 @@ import re
 from collections import Counter, defaultdict, deque
 from dataclasses import replace
 
-from src.architecture.analyze import Analysis, analyze, connect
+from src.architecture.analyze import DYNAMIC, Analysis, analyze, connect
 from src.architecture.graph import Graph, vertex
 from src.models import Snapshot
 
@@ -86,11 +86,24 @@ def _retired_requests(before, after):
     return by_route
 
 
+def service_rounds(items, service):
+    """Give each service one slot before sampling repeat sites."""
+    groups = defaultdict(deque)
+    for item in items:
+        groups[service(item)].append(item)
+    active = deque(groups.values())
+    while active:
+        group = active.popleft()
+        yield group.popleft()
+        if group:
+            active.append(group)
+
+
 def _impact_callers(names, after, direct):
     """Follow callers of the functions still issuing the retired requests."""
     result = []
     expanded, visited = set(), set()
-    pending = deque((edge, 1) for edge in direct)
+    pending = deque((edge, 1) for edge in service_rounds(direct, lambda e: e["source"]))
     while pending:
         edge, depth = pending.popleft()
         # Direct edges came from the old route table and have no current edge ID.
@@ -148,7 +161,15 @@ def compare_analyses(before: dict[str, Analysis], after: dict[str, Analysis]) ->
     old_routes, new_routes = _contract_index(prior), _contract_index(current)
     retired = _retired_requests(before_graph, after_graph)
     warnings = [*_notes("Before", before_graph), *_notes("After", after_graph)]
-    removed, added = [], []
+    suffixes = defaultdict(set)
+    for service, analysis in current:
+        for route in analysis.routes:
+            if route["dynamic"]:
+                suffix = route["route"].rsplit(DYNAMIC, 1)[-1]
+                if suffix:
+                    suffixes[service, route["method"]].add(_route_pattern(suffix).removeprefix("/"))
+
+    removed, added, uncertain = [], [], []
     for key, routes in old_routes.items():
         service, method, pattern = key
         if len(routes) > 1:
@@ -156,7 +177,13 @@ def compare_analyses(before: dict[str, Analysis], after: dict[str, Analysis]) ->
         elif key not in new_routes:
             route = routes[0]
             callers, truncated = _impact_callers(names, after_graph, retired.get(id(route), ()))
-            removed.append({**_route_evidence(service, route), "callers": callers})
+            evidence = {**_route_evidence(service, route), "callers": callers}
+            candidates = suffixes.get((service, method))
+            if candidates and any(pattern[i+1:] in candidates for i, c in enumerate(pattern) if c == "/"):
+                uncertain.append(evidence)
+                warnings.append(f"{service} · {method} {route['route']}: unresolved prefix; removal uncertain.")
+            else:
+                removed.append(evidence)
             if truncated:
                 warnings.append(f"{service} · {method} {route['route']}: caller list truncated.")
     for key, routes in new_routes.items():
@@ -169,6 +196,7 @@ def compare_analyses(before: dict[str, Analysis], after: dict[str, Analysis]) ->
         "before": _graph_summary(names, before_graph),
         "after": _graph_summary(names, after_graph),
         "removed": removed,
+        **({"uncertain_removed": uncertain} if uncertain else {}),
         "added": added,
         "warnings": warnings,
     }
