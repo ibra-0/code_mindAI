@@ -162,12 +162,16 @@ def compare_analyses(before: dict[str, Analysis], after: dict[str, Analysis]) ->
     retired = _retired_requests(before_graph, after_graph)
     warnings = [*_notes("Before", before_graph), *_notes("After", after_graph)]
     suffixes = defaultdict(set)
+    empty_suffix_prefixes = defaultdict(set)
     for service, analysis in current:
         for route in analysis.routes:
             if route["dynamic"]:
                 suffix = route["route"].rsplit(DYNAMIC, 1)[-1]
                 if suffix:
                     suffixes[service, route["method"]].add(_route_pattern(suffix).removeprefix("/"))
+                else:
+                    prefix = route["route"].split(DYNAMIC, 1)[0]
+                    empty_suffix_prefixes[service, route["method"]].add(_route_pattern(prefix))
 
     removed, added, uncertain = [], [], []
     for key, routes in old_routes.items():
@@ -178,8 +182,18 @@ def compare_analyses(before: dict[str, Analysis], after: dict[str, Analysis]) ->
             route = routes[0]
             callers, truncated = _impact_callers(names, after_graph, retired.get(id(route), ()))
             evidence = {**_route_evidence(service, route), "callers": callers}
-            candidates = suffixes.get((service, method))
-            if candidates and any(pattern[i+1:] in candidates for i, c in enumerate(pattern) if c == "/"):
+            candidates = suffixes.get((service, method), ())
+            prefixes = empty_suffix_prefixes.get((service, method), ())
+            matching_suffix = candidates and any(
+                pattern[i+1:] in candidates for i, char in enumerate(pattern) if char == "/"
+            )
+            matching_prefix = prefixes and (
+                pattern in prefixes or any(
+                    pattern[:i] in prefixes or pattern[:i+1] in prefixes
+                    for i, char in enumerate(pattern) if char == "/"
+                )
+            )
+            if matching_suffix or matching_prefix:
                 uncertain.append(evidence)
                 warnings.append(f"{service} · {method} {route['route']}: unresolved prefix; removal uncertain.")
             else:

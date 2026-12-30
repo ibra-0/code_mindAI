@@ -81,21 +81,35 @@ def collect_evidence(before: Snapshot, after: Snapshot, host: str, report: dict,
         return include(host, side, route["path"], route["line"], route["end"] + 14,
                        f"{label} {route['method']} {route['route']}")
 
-    direct, upstream = [], []
+    sampled_services = set()
+
+    def include_direct(route, call):
+        old = anchor("removed", route)
+        if old is None:
+            return False
+        caller = include(call["service"], "after", call["path"], call["line"], call["end"],
+                         "direct caller")
+        if caller is None:
+            return False
+        if old["id"] not in caller.setdefault("route_ids", []):
+            caller["route_ids"].append(old["id"])
+        sampled_services.add(call["service"])
+        return True
+
+    repeated, upstream = [], []
     for group, route in routes:
         if group == "removed":
+            has_pair = False
             for call in route.get("callers", []):
-                if call["depth"] == 1:
-                    direct.append((route, call))
-                else:
+                if call["depth"] != 1:
                     upstream.append(call)
-    for route, call in service_rounds(direct, lambda pair: pair[1]["service"]):
-        old = anchor("removed", route)
-        if old:
-            caller = include(call["service"], "after", call["path"], call["line"], call["end"],
-                             "direct caller")
-            if caller and old["id"] not in caller.setdefault("route_ids", []):
-                caller["route_ids"].append(old["id"])
+                elif has_pair:
+                    repeated.append((route, call))
+                else:
+                    has_pair = include_direct(route, call)
+    repeated.sort(key=lambda pair: pair[1]["service"] in sampled_services)
+    for route, call in service_rounds(repeated, lambda pair: pair[1]["service"]):
+        include_direct(route, call)
     for group, route in routes:
         anchor(group, route)
     for call in upstream:

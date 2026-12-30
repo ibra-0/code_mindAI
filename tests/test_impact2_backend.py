@@ -81,6 +81,26 @@ def test_graph_overflow_and_tight_budget_prioritize_distinct_services():
         assert {b["service"] for _, b in pairs(review, "risks")} == {"web", "mobile"}
 
 
+def test_busy_route_does_not_crowd_out_another_route_on_the_same_service():
+    old = OLD + '@app.get("/health")\ndef health(): pass\n'
+    web = "import requests\n" + CALL * 12 + 'requests.get("http://api/health")\n'
+    args = inputs({"web": web}, old=old)
+    report = args[2]
+    assert [len(route["callers"]) for route in report["removed"]] == [12, 1]
+
+    before, after, _, peers = args
+    sample = collect_evidence(before, after, "api", report, peers, 12000)
+    assert [(span["side"], span["line"]) for span in sample["spans"][:4]] == [
+        ("before", 3), ("after", 2), ("before", 5), ("after", 14)]
+    review = run_review(*args, 12000, None)
+    sites = pairs(review, "risks")
+    assert sites == pairs(review, "tests")
+    assert review["partial"]
+    assert {(anchor["line"], call["line"]) for anchor, call in sites} == {
+        (5, 14), *((3, line) for line in range(2, 13))}
+    assert len(sites) == MAX_SPANS - 2
+
+
 def test_dynamic_suffix_retains_callers_without_feeding_model_a_removal():
     args = inputs({"web": "import requests\n" + CALL}, new=DYNAMIC)
     report = args[2]
@@ -108,3 +128,26 @@ def test_unrelated_prefix_does_not_hide_real_removal(new, peer):
     args = inputs({"web": "import requests\n" + CALL, "other": peer}, new=new)
     assert not args[2].get("uncertain_removed")
     assert len(run_review(*args, 12000, None)["risks"]) == 1
+
+
+@pytest.mark.parametrize("path,method,mount,peer,uncertain", [
+    ("/v1", "get", "", False, True),
+    ("/api/v1", "get", "/api", False, True),
+    ("/apiv1", "get", "/api", False, False),
+    ("/other/v1", "get", "/api", False, False),
+    ("/v1", "post", "", False, False),
+    ("/v1", "get", "", True, False),
+])
+def test_dynamic_empty_suffix_respects_known_prefix(path, method, mount, peer, uncertain):
+    old = APP + f'@app.get("{path}")\ndef items(): pass\n'
+    dynamic = APP + ('router = APIRouter(prefix=runtime)\n'
+                     f'@router.{method}("")\ndef items(): pass\n'
+                     f'app.include_router(router, prefix="{mount}")\n')
+    consumers = {"web": f'import requests\nrequests.get("http://api{path}")\n'}
+    if peer:
+        consumers["other"] = dynamic
+    args = inputs(consumers, old=old, new=APP if peer else dynamic)
+    report = args[2]
+    assert bool(report.get("uncertain_removed")) == uncertain
+    assert bool(report["removed"]) != uncertain
+    assert len(run_review(*args, 12000, None)["risks"]) == int(not uncertain)
