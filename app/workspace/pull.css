@@ -20,6 +20,14 @@
 .github .reviewNotes details{margin:4px 0 11px}
 .github .reviewNotes summary{font-size:12px;color:var(--muted);min-width:0}
 .github .reviewNotes .registration{font-size:11px;color:var(--purple)}
+.github .routeCallers{border-left:2px solid var(--line);margin:3px 0 14px 7px;padding-left:10px}
+.github .routeCallers h4{margin:0 4px;color:var(--muted);font-size:12px}
+.github .routeCallers .finding{padding:7px 4px}
+.github .routeCallers .finding span{min-width:0}
+.github .dynamicRoutes{border-top:1px solid var(--line);margin-top:18px}
+.github .dynamicRoutes h3{margin-top:16px}
+.github .baseRoute{margin-top:6px;color:var(--purple)}
+.github #reviewResult .reviewNotes .caution{color:#89530f}
 .github .reviewNotes a{display:flex;margin:8px 0;font-size:13px}
 .github .verdict{margin:21px 0 0;border-top:1px solid var(--line);padding-top:18px;font-size:14px}
 .github a{display:inline-flex;gap:5px;align-items:center;overflow-wrap:anywhere;min-width:0}

@@ -78,48 +78,67 @@ function reviewDetails(trace){
 
 function renderPull(report){
   const {pr,before,after,host,files,peers,removed,added,partial_removed,partial_added,warnings}=report;
+  const {uncertain_removed=[]}=report;
   const routes=[...removed,...added,...partial_removed,...partial_added];
-  const callers=removed.flatMap(route=>route.callers);
-  const risk=callers.length>0;
-  const uncertain=partial_added.length+partial_removed.length>0;
-  const headline=risk?'A caller still uses a removed route':removed.length?'Review removed routes':
-    uncertain?'Review routes with a dynamic prefix':added.length?'New routes detected':
+  const risk=removed.some(r=>r.callers.some(c=>c.depth===1));
+  const uncertain=uncertain_removed.length+partial_added.length+partial_removed.length>0;
+  const incomplete=warnings.some(w=>/caller list truncated/i.test(w));
+  const dynamicTitle='Review routes with a dynamic prefix';
+  const headline=risk?'A direct caller still references a removed route':removed.length?'Review removed routes':
+    uncertain?dynamicTitle:added.length?'New routes detected':
     !after.route_count&&!before.route_count?'No fully resolved FastAPI routes':'No detected route additions or removals';
   const tone=risk?'risk':removed.length||uncertain?'uncertain':'';
   const refs=[];
-  const anchor=(url,text)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)} ${icon('link',13)}</a>`;
+  const anchor=(url,text)=>/^https:\/\//i.test(url)?
+    `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)} ${icon('link',13)}</a>`:esc(text);
   const version=(name,repo)=>anchor(repo.source+'/commit/'+repo.commit,name+' '+repo.commit.slice(0,8));
   const fileURL=(repo,path)=>repo.source+'/blob/'+repo.commit+'/'+path.split('/').map(encodeURIComponent).join('/');
   function ref(site,side,label,cls=''){
     const index=refs.push({site,side})-1;
     return `<button class="${cls}" data-ref="${index}">${label}</button>`;
   }
-  const routeRows=routes.map(r=>{
-    const lost=removed.includes(r)||partial_removed.includes(r);
+  function callerRow(c){
+    const relation=c.depth===1?'Direct':'Via '+c.target;
+    const lines='L'+c.line+(c.end!==c.line?'–'+c.end:'');
+    return ref(c,'after',
+      `<span>${esc(c.service)} <small>${esc(relation)}</small>
+       <code>${esc(c.path+' · '+lines)}</code></span>${icon('down',14)}`,'finding');
+  }
+  function routeRow(r,potential=false){
+    const lost=potential||removed.includes(r)||partial_removed.includes(r);
     const side=lost?'before':'after';
     const prefix=r.partial?' · partial':'';
     const intermediate=r.via.map(via=>ref({...via,service:host},side,
-      esc(via.path)+' · L'+via.line,'registration')).join('');
-    return ref(r,side,`<b>${lost?'−':'+'}</b> ${esc(r.method+' '+r.route+prefix)}`,lost?'removed':'added')+
-      (intermediate?`<details><summary>${icon('down',13)}Route registration</summary>${intermediate}</details>`:'');
-  }).join('');
+      esc(via.path+' · L'+via.line),'registration')).join('');
+    const label=esc(r.method+' '+r.route+prefix);
+    const route=potential?ref(r,side,'Base · '+label,'baseRoute'):
+      ref(r,side,`<b>${lost?'−':'+'}</b> ${label}`,lost?'removed':'added');
+    const callers=r.callers||[];
+    const direct=callers.filter(c=>c.depth===1).map(callerRow).join('');
+    const upstream=callers.filter(c=>c.depth>1).map(callerRow).join('');
+    return `<div class="routeGroup" role="group" aria-label="${label}">
+      ${route}
+      ${intermediate?`<details><summary>${icon('down',13)}Route registration</summary>${intermediate}</details>`:''}
+      ${direct||upstream?`<div class="routeCallers"><h4>${potential?'Potential callers':'Callers'}</h4>${direct}${upstream}</div>`:''}
+    </div>`;
+  }
+  const routeRows=routes.map(r=>routeRow(r)).join('');
+  const dynamicRoutes=uncertain_removed.map(r=>routeRow(r,true)).join('');
   const highlights=routes.slice(0,3).map(r=>{
     const lost=removed.includes(r)||partial_removed.includes(r);
-    return ref(r,lost?'before':'after',esc((lost?'Removed ':'Added ')+r.method+' '+r.route),'routeJump');
+    const change=r.partial?(lost?'Base · partial ':'Head · partial '):(lost?'Removed ':'Added ');
+    return ref(r,lost?'before':'after',esc(change+r.method+' '+r.route),'routeJump');
   }).join('');
-  const findings=callers.map(c=>ref(c,'after',
-    `<span>${esc(c.service)} <small>${c.depth===1?'Direct':'Via '+esc(c.target)}</small>
-     <code>${esc(c.function)} · L${c.line}–${c.end}</code></span>${icon('down',14)}`,'finding')).join('');
   const peerInfo=Object.entries(peers).map(([name,peer])=>version(name,peer)).join('');
   const warningList=warnings.length?`<details><summary>${icon('down',13)}${count(warnings.length,'analysis note')}</summary>
     ${warnings.map(w=>`<p class="caution">${esc(w)}</p>`).join('')}</details>`:'';
   const list=files.map(({path,status},i)=>`<button data-file="${i}" title="${esc(path)}">
-    <b class="${status}">${status[0].toUpperCase()}</b><span>${esc(path.split('/').pop())}
+    <b class="${esc(status)}">${esc(status[0].toUpperCase())}</b><span>${esc(path.split('/').pop())}
     <small>${esc(path.includes('/')?path.slice(0,path.lastIndexOf('/')):'Repository root')}</small></span></button>`).join('');
   pullFiles.hidden=false;
   pullFiles.innerHTML=`<h2>Indexed changes <small>${files.length}</small></h2>${list||'<p class="empty">No indexed changes</p>'}`;
   reviewResult.innerHTML=`<div class="reviewMain">
-    <div class="pullCrumb">${anchor(pr.url,pr.slug+' #'+pr.number)}<span>+${pr.additions}</span><b>−${pr.deletions}</b></div>
+    <div class="pullCrumb">${anchor(pr.url,pr.slug+' #'+pr.number)}<span>+${esc(pr.additions)}</span><b>−${esc(pr.deletions)}</b></div>
     <h1>${esc(pr.title)}</h1>
     <div class="commits">${version('Merge base',before)}${icon('arrow',15)}${version('Head',after)}</div>
     <div class="verdict ${tone}">${icon(tone?'alert':'impact',17)}${headline}</div>
@@ -134,18 +153,22 @@ function renderPull(report){
       <button data-rev="diff">Diff</button><button data-rev="before">Before</button><button data-rev="after">After</button>
     </div></div>
     <div id="pullCode"></div>
-    <p class="pullLimit">GitHub reports ${count(pr.changed_files,'changed file')}. The comparison covers ${count(files.length,'indexed path')} with text changes. Filtered files are excluded and renames may appear as two paths. ${anchor(pr.url+'/files','Full diff')}</p>
+    <p class="pullLimit">GitHub reports ${esc(count(pr.changed_files,'changed file'))}. The comparison covers ${count(files.length,'indexed path')} with text changes. Filtered files are excluded and renames may appear as two paths. ${anchor(pr.url+'/files','Full diff')}</p>
   </div><div class="reviewNotes">
     <h2>Review notes</h2>
-    <h3>FastAPI route changes</h3>
-    ${routeRows||'<p>No changes detected in the recognized method and path pairs. Handler logic and request bodies are outside this check.</p>'}
-    ${uncertain?'<p class="caution">The prefix marked {?} depends on runtime settings. Only the route suffix is known.</p>':''}
-    <h3>Potential impact</h3>
-    ${findings||'<p>No callers of removed routes were identified in the scanned services.</p>'}
+    ${incomplete?'<p class="caution">Caller lists may be incomplete. See analysis notes.</p>':''}
+    ${routeRows||!dynamicRoutes?`<h3>FastAPI route changes</h3>
+      ${routeRows||'<p>No changes detected in the recognized method and path pairs. Handler logic and request bodies are outside this check.</p>'}`:''}
+    ${partial_added.length||partial_removed.length?'<p class="caution">The prefix marked {?} depends on runtime settings. Only the route suffix is known.</p>':''}
+    ${dynamicRoutes?`<section class="dynamicRoutes">
+      <h3>${dynamicTitle}</h3>
+      <p>The route may still exist. Check the runtime prefix.</p>
+      ${dynamicRoutes}
+    </section>`:''}
     <h3>Analysis coverage</h3>
-    <p>${esc(host)} · ${after.indexed} files at head</p>
+    <p>${esc(host)} · ${esc(after.indexed)} files at head</p>
     ${peerInfo||'<p>Only the PR repository was scanned. To check external callers, open the repository and its clients together in Repositories, then reopen this PR.</p>'}
-    <p>${count(after.matched,'matched HTTP call')} · ${after.unresolved} unresolved at head</p>
+    <p>${esc(count(after.matched,'matched HTTP call'))} · ${esc(after.unresolved)} unresolved at head</p>
     ${warningList}
     <div class="scope">Static comparison of Python and FastAPI sources. No code or tests were run.</div>
   </div>`;
