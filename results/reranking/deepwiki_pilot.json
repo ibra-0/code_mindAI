@@ -1,0 +1,347 @@
+{
+  "repository": "nsidnev/fastapi-realworld-example-app",
+  "local_revision": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+  "remote_revision": null,
+  "local_model": "qwen2.5-coder:1.5b",
+  "local_mode": "ranked-ask",
+  "remote_method": "DeepWiki MCP ask_question",
+  "grading": "Exploratory AI assessment against pinned source. One attempt each. The two optional retries were developed after initial testing and graded separately.",
+  "cases": [
+    {
+      "question": "Which workflow publishes the Docker image and which branch triggers it?",
+      "local": {
+        "predictions": null,
+        "status": "answered",
+        "answer": "The Docker image is published by the `build` job in the `.github/workflows/deploy.yml` file. This job is triggered by pushes to the `master` branch.",
+        "sources": [
+          {
+            "path": ".github/workflows/deploy.yml",
+            "line": 20,
+            "end": 26,
+            "label": "S1",
+            "reason": "Reranked match 1"
+          },
+          {
+            "path": ".github/workflows/deploy.yml",
+            "line": 1,
+            "end": 24,
+            "label": "S2",
+            "reason": "Reranked match 2"
+          },
+          {
+            "path": ".github/workflows/tests.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 3"
+          },
+          {
+            "path": ".github/workflows/conduit.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 4"
+          },
+          {
+            "path": "docker-compose.yml",
+            "line": 1,
+            "end": 22,
+            "label": null,
+            "reason": "Reranked match 5"
+          }
+        ]
+      },
+      "local_seconds": 0.98,
+      "local_grade": "complete",
+      "remote_link": "https://deepwiki.com/search/9fade57b-ccdb-476b-84b1-dfb8794f5ce8",
+      "remote_seconds": 10.12,
+      "remote_grade": "missed workflow"
+    },
+    {
+      "question": "What command runs the linters in the Styles workflow?",
+      "local": {
+        "predictions": null,
+        "status": "answered",
+        "answer": "The command to run the linters in the Styles workflow is `poetry run ./scripts/lint`.",
+        "sources": [
+          {
+            "path": ".github/workflows/styles.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 1"
+          },
+          {
+            "path": ".github/workflows/styles.yml",
+            "line": 39,
+            "end": 50,
+            "label": "S2",
+            "reason": "Reranked match 2"
+          },
+          {
+            "path": ".github/workflows/tests.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 3"
+          },
+          {
+            "path": ".github/workflows/styles.yml",
+            "line": 20,
+            "end": 43,
+            "label": null,
+            "reason": "Reranked match 4"
+          },
+          {
+            "path": ".github/workflows/deploy.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 5"
+          }
+        ]
+      },
+      "local_seconds": 1.64,
+      "local_grade": "complete",
+      "remote_link": "https://deepwiki.com/search/ee11806e-fcf2-4944-8472-5630155cc6f3",
+      "remote_seconds": 9.82,
+      "remote_grade": "complete"
+    },
+    {
+      "question": "Which action and version upload coverage in the Tests workflow?",
+      "local": {
+        "predictions": null,
+        "status": "answered",
+        "answer": "The action and version used to upload coverage in the Tests workflow are `codecov/codecov-action@v3.1.0` and `python:3.9`, respectively.",
+        "sources": [
+          {
+            "path": ".github/workflows/tests.yml",
+            "line": 58,
+            "end": 70,
+            "label": "S1",
+            "reason": "Reranked match 1"
+          },
+          {
+            "path": ".github/workflows/tests.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 2"
+          },
+          {
+            "path": ".github/workflows/tests.yml",
+            "line": 39,
+            "end": 62,
+            "label": null,
+            "reason": "Reranked match 3"
+          },
+          {
+            "path": ".github/workflows/conduit.yml",
+            "line": 39,
+            "end": 62,
+            "label": null,
+            "reason": "Reranked match 4"
+          },
+          {
+            "path": ".github/workflows/conduit.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 5"
+          }
+        ]
+      },
+      "local_seconds": 1.95,
+      "local_grade": "partial",
+      "remote_link": "https://deepwiki.com/search/30dc08f5-4903-4990-a895-02ec5f522ee2",
+      "remote_seconds": 9.26,
+      "remote_grade": "complete"
+    },
+    {
+      "question": "In the API spec workflow, what URL is passed to the Postman test script and what is the last migration command?",
+      "local": {
+        "predictions": null,
+        "status": "insufficient",
+        "answer": "",
+        "sources": [
+          {
+            "path": ".github/workflows/conduit.yml",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 1"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 1863,
+            "end": 1886,
+            "label": null,
+            "reason": "Reranked match 2"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 1,
+            "end": 24,
+            "label": null,
+            "reason": "Reranked match 3"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 1996,
+            "end": 2019,
+            "label": null,
+            "reason": "Reranked match 4"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 818,
+            "end": 841,
+            "label": null,
+            "reason": "Reranked match 5"
+          }
+        ]
+      },
+      "local_seconds": 2.83,
+      "local_grade": "abstain",
+      "remote_link": "https://deepwiki.com/search/31d1374c-d7c6-465f-b52c-335128533888",
+      "remote_seconds": 8.97,
+      "remote_grade": "complete",
+      "local_retry": {
+        "predictions": null,
+        "status": "answered",
+        "answer": "The URL passed to the Postman test script is `{{APIURL}}/users` and the last migration command is `poetry run alembic upgrade head`.",
+        "sources": [
+          {
+            "path": ".github/workflows/conduit.yml",
+            "line": 1,
+            "end": 68,
+            "label": "S1",
+            "reason": "Reranked match 1"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 1863,
+            "end": 1886,
+            "label": "S2",
+            "reason": "Reranked match 2"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 1,
+            "end": 24,
+            "label": "S3",
+            "reason": "Reranked match 3"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 1996,
+            "end": 2019,
+            "label": "S4",
+            "reason": "Reranked match 4"
+          },
+          {
+            "path": "postman/Conduit.postman_collection.json",
+            "line": 818,
+            "end": 841,
+            "label": "S5",
+            "reason": "Reranked match 5"
+          }
+        ]
+      },
+      "local_retry_grade": "wrong"
+    },
+    {
+      "question": "Which function creates the FastAPI app and where does the router prefix come from?",
+      "local": {
+        "predictions": null,
+        "status": "insufficient",
+        "answer": "",
+        "sources": [
+          {
+            "path": "app/api/routes/articles/api.py",
+            "line": 1,
+            "end": 8,
+            "label": null,
+            "reason": "Reranked match 1"
+          },
+          {
+            "path": "app/main.py",
+            "line": 1,
+            "end": 12,
+            "label": null,
+            "reason": "Reranked match 2"
+          },
+          {
+            "path": "app/api/routes/api.py",
+            "line": 1,
+            "end": 16,
+            "label": null,
+            "reason": "Reranked match 3"
+          },
+          {
+            "path": "app/api/routes/tags.py",
+            "line": 1,
+            "end": 9,
+            "label": null,
+            "reason": "Reranked match 4"
+          },
+          {
+            "path": "app/core/settings/app.py",
+            "line": 12,
+            "end": 35,
+            "label": null,
+            "reason": "Reranked match 5"
+          }
+        ]
+      },
+      "local_seconds": 2.32,
+      "local_grade": "abstain",
+      "remote_link": "https://deepwiki.com/search/6e27b6d1-7329-4652-bb4d-dd7d7613213a",
+      "remote_seconds": 9.39,
+      "remote_grade": "complete",
+      "local_retry": {
+        "predictions": null,
+        "status": "answered",
+        "answer": "The function that creates the FastAPI app is `get_application()`, which is defined in the `app/main.py` file. The router prefix comes from the `settings.api_prefix` variable, which is set in the `app/core/settings/app.py` file. The router prefix is used to prefix all the routes in the application, such as `/articles` and `/articles/{slug}/comments`. The `include_router()` method is used to include the routes from other modules in the application. The `tags` parameter in the `include_router()` method is used to specify the tags for the routes, which are used in the Swagger UI to group the routes together.",
+        "sources": [
+          {
+            "path": "app/api/routes/articles/api.py",
+            "line": 1,
+            "end": 8,
+            "label": "S1",
+            "reason": "Reranked match 1"
+          },
+          {
+            "path": "app/main.py",
+            "line": 1,
+            "end": 45,
+            "label": "S2",
+            "reason": "Reranked match 2"
+          },
+          {
+            "path": "app/api/routes/api.py",
+            "line": 1,
+            "end": 16,
+            "label": "S3",
+            "reason": "Reranked match 3"
+          },
+          {
+            "path": "app/api/routes/tags.py",
+            "line": 1,
+            "end": 15,
+            "label": "S4",
+            "reason": "Reranked match 4"
+          },
+          {
+            "path": "app/core/settings/app.py",
+            "line": 1,
+            "end": 57,
+            "label": "S5",
+            "reason": "Reranked match 5"
+          }
+        ]
+      },
+      "local_retry_grade": "correct on requested facts"
+    }
+  ]
+}

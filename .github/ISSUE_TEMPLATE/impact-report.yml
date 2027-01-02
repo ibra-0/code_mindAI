@@ -1,0 +1,36 @@
+name: Report a missed caller or false alarm
+description: Share a reproducible public example from Code MindAI.
+title: "[Impact] "
+body:
+  - type: markdown
+    attributes:
+      value: This issue will be public. Omit private links, access tokens, user data and production logs.
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened?
+      options:
+        - Missed caller
+        - False alarm
+        - Wrong source line
+        - Analysis failed
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: pr
+    attributes:
+      label: Public GitHub pull request or minimal example
+      placeholder: https://github.com/owner/repo/pull/123
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Which lines should we check?
+      description: Include the public client file links supplied to the analyzer if relevant.
+  - type: textarea
+    id: comparison
+    attributes:
+      label: What did you expect, and what did the report show?
+      description: Mention the browser beta or local workspace and any steps needed to reproduce it.
+    validations:
+      required: true

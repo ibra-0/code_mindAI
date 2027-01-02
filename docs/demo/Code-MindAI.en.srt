@@ -1,0 +1,72 @@
+1
+00:00:00,150 --> 00:00:04,100
+An endpoint looks unused. Would you approve the deletion?
+
+2
+00:00:04,400 --> 00:00:10,767
+This Open WebUI pull request proposed removing
+a search endpoint. It closed without merging.
+
+3
+00:00:11,067 --> 00:00:15,725
+Before approving a change like this,
+I want to know who still calls it.
+
+4
+00:00:16,025 --> 00:00:21,725
+Here’s how I check with Code MindAI. Open
+the public beta. No sign-in required.
+
+5
+00:00:22,025 --> 00:00:25,808
+Choose “Use this PR” to load the example into the form.
+
+6
+00:00:26,108 --> 00:00:32,767
+I supplied three Python files from other repositories.
+You can add up to four public file links.
+
+7
+00:00:33,067 --> 00:00:38,850
+Click Analyze. Your browser compares the two
+revisions without running the project’s code.
+
+8
+00:00:39,150 --> 00:00:44,350
+One route would disappear. Click the link
+to see its original definition on GitHub.
+
+9
+00:00:44,650 --> 00:00:51,100
+All three files send a POST request to the same
+path. Each result links to a specific revision.
+
+10
+00:00:51,400 --> 00:00:58,308
+Look at line 109 in server.py. The client
+builds the URL from a variable called BASE.
+
+11
+00:00:58,608 --> 00:01:04,975
+Where does BASE point in production? Until we check
+the configuration, this is a possible caller.
+
+12
+00:01:05,275 --> 00:01:11,308
+Here’s the test I’d run. Send the same valid
+search to both revisions in a test environment.
+
+13
+00:01:11,608 --> 00:01:17,142
+Compare the results. If the route
+returns a 404, what does the user see?
+
+14
+00:01:17,442 --> 00:01:23,725
+Try a public FastAPI pull request you know
+well. If we missed a caller, rate the report.
+
+15
+00:01:24,025 --> 00:01:29,850
+Which change would you check first?
+Give it a try at the link below.
